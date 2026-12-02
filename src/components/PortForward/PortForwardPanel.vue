@@ -1,43 +1,43 @@
 <template>
   <div class="port-forward-panel">
     <div class="panel-header">
-      <h3>端口转发管理</h3>
+      <h3>{{ t('portForward.title') }}</h3>
       <el-button type="primary" :icon="Plus" @click="showAddDialog = true">
-        添加转发
+        {{ t('portForward.newForward') }}
       </el-button>
     </div>
 
     <div class="forward-list">
       <el-table :data="forwards" style="width: 100%" v-loading="loading">
-        <el-table-column label="类型" prop="type" width="120">
+        <el-table-column :label="t('portForward.type')" prop="type" width="120">
           <template #default="{ row }">
             <el-tag :type="getTypeTagType(row.type)">
               {{ getTypeLabel(row.type) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="本地地址" width="200">
+        <el-table-column :label="t('portForward.localAddress')" width="200">
           <template #default="{ row }">
             {{ row.localHost }}:{{ row.localPort }}
           </template>
         </el-table-column>
-        <el-table-column label="远程地址" width="200">
+        <el-table-column :label="t('portForward.remoteAddress')" width="200">
           <template #default="{ row }">
             <span v-if="row.type !== 'dynamic'">
               {{ row.remoteHost }}:{{ row.remotePort }}
             </span>
-            <span v-else class="text-muted">SOCKS5 代理</span>
+            <span v-else class="text-muted">{{ t('portForward.socksProxy') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="100">
+        <el-table-column :label="t('portForward.status')" width="100">
           <template #default="{ row }">
             <el-tag :type="getStatusTagType(row.status)">
               {{ getStatusLabel(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="描述" prop="description" min-width="200" />
-        <el-table-column label="操作" width="260" fixed="right">
+        <el-table-column :label="t('portForward.description')" prop="description" min-width="200" />
+        <el-table-column :label="t('common.info')" width="260" fixed="right">
           <template #default="{ row }">
             <el-button
               v-if="row.status === 'inactive'"
@@ -45,7 +45,7 @@
               type="primary"
               @click="startForward(row)"
             >
-              启动
+              {{ t('portForward.start') }}
             </el-button>
             <el-button
               v-if="row.status === 'active'"
@@ -53,20 +53,20 @@
               type="warning"
               @click="stopForward(row)"
             >
-              停止
+              {{ t('portForward.stop') }}
             </el-button>
             <el-button
               size="small"
               @click="openSystemPersistence(row)"
             >
-              系统持久化
+              {{ t('portForward.systemPersistence') }}
             </el-button>
             <el-button
               size="small"
               type="danger"
               @click="deleteForward(row)"
             >
-              删除
+              {{ t('common.delete') }}
             </el-button>
           </template>
         </el-table-column>
@@ -76,35 +76,35 @@
     <!-- 添加转发对话框 -->
     <el-dialog
       v-model="showAddDialog"
-      title="添加端口转发"
+      :title="t('portForward.addTitle')"
       width="600px"
       @close="resetForm"
     >
       <el-form :model="form" :rules="rules" ref="formRef" label-width="120px">
-        <el-form-item label="转发类型" prop="type">
+        <el-form-item :label="t('portForward.forwardType')" prop="type">
           <el-radio-group v-model="form.type">
-            <el-radio value="local">本地转发</el-radio>
-            <el-radio value="remote">远程转发</el-radio>
-            <el-radio value="dynamic">动态转发</el-radio>
+            <el-radio value="local">{{ t('portForward.typeLocal') }}</el-radio>
+            <el-radio value="remote">{{ t('portForward.typeRemote') }}</el-radio>
+            <el-radio value="dynamic">{{ t('portForward.typeDynamic') }}</el-radio>
           </el-radio-group>
           <div class="form-help">
             <div v-if="form.type === 'local'">
-              本地端口 → SSH服务器 → 远程地址
+              {{ t('portForward.localFlow') }}
             </div>
             <div v-if="form.type === 'remote'">
-              远程端口 → SSH服务器 → 本地地址
+              {{ t('portForward.remoteFlow') }}
             </div>
             <div v-if="form.type === 'dynamic'">
-              本地SOCKS5代理 → SSH服务器 → 任意地址
+              {{ t('portForward.dynamicFlow') }}
             </div>
           </div>
         </el-form-item>
 
-        <el-form-item label="本地主机" prop="localHost">
+        <el-form-item :label="t('portForward.localHost')" prop="localHost">
           <el-input v-model="form.localHost" placeholder="127.0.0.1" />
         </el-form-item>
 
-        <el-form-item label="本地端口" prop="localPort">
+        <el-form-item :label="t('portForward.localPort')" prop="localPort">
           <el-input-number
             v-model="form.localPort"
             :min="1"
@@ -114,11 +114,11 @@
         </el-form-item>
 
         <template v-if="form.type !== 'dynamic'">
-          <el-form-item label="远程主机" prop="remoteHost">
+          <el-form-item :label="t('portForward.remoteHost')" prop="remoteHost">
             <el-input v-model="form.remoteHost" placeholder="localhost" />
           </el-form-item>
 
-          <el-form-item label="远程端口" prop="remotePort">
+          <el-form-item :label="t('portForward.remotePort')" prop="remotePort">
             <el-input-number
               v-model="form.remotePort"
               :min="1"
@@ -128,30 +128,30 @@
           </el-form-item>
         </template>
 
-        <el-form-item label="描述" prop="description">
+        <el-form-item :label="t('portForward.description')" prop="description">
           <el-input
             v-model="form.description"
             type="textarea"
             :rows="2"
-            placeholder="例如：MySQL数据库转发"
+            :placeholder="t('portForward.descriptionPlaceholder')"
           />
         </el-form-item>
 
-        <el-form-item label="自动启动">
+        <el-form-item :label="t('portForward.autoStart')">
           <el-switch v-model="form.autoStart" />
-          <span class="form-help">连接SSH时自动启动此转发</span>
+          <span class="form-help">{{ t('portForward.autoStartHint') }}</span>
         </el-form-item>
       </el-form>
 
       <template #footer>
-        <el-button @click="showAddDialog = false">取消</el-button>
-        <el-button type="primary" @click="handleAdd">添加</el-button>
+        <el-button @click="showAddDialog = false">{{ t('common.cancel') }}</el-button>
+        <el-button type="primary" @click="handleAdd">{{ t('common.add') }}</el-button>
       </template>
     </el-dialog>
 
     <el-dialog
       v-model="showSystemPersistenceDialog"
-      title="系统级持久化预检"
+      :title="t('portForward.persistencePrecheck')"
       width="860px"
       class="system-persistence-dialog"
     >
@@ -159,19 +159,19 @@
         <template v-if="systemPersistencePlan">
           <div class="system-persistence-summary">
             <el-tag :type="systemPersistencePlan.supported ? 'success' : 'danger'">
-              {{ systemPersistencePlan.supported ? '可生成系统级脚本' : '暂不能直接持久化' }}
+              {{ systemPersistencePlan.supported ? t('portForward.scriptAvailable') : t('portForward.persistenceUnavailable') }}
             </el-tag>
             <span>{{ getPlatformLabel(systemPersistencePlan.platform) }}</span>
           </div>
 
           <div v-if="systemPersistenceStatus" class="system-persistence-status">
             <el-tag :type="systemPersistenceStatus.installed ? 'success' : 'info'">
-              {{ systemPersistenceStatus.installed ? '已安装' : '未安装' }}
+              {{ systemPersistenceStatus.installed ? t('fail2ban.installed') : t('fail2ban.notInstalled') }}
             </el-tag>
             <el-tag :type="systemPersistenceStatus.running ? 'success' : 'warning'">
-              {{ systemPersistenceStatus.running ? '运行中' : '未运行' }}
+              {{ systemPersistenceStatus.running ? t('fail2ban.running') : t('fail2ban.notRunning') }}
             </el-tag>
-            <span>{{ systemPersistenceStatus.details || '暂无状态详情' }}</span>
+            <span>{{ systemPersistenceStatus.details || t('portForward.noStatusDetails') }}</span>
           </div>
 
           <div v-if="systemPersistencePlan.errors.length" class="system-persistence-issues">
@@ -197,8 +197,8 @@
           </div>
 
           <el-tabs v-model="systemPersistenceTab" class="system-persistence-tabs">
-            <el-tab-pane label="当前系统" name="current" />
-            <el-tab-pane label="SSH 命令" name="ssh" />
+            <el-tab-pane :label="t('portForward.currentSystem')" name="current" />
+            <el-tab-pane :label="t('portForward.sshCommand')" name="ssh" />
             <el-tab-pane label="Windows" name="windows" />
             <el-tab-pane label="Linux" name="linux" />
             <el-tab-pane label="macOS" name="macos" />
@@ -212,34 +212,34 @@
                 v-model="systemPersistenceScriptMode"
                 size="small"
               >
-                <el-radio-button value="install">安装</el-radio-button>
-                <el-radio-button value="uninstall">卸载</el-radio-button>
+                <el-radio-button value="install">{{ t('portForward.install') }}</el-radio-button>
+                <el-radio-button value="uninstall">{{ t('portForward.uninstall') }}</el-radio-button>
               </el-radio-group>
-              <el-button size="small" @click="copySystemPersistenceScript">复制</el-button>
+              <el-button size="small" @click="copySystemPersistenceScript">{{ t('common.copy') }}</el-button>
             </div>
           </div>
           <pre class="system-persistence-code">{{ getSystemPersistenceScript(systemPersistenceTab) }}</pre>
 
           <div v-if="systemPersistenceLastOutput" class="system-persistence-output">
-            <div class="system-persistence-output-title">执行输出</div>
+            <div class="system-persistence-output-title">{{ t('portForward.executionOutput') }}</div>
             <pre>{{ systemPersistenceLastOutput }}</pre>
           </div>
         </template>
 
         <el-empty
           v-else-if="!systemPersistenceLoading"
-          description="暂无系统级持久化预检信息"
+          :description="t('portForward.noPrecheck')"
           :image-size="96"
         />
       </div>
 
       <template #footer>
-        <el-button @click="showSystemPersistenceDialog = false">关闭</el-button>
+        <el-button @click="showSystemPersistenceDialog = false">{{ t('common.close') }}</el-button>
         <el-button
           :loading="systemPersistenceActionLoading"
           @click="refreshSystemPersistenceStatus"
         >
-          查询状态
+          {{ t('portForward.queryStatus') }}
         </el-button>
         <el-button
           type="primary"
@@ -247,7 +247,7 @@
           :loading="systemPersistenceActionLoading"
           @click="installSystemPersistence"
         >
-          安装到系统
+          {{ t('portForward.installToSystem') }}
         </el-button>
         <el-button
           type="danger"
@@ -255,7 +255,7 @@
           :loading="systemPersistenceActionLoading"
           @click="uninstallSystemPersistence"
         >
-          卸载
+          {{ t('portForward.uninstall') }}
         </el-button>
       </template>
     </el-dialog>
@@ -266,6 +266,9 @@
 import { ref, onMounted, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
+import { useLocale } from '@/composables/useLocale'
+
+const { t } = useLocale()
 
 interface PortForward {
   id: string
@@ -349,19 +352,19 @@ const form = ref({
 })
 
 const rules = {
-  type: [{ required: true, message: '请选择转发类型', trigger: 'change' }],
-  localHost: [{ required: true, message: '请输入本地主机', trigger: 'blur' }],
-  localPort: [{ required: true, message: '请输入本地端口', trigger: 'blur' }],
+  type: [{ required: true, message: t('portForward.typeRequired'), trigger: 'change' }],
+  localHost: [{ required: true, message: t('portForward.localHostRequired'), trigger: 'blur' }],
+  localPort: [{ required: true, message: t('portForward.localPortRequired'), trigger: 'blur' }],
   remoteHost: [
     {
       required: true,
-      message: '请输入远程主机',
+      message: t('portForward.remoteHostRequired'),
       trigger: 'blur',
       validator: (_rule: any, value: any, callback: any) => {
         if (form.value.type === 'dynamic') {
           callback()
         } else if (!value) {
-          callback(new Error('请输入远程主机'))
+          callback(new Error(t('portForward.remoteHostRequired')))
         } else {
           callback()
         }
@@ -371,13 +374,13 @@ const rules = {
   remotePort: [
     {
       required: true,
-      message: '请输入远程端口',
+      message: t('portForward.remotePortRequired'),
       trigger: 'blur',
       validator: (_rule: any, value: any, callback: any) => {
         if (form.value.type === 'dynamic') {
           callback()
         } else if (!value) {
-          callback(new Error('请输入远程端口'))
+          callback(new Error(t('portForward.remotePortRequired')))
         } else {
           callback()
         }
@@ -405,7 +408,7 @@ const loadForwards = async () => {
       forwards.value = result.forwards || []
     }
   } catch (error: any) {
-    ElMessage.error(`加载转发列表失败: ${error.message}`)
+    ElMessage.error(t('portForward.loadFailed', { message: error.message }))
   } finally {
     loading.value = false
   }
@@ -435,14 +438,14 @@ const handleAdd = async () => {
       )
 
       if (result.success) {
-        ElMessage.success('添加转发成功')
+        ElMessage.success(t('portForward.added'))
         showAddDialog.value = false
         await loadForwards()
       } else {
-        ElMessage.error(`添加转发失败: ${result.error}`)
+        ElMessage.error(t('portForward.addFailed', { message: result.error }))
       }
     } catch (error: any) {
-      ElMessage.error(`添加转发失败: ${error.message}`)
+      ElMessage.error(t('portForward.addFailed', { message: error.message }))
     }
   })
 }
@@ -456,13 +459,13 @@ const startForward = async (forward: PortForward) => {
     )
 
     if (result.success) {
-      ElMessage.success('启动转发成功')
+      ElMessage.success(t('portForward.started'))
       await loadForwards()
     } else {
-      ElMessage.error(`启动转发失败: ${result.error}`)
+      ElMessage.error(t('portForward.startFailed', { message: result.error }))
     }
   } catch (error: any) {
-    ElMessage.error(`启动转发失败: ${error.message}`)
+    ElMessage.error(t('portForward.startFailed', { message: error.message }))
   }
 }
 
@@ -475,21 +478,21 @@ const stopForward = async (forward: PortForward) => {
     )
 
     if (result.success) {
-      ElMessage.success('停止转发成功')
+      ElMessage.success(t('portForward.stopped'))
       await loadForwards()
     } else {
-      ElMessage.error(`停止转发失败: ${result.error}`)
+      ElMessage.error(t('portForward.stopFailed', { message: result.error }))
     }
   } catch (error: any) {
-    ElMessage.error(`停止转发失败: ${error.message}`)
+    ElMessage.error(t('portForward.stopFailed', { message: error.message }))
   }
 }
 
 const deleteForward = async (forward: PortForward) => {
   try {
     await ElMessageBox.confirm(
-      `确定要删除转发 ${forward.localHost}:${forward.localPort} 吗？`,
-      '确认删除',
+      t('portForward.deleteConfirm', { host: forward.localHost, port: forward.localPort }),
+      t('portForward.deleteTitle'),
       { type: 'warning' }
     )
 
@@ -500,14 +503,14 @@ const deleteForward = async (forward: PortForward) => {
     )
 
     if (result.success) {
-      ElMessage.success('删除转发成功')
+      ElMessage.success(t('portForward.deleted'))
       await loadForwards()
     } else {
-      ElMessage.error(`删除转发失败: ${result.error}`)
+      ElMessage.error(t('portForward.deleteFailed', { message: result.error }))
     }
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error(`删除转发失败: ${error.message}`)
+      ElMessage.error(t('portForward.deleteFailed', { message: error.message }))
     }
   }
 }
@@ -533,10 +536,10 @@ const openSystemPersistence = async (forward: PortForward) => {
       systemPersistencePlan.value = result.data
       await refreshSystemPersistenceStatus(false)
     } else {
-      ElMessage.error(`生成系统级持久化预检失败: ${result.error || '未知错误'}`)
+      ElMessage.error(t('portForward.precheckFailed', { message: result.error || t('common.error') }))
     }
   } catch (error: any) {
-    ElMessage.error(`生成系统级持久化预检失败: ${error.message}`)
+    ElMessage.error(t('portForward.precheckFailed', { message: error.message }))
   } finally {
     systemPersistenceLoading.value = false
   }
@@ -544,14 +547,14 @@ const openSystemPersistence = async (forward: PortForward) => {
 
 const getSystemPersistenceScriptTitle = (tab: string) => {
   const titles: Record<string, string> = {
-    current: '当前系统推荐脚本',
-    ssh: '直接 SSH 命令',
-    windows: 'Windows 计划任务脚本',
-    linux: 'Linux systemd user 脚本',
-    macos: 'macOS LaunchAgent 脚本'
+    current: t('portForward.currentScript'),
+    ssh: t('portForward.sshCommand'),
+    windows: t('portForward.windowsScript'),
+    linux: t('portForward.linuxScript'),
+    macos: t('portForward.macosScript')
   }
-  const modeLabel = tab === 'ssh' ? '' : ` / ${systemPersistenceScriptMode.value === 'install' ? '安装' : '卸载'}`
-  return `${titles[tab] || '脚本'}${modeLabel}`
+  const modeLabel = tab === 'ssh' ? '' : ` / ${systemPersistenceScriptMode.value === 'install' ? t('portForward.install') : t('portForward.uninstall')}`
+  return `${titles[tab] || t('portForward.script')}${modeLabel}`
 }
 
 const getSystemPersistenceScript = (tab: string) => {
@@ -572,21 +575,21 @@ const getSystemPersistenceScript = (tab: string) => {
 const copySystemPersistenceScript = async () => {
   const script = getSystemPersistenceScript(systemPersistenceTab.value)
   if (!script.trim()) {
-    ElMessage.warning('暂无可复制内容')
+    ElMessage.warning(t('portForward.noCopyContent'))
     return
   }
 
   await navigator.clipboard.writeText(script)
-  ElMessage.success('已复制脚本')
+  ElMessage.success(t('portForward.scriptCopied'))
 }
 
 const getPlatformLabel = (platform: string) => {
   const labels: Record<string, string> = {
-    win32: '当前系统：Windows',
-    linux: '当前系统：Linux',
-    darwin: '当前系统：macOS'
+    win32: t('portForward.currentWindows'),
+    linux: t('portForward.currentLinux'),
+    darwin: t('portForward.currentMacos')
   }
-  return labels[platform] || `当前系统：${platform}`
+  return labels[platform] || t('portForward.currentPlatform', { platform })
 }
 
 const refreshSystemPersistenceStatus = async (showMessage = true) => {
@@ -603,14 +606,14 @@ const refreshSystemPersistenceStatus = async (showMessage = true) => {
       systemPersistenceStatus.value = result.data
       systemPersistenceLastOutput.value = formatSystemPersistenceOutput(result.data)
       if (showMessage) {
-        ElMessage.success('已刷新系统持久化状态')
+        ElMessage.success(t('portForward.statusRefreshed'))
       }
     } else if (showMessage) {
-      ElMessage.error(`查询系统持久化状态失败: ${result.error || '未知错误'}`)
+      ElMessage.error(t('portForward.statusFailed', { message: result.error || t('common.error') }))
     }
   } catch (error: any) {
     if (showMessage) {
-      ElMessage.error(`查询系统持久化状态失败: ${error.message}`)
+      ElMessage.error(t('portForward.statusFailed', { message: error.message }))
     }
   } finally {
     systemPersistenceActionLoading.value = false
@@ -621,8 +624,8 @@ const installSystemPersistence = async () => {
   if (!currentSystemPersistenceForwardId.value || !systemPersistencePlan.value?.supported) return
 
   await ElMessageBox.confirm(
-    '将把该端口转发写入本机系统启动任务，并尝试立即启动。确认继续吗？',
-    '安装系统级持久化',
+    t('portForward.installConfirm'),
+    t('portForward.installPersistenceTitle'),
     { type: 'warning' }
   )
 
@@ -636,16 +639,16 @@ const installSystemPersistence = async () => {
     if (result.success && result.data) {
       systemPersistenceStatus.value = result.data
       systemPersistenceLastOutput.value = formatSystemPersistenceOutput(result.data)
-      ElMessage.success('系统级持久化已安装')
+      ElMessage.success(t('portForward.persistenceInstalled'))
     } else {
       systemPersistenceLastOutput.value = result.data
         ? formatSystemPersistenceOutput(result.data)
-        : (result.error || '安装系统级持久化失败')
-      ElMessage.error(`安装系统级持久化失败: ${result.error || '未知错误'}`)
+        : (result.error || t('portForward.installPersistenceFailed'))
+      ElMessage.error(t('portForward.installPersistenceFailedWithMessage', { message: result.error || t('common.error') }))
     }
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error(`安装系统级持久化失败: ${error.message}`)
+      ElMessage.error(t('portForward.installPersistenceFailedWithMessage', { message: error.message }))
     }
   } finally {
     systemPersistenceActionLoading.value = false
@@ -656,8 +659,8 @@ const uninstallSystemPersistence = async () => {
   if (!currentSystemPersistenceForwardId.value) return
 
   await ElMessageBox.confirm(
-    '将从本机系统启动任务中移除该端口转发。确认继续吗？',
-    '卸载系统级持久化',
+    t('portForward.uninstallConfirm'),
+    t('portForward.uninstallPersistenceTitle'),
     { type: 'warning' }
   )
 
@@ -671,16 +674,16 @@ const uninstallSystemPersistence = async () => {
     if (result.success && result.data) {
       systemPersistenceStatus.value = result.data
       systemPersistenceLastOutput.value = formatSystemPersistenceOutput(result.data)
-      ElMessage.success('系统级持久化已卸载')
+      ElMessage.success(t('portForward.persistenceUninstalled'))
     } else {
       systemPersistenceLastOutput.value = result.data
         ? formatSystemPersistenceOutput(result.data)
-        : (result.error || '卸载系统级持久化失败')
-      ElMessage.error(`卸载系统级持久化失败: ${result.error || '未知错误'}`)
+        : (result.error || t('portForward.uninstallPersistenceFailed'))
+      ElMessage.error(t('portForward.uninstallPersistenceFailedWithMessage', { message: result.error || t('common.error') }))
     }
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error(`卸载系统级持久化失败: ${error.message}`)
+      ElMessage.error(t('portForward.uninstallPersistenceFailedWithMessage', { message: error.message }))
     }
   } finally {
     systemPersistenceActionLoading.value = false
@@ -710,9 +713,9 @@ const resetForm = () => {
 
 const getTypeLabel = (type: string) => {
   const labels: Record<string, string> = {
-    local: '本地转发',
-    remote: '远程转发',
-    dynamic: '动态转发'
+    local: t('portForward.typeLocal'),
+    remote: t('portForward.typeRemote'),
+    dynamic: t('portForward.typeDynamic')
   }
   return labels[type] || type
 }
@@ -728,9 +731,9 @@ const getTypeTagType = (type: string) => {
 
 const getStatusLabel = (status: string) => {
   const labels: Record<string, string> = {
-    active: '运行中',
-    inactive: '未启动',
-    error: '错误'
+    active: t('portForward.active'),
+    inactive: t('portForward.inactive'),
+    error: t('common.error')
   }
   return labels[status] || status
 }

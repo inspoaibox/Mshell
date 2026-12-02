@@ -5,7 +5,7 @@
         <div class="title-line">
           <span class="title-mark"><el-icon><Unlock /></el-icon></span>
           <div>
-            <h3>Fail2Ban 管理</h3>
+            <h3>{{ t('fail2ban.title') }}</h3>
             <p>{{ subtitle }}</p>
           </div>
         </div>
@@ -18,15 +18,15 @@
           :disabled="!connected || installing || actionLoading"
           @click="loadOverview"
         >
-          刷新
+          {{ t('common.refresh') }}
         </el-button>
-        <el-button size="small" link :icon="Close" aria-label="关闭 Fail2Ban 面板" @click="emit('close')" />
+        <el-button size="small" link :icon="Close" :aria-label="t('fail2ban.close')" @click="emit('close')" />
       </div>
     </div>
 
     <div class="fail2ban-toolbar">
       <span class="connection-state" :class="{ ready: connected }">
-        <span class="state-dot" />{{ connected ? 'SSH 已连接' : 'SSH 未连接' }}
+        <span class="state-dot" />{{ connected ? t('fail2ban.connected') : t('fail2ban.disconnected') }}
       </span>
       <span class="capture-time" role="status">{{ captureLabel }}</span>
     </div>
@@ -49,44 +49,44 @@
             @click="loadOverview"
           >
             <span class="summary-icon"><el-icon><Connection /></el-icon></span>
-            <span class="summary-copy"><small>服务状态</small><strong>{{ serviceLabel }}</strong></span>
-            <span class="summary-hint">{{ overview.enabled ? '开机启动' : '未设置自启' }}</span>
+            <span class="summary-copy"><small>{{ t('fail2ban.serviceStatus') }}</small><strong>{{ serviceLabel }}</strong></span>
+            <span class="summary-hint">{{ overview.enabled ? t('fail2ban.autostart') : t('fail2ban.autostartOff') }}</span>
           </button>
           <button type="button" class="summary-card is-accent" @click="selectFirstJail">
             <span class="summary-icon"><el-icon><Monitor /></el-icon></span>
-            <span class="summary-copy"><small>保护 Jail</small><strong>{{ overview.jails.length }}</strong></span>
-            <span class="summary-hint">点击查看规则</span>
+            <span class="summary-copy"><small>{{ t('fail2ban.protectedJails') }}</small><strong>{{ overview.jails.length }}</strong></span>
+            <span class="summary-hint">{{ t('fail2ban.viewRules') }}</span>
           </button>
           <button type="button" class="summary-card is-danger" @click="focusBannedIps">
             <span class="summary-icon"><el-icon><WarningFilled /></el-icon></span>
-            <span class="summary-copy"><small>当前封禁</small><strong>{{ overview.totalCurrentlyBanned }}</strong></span>
-            <span class="summary-hint">{{ overview.totalBanned }} 次累计封禁</span>
+            <span class="summary-copy"><small>{{ t('fail2ban.currentBans') }}</small><strong>{{ overview.totalCurrentlyBanned }}</strong></span>
+            <span class="summary-hint">{{ t('fail2ban.totalBans', { count: overview.totalBanned }) }}</span>
           </button>
           <div class="summary-card is-neutral">
             <span class="summary-icon"><el-icon><Clock /></el-icon></span>
-            <span class="summary-copy"><small>累计失败</small><strong>{{ overview.totalFailed }}</strong></span>
-            <span class="summary-hint">来自所有 Jail</span>
+            <span class="summary-copy"><small>{{ t('fail2ban.totalFailures') }}</small><strong>{{ overview.totalFailed }}</strong></span>
+            <span class="summary-hint">{{ t('fail2ban.fromAllJails') }}</span>
           </div>
         </div>
 
         <div class="environment-card">
           <div class="section-heading">
             <div>
-              <span class="eyebrow">服务器环境</span>
+              <span class="eyebrow">{{ t('fail2ban.serverEnvironment') }}</span>
               <h4>{{ osLabel }}</h4>
             </div>
             <el-tag :type="overview.installed ? 'success' : 'warning'" effect="plain">
-              {{ overview.installed ? `已安装 ${overview.version || ''}` : '未安装' }}
+              {{ overview.installed ? t('fail2ban.installed', { version: overview.version || '' }) : t('fail2ban.notInstalled') }}
             </el-tag>
           </div>
           <div class="environment-grid">
-            <div><span>系统</span><strong>{{ osLabel }}</strong></div>
-            <div><span>软件包管理器</span><strong>{{ overview.environment.packageManager }}</strong></div>
-            <div><span>权限</span><strong>{{ privilegeLabel }}</strong></div>
-            <div><span>服务</span><strong>{{ overview.serviceStatus }}</strong></div>
+            <div><span>{{ t('fail2ban.system') }}</span><strong>{{ osLabel }}</strong></div>
+            <div><span>{{ t('fail2ban.packageManager') }}</span><strong>{{ overview.environment.packageManager }}</strong></div>
+            <div><span>{{ t('fail2ban.privilege') }}</span><strong>{{ privilegeLabel }}</strong></div>
+            <div><span>{{ t('fail2ban.service') }}</span><strong>{{ overview.serviceStatus }}</strong></div>
           </div>
           <div v-if="overview.serviceError" class="service-error">
-            <span>最近一次启动错误</span>
+            <span>{{ t('fail2ban.lastStartError') }}</span>
             <code>{{ overview.serviceError }}</code>
           </div>
         </div>
@@ -103,11 +103,11 @@
         <div v-if="!overview.installed || !overview.running" class="install-card">
           <div class="install-illustration"><el-icon><Download /></el-icon></div>
           <div class="install-copy">
-            <strong>{{ overview.installed ? 'Fail2Ban 服务未运行' : '当前服务器未安装 Fail2Ban' }}</strong>
+            <strong>{{ overview.installed ? t('fail2ban.serviceNotRunning') : t('fail2ban.serverNotInstalled') }}</strong>
             <p>
               {{ overview.installed
-                ? '可以尝试启动服务并设置为开机自动启动。'
-                : 'MShell 会根据当前系统自动选择 apt、dnf、yum、zypper、pacman 或 apk。' }}
+                ? t('fail2ban.startHint')
+                : t('fail2ban.installHint') }}
             </p>
           </div>
           <el-button
@@ -117,14 +117,14 @@
             :disabled="!connected || (!overview.environment.canSudo && overview.environment.needsPrivilege)"
             @click="installFail2Ban"
           >
-            {{ overview.installed ? '启动并修复' : '一键安装' }}
+            {{ overview.installed ? t('fail2ban.startAndFix') : t('fail2ban.install') }}
           </el-button>
         </div>
 
         <div class="jail-toolbar">
           <div>
-            <span class="eyebrow">防护规则</span>
-            <h4>Jail 列表</h4>
+            <span class="eyebrow">{{ t('fail2ban.protectionRules') }}</span>
+            <h4>{{ t('fail2ban.jailList') }}</h4>
           </div>
           <el-input
             ref="searchInput"
@@ -133,13 +133,13 @@
             size="small"
             clearable
             :prefix-icon="Search"
-            placeholder="搜索 Jail 或封禁 IP"
-            aria-label="搜索 Jail 或封禁 IP"
+            :placeholder="t('fail2ban.searchPlaceholder')"
+            :aria-label="t('fail2ban.searchPlaceholder')"
           />
         </div>
 
         <div v-if="filteredJails.length" class="jail-layout">
-          <div class="jail-list" role="listbox" aria-label="Fail2Ban Jail 列表">
+          <div class="jail-list" role="listbox" :aria-label="t('fail2ban.jailList')">
             <button
               v-for="jail in filteredJails"
               :key="jail.name"
@@ -148,24 +148,24 @@
               :class="{ selected: selectedJail?.name === jail.name }"
               @click="selectedJailName = jail.name"
             >
-              <span class="jail-item-main"><strong>{{ jail.name }}</strong><small>{{ jail.bannedIps.length }} 个封禁 IP</small></span>
+              <span class="jail-item-main"><strong>{{ jail.name }}</strong><small>{{ t('fail2ban.bannedIpCount', { count: jail.bannedIps.length }) }}</small></span>
               <span class="jail-item-count" :class="{ danger: jail.currentlyBanned > 0 }">{{ jail.currentlyBanned }}</span>
             </button>
           </div>
 
           <div v-if="selectedJail" class="jail-detail">
             <div class="detail-header">
-              <div><span class="eyebrow">当前 Jail</span><h4>{{ selectedJail.name }}</h4></div>
+              <div><span class="eyebrow">{{ t('fail2ban.currentJail') }}</span><h4>{{ selectedJail.name }}</h4></div>
               <el-tag :type="selectedJail.currentlyBanned ? 'danger' : 'success'" effect="plain">
-                {{ selectedJail.currentlyBanned ? `${selectedJail.currentlyBanned} 个封禁` : '当前无封禁' }}
+                {{ selectedJail.currentlyBanned ? t('fail2ban.banCount', { count: selectedJail.currentlyBanned }) : t('fail2ban.noCurrentBans') }}
               </el-tag>
             </div>
             <div class="detail-stats">
-              <div><span>当前失败</span><strong>{{ selectedJail.currentlyFailed }}</strong></div>
-              <div><span>累计失败</span><strong>{{ selectedJail.totalFailed }}</strong></div>
-              <div><span>累计封禁</span><strong>{{ selectedJail.totalBanned }}</strong></div>
+              <div><span>{{ t('fail2ban.currentFailures') }}</span><strong>{{ selectedJail.currentlyFailed }}</strong></div>
+              <div><span>{{ t('fail2ban.totalFailures') }}</span><strong>{{ selectedJail.totalFailed }}</strong></div>
+              <div><span>{{ t('fail2ban.totalBansLabel') }}</span><strong>{{ selectedJail.totalBanned }}</strong></div>
             </div>
-            <div class="banned-heading"><strong>封禁 IP</strong><span>{{ selectedJail.bannedIps.length }} 个</span></div>
+            <div class="banned-heading"><strong>{{ t('fail2ban.bannedIps') }}</strong><span>{{ t('fail2ban.count', { count: selectedJail.bannedIps.length }) }}</span></div>
             <div v-if="selectedJail.bannedIps.length" class="banned-list">
               <div v-for="ip in selectedJail.bannedIps" :key="ip" class="banned-row">
                 <code>{{ ip }}</code>
@@ -177,22 +177,22 @@
                   :disabled="!overview?.running || actionLoading"
                   @click="unbanIp(selectedJail.name, ip)"
                 >
-                  解封
+                  {{ t('fail2ban.unban') }}
                 </el-button>
               </div>
             </div>
-            <el-empty v-else :image-size="48" description="当前 Jail 没有封禁 IP" />
+            <el-empty v-else :image-size="48" :description="t('fail2ban.noBannedIps')" />
           </div>
         </div>
-        <el-empty v-else :image-size="64" :description="overview.installed ? '没有匹配的 Jail 或封禁 IP' : '安装 Fail2Ban 后，这里会显示防护规则'" />
+        <el-empty v-else :image-size="64" :description="overview.installed ? t('fail2ban.noMatches') : t('fail2ban.installToView')" />
 
         <div class="beginner-note">
           <el-icon><CircleCheckFilled /></el-icon>
-          <span>Fail2Ban 只负责根据日志自动封禁异常来源，不会替代防火墙、SSH 密钥或云安全组。</span>
+          <span>{{ t('fail2ban.note') }}</span>
         </div>
       </template>
 
-      <el-empty v-else-if="!loading" :image-size="72" description="等待读取服务器环境" />
+      <el-empty v-else-if="!loading" :image-size="72" :description="t('fail2ban.waiting')" />
     </div>
   </div>
 </template>
@@ -213,6 +213,9 @@ import {
   WarningFilled
 } from '@element-plus/icons-vue'
 import type { Fail2BanJail, Fail2BanOverview } from '@/types/fail2ban'
+import { useLocale } from '@/composables/useLocale'
+
+const { t } = useLocale()
 
 const props = withDefaults(defineProps<{ connectionId: string; active?: boolean }>(), { active: true })
 const emit = defineEmits<{ close: [] }>()
@@ -244,18 +247,18 @@ const selectedJail = computed<Fail2BanJail | undefined>(() =>
 )
 const osLabel = computed(() => {
   const env = overview.value?.environment
-  return env ? [env.osName, env.versionId && `(${env.versionId})`].filter(Boolean).join(' ') : '正在检测'
+  return env ? [env.osName, env.versionId && `(${env.versionId})`].filter(Boolean).join(' ') : t('fail2ban.detecting')
 })
-const serviceLabel = computed(() => (overview.value?.running ? '运行中' : overview.value?.installed ? '未运行' : '未安装'))
+const serviceLabel = computed(() => (overview.value?.running ? t('fail2ban.running') : overview.value?.installed ? t('fail2ban.notRunning') : t('fail2ban.notInstalled')))
 const privilegeLabel = computed(() => {
   if (!overview.value?.environment.needsPrivilege) return 'root'
-  return overview.value.environment.canSudo ? '可用 sudo' : '权限不足'
+  return overview.value.environment.canSudo ? t('fail2ban.sudoAvailable') : t('fail2ban.insufficientPrivilege')
 })
-const subtitle = computed(() => (overview.value ? `${osLabel.value} · ${serviceLabel.value}` : '检测服务器环境与封禁状态'))
+const subtitle = computed(() => (overview.value ? `${osLabel.value} · ${serviceLabel.value}` : t('fail2ban.subtitle')))
 const captureLabel = computed(() => {
-  if (!overview.value) return '尚未检测'
+  if (!overview.value) return t('fail2ban.notChecked')
   const seconds = Math.max(0, Math.floor((now.value - overview.value.capturedAt) / 1000))
-  return seconds < 2 ? '刚刚更新' : `${seconds} 秒前更新`
+  return seconds < 2 ? t('fail2ban.justUpdated') : t('fail2ban.secondsAgo', { count: seconds })
 })
 
 function acceptOverview(data: Fail2BanOverview) {
@@ -269,10 +272,10 @@ async function loadOverview() {
   errorMessage.value = ''
   try {
     const result = await window.electronAPI.fail2ban.getOverview(props.connectionId)
-    if (!result.success || !result.data) throw new Error(result.error || 'Fail2Ban 检测失败')
+    if (!result.success || !result.data) throw new Error(result.error || t('fail2ban.detectFailed'))
     acceptOverview(result.data)
   } catch (error) {
-    if (!disposed) errorMessage.value = error instanceof Error ? error.message : 'Fail2Ban 检测失败'
+    if (!disposed) errorMessage.value = error instanceof Error ? error.message : t('fail2ban.detectFailed')
   } finally {
     loading.value = false
   }
@@ -283,10 +286,10 @@ async function installFail2Ban() {
   try {
     await ElMessageBox.confirm(
       overview.value.installed
-        ? '将尝试启动 Fail2Ban 并设置为开机启动。确认继续吗？'
-        : `将在 ${osLabel.value} 上使用 ${overview.value.environment.packageManager} 自动安装 Fail2Ban。确认继续吗？`,
-      overview.value.installed ? '启动 Fail2Ban' : '一键安装 Fail2Ban',
-      { type: 'warning', confirmButtonText: '继续', cancelButtonText: '取消' }
+        ? t('fail2ban.startConfirm')
+        : t('fail2ban.installConfirm', { os: osLabel.value, manager: overview.value.environment.packageManager }),
+      overview.value.installed ? t('fail2ban.startTitle') : t('fail2ban.installTitle'),
+      { type: 'warning', confirmButtonText: t('fail2ban.continue'), cancelButtonText: t('common.cancel') }
     )
   } catch {
     return
@@ -295,15 +298,15 @@ async function installFail2Ban() {
   errorMessage.value = ''
   try {
     const result = await window.electronAPI.fail2ban.install(props.connectionId)
-    if (!result.success || !result.data) throw new Error(result.error || 'Fail2Ban 安装失败')
+    if (!result.success || !result.data) throw new Error(result.error || t('fail2ban.installFailed'))
     if (result.data.overview) acceptOverview(result.data.overview)
     if (overview.value?.running) {
-      ElMessage.success('Fail2Ban 已就绪')
+      ElMessage.success(t('fail2ban.ready'))
     } else {
-      ElMessage.warning(overview.value?.serviceError || 'Fail2Ban 仍未运行，请查看服务错误并重试')
+      ElMessage.warning(overview.value?.serviceError || t('fail2ban.stillNotRunning'))
     }
   } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : 'Fail2Ban 安装失败'
+    errorMessage.value = error instanceof Error ? error.message : t('fail2ban.installFailed')
     ElMessage.error(errorMessage.value)
   } finally {
     installing.value = false
@@ -312,10 +315,10 @@ async function installFail2Ban() {
 
 async function unbanIp(jail: string, ip: string) {
   try {
-    await ElMessageBox.confirm(`确定从 ${jail} 解封 ${ip} 吗？`, '确认解封', {
+    await ElMessageBox.confirm(t('fail2ban.unbanConfirm', { jail, ip }), t('fail2ban.unbanTitle'), {
       type: 'warning',
-      confirmButtonText: '解封',
-      cancelButtonText: '取消'
+      confirmButtonText: t('fail2ban.unban'),
+      cancelButtonText: t('common.cancel')
     })
   } catch {
     return
@@ -325,11 +328,11 @@ async function unbanIp(jail: string, ip: string) {
   errorMessage.value = ''
   try {
     const result = await window.electronAPI.fail2ban.unban(props.connectionId, jail, ip)
-    if (!result.success || !result.data) throw new Error(result.error || '解封失败')
+    if (!result.success || !result.data) throw new Error(result.error || t('fail2ban.unbanFailed'))
     if (result.data.overview) acceptOverview(result.data.overview)
-    ElMessage.success(`${ip} 已解封`)
+    ElMessage.success(t('fail2ban.unbanned', { ip }))
   } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : '解封失败'
+    errorMessage.value = error instanceof Error ? error.message : t('fail2ban.unbanFailed')
     ElMessage.error(errorMessage.value)
   } finally {
     unbanning.value = ''

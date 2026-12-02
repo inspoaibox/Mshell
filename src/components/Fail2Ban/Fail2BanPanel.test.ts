@@ -3,6 +3,7 @@ import { createApp, nextTick, type App } from 'vue'
 import ElementPlus from 'element-plus'
 import Fail2BanPanel from './Fail2BanPanel.vue'
 import type { Fail2BanOverview } from '@/types/fail2ban'
+import i18n from '@/i18n'
 
 const overview = (overrides: Partial<Fail2BanOverview> = {}): Fail2BanOverview => ({
   installed: false,
@@ -39,7 +40,7 @@ describe('Fail2BanPanel', () => {
     host = document.createElement('div')
     document.body.append(host)
     app = createApp(Fail2BanPanel, { connectionId: 'connection-1' })
-    app.use(ElementPlus).mount(host)
+    app.use(ElementPlus).use(i18n).mount(host)
   })
 
   afterEach(() => {
@@ -85,7 +86,7 @@ describe('Fail2BanPanel', () => {
     app.unmount()
     host.innerHTML = ''
     app = createApp(Fail2BanPanel, { connectionId: 'connection-2' })
-    app.use(ElementPlus).mount(host)
+    app.use(ElementPlus).use(i18n).mount(host)
     await vi.waitFor(() => expect(host.textContent).toContain('sshd'))
 
     expect(host.textContent).toContain('203.0.113.8')

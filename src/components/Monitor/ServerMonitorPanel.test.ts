@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick, reactive, type App } from 'vue'
 import ServerMonitorPanel from './ServerMonitorPanel.vue'
 import type { ServerMetrics } from '@/types/monitor'
+import i18n from '@/i18n'
 
 describe('monitor panel controls and lifecycle', () => {
   let app: App | undefined
@@ -50,7 +51,7 @@ describe('monitor panel controls and lifecycle', () => {
     sources: { core: {}, disk: {}, docker: {} }
   })
   const mount = async () => {
-    app = createApp({ render: () => h(ServerMonitorPanel, props) })
+    app = createApp({ render: () => h(ServerMonitorPanel, props) }).use(i18n)
     app.mount(host)
     await flush()
   }
@@ -64,6 +65,7 @@ describe('monitor panel controls and lifecycle', () => {
     props.sessionId = 'session-a'
     Object.defineProperty(document, 'hidden', { configurable: true, value: false })
     localStorage.clear()
+    i18n.global.locale.value = 'zh-CN'
     api.start.mockResolvedValue({ success: true })
     api.stop.mockResolvedValue({ success: true })
     api.updateConfig.mockResolvedValue({ success: true })

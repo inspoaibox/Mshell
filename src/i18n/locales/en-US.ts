@@ -169,7 +169,7 @@ export default {
   },
   
   portForward: {
-    title: 'Port Forwarding',
+    title: 'Port Forwarding', localAddress: 'Local Address', remoteAddress: 'Remote Address', socksProxy: 'SOCKS5 Proxy', systemPersistence: 'System Persistence', addTitle: 'Add Port Forward', forwardType: 'Forward Type', localHost: 'Local Host', localFlow: 'Local Port → SSH Server → Remote Address', remoteFlow: 'Remote Port → SSH Server → Local Address', dynamicFlow: 'Local SOCKS5 Proxy → SSH Server → Any Address', descriptionPlaceholder: 'e.g. MySQL database forwarding', autoStartHint: 'Start this forward automatically when connecting to SSH', persistencePrecheck: 'System Persistence Precheck', scriptAvailable: 'System script available', persistenceUnavailable: 'Cannot persist directly yet', noStatusDetails: 'No status details', typeRequired: 'Select a forward type', localHostRequired: 'Enter local host', localPortRequired: 'Enter local port', remoteHostRequired: 'Enter remote host', remotePortRequired: 'Enter remote port', loadFailed: 'Failed to load forwards: {message}', added: 'Forward added', addFailed: 'Failed to add forward: {message}', started: 'Forward started', startFailed: 'Failed to start forward: {message}', stopped: 'Forward stopped', stopFailed: 'Failed to stop forward: {message}', deleteConfirm: 'Delete forward {host}:{port}?', deleteTitle: 'Confirm Delete', deleted: 'Forward deleted', deleteFailed: 'Failed to delete forward: {message}', precheckFailed: 'System persistence precheck failed: {message}', currentSystem: 'Current System', executionOutput: 'Execution Output', noPrecheck: 'No system persistence precheck information', queryStatus: 'Query Status', installToSystem: 'Install to System', currentScript: 'Recommended script for current system', sshCommand: 'Direct SSH command', windowsScript: 'Windows Scheduled Task script', linuxScript: 'Linux systemd user script', macosScript: 'macOS LaunchAgent script', install: 'Install', uninstall: 'Uninstall', script: 'Script', noCopyContent: 'No content to copy', scriptCopied: 'Script copied', currentWindows: 'Current system: Windows', currentLinux: 'Current system: Linux', currentMacos: 'Current system: macOS', currentPlatform: 'Current system: {platform}', statusRefreshed: 'System persistence status refreshed', statusFailed: 'Failed to query system persistence status: {message}', installConfirm: 'This writes the forward to the local startup task and tries to start it now. Continue?', installPersistenceTitle: 'Install System Persistence', persistenceInstalled: 'System persistence installed', installPersistenceFailed: 'System persistence installation failed', installPersistenceFailedWithMessage: 'System persistence installation failed: {message}', uninstallConfirm: 'This removes the forward from the local startup task. Continue?', uninstallPersistenceTitle: 'Uninstall System Persistence', persistenceUninstalled: 'System persistence uninstalled', uninstallPersistenceFailed: 'System persistence uninstall failed', uninstallPersistenceFailedWithMessage: 'System persistence uninstall failed: {message}',
     newForward: 'New Forward',
     forwardList: 'Forward List',
     localPort: 'Local Port',
@@ -195,7 +195,6 @@ export default {
     saveAsTemplate: 'Save as Template',
     loadTemplate: 'Load Template',
     templateName: 'Template Name',
-    deleteConfirm: 'Are you sure you want to delete this forward?'
   },
   
   snippet: {
@@ -254,7 +253,7 @@ export default {
   },
   
   monitor: {
-    title: 'Server Monitor',
+    title: 'Server Monitor', pauseMonitoring: 'Pause Monitoring', startButton: 'Start Monitoring', processInputLabel: 'Filter monitored processes', refreshNow: 'Refresh monitor now', close: 'Close monitor', seconds: '{count} seconds', trend: '{metric} trend for the last 60 samples', memoryHint: 'Used = total − available · trend for the last 60 samples', mounts: 'mounts', everySeconds: 'Every {count} seconds', networkHint: 'Total for non-loopback interfaces', security: 'Security', securityHint: 'View online sessions, connection sources, login history, and authentication logs', onlineUsers: 'Online Users', sessionCount: '{count} sessions', remoteConnections: 'Remote Connections', sourceIpCount: '{count} source IPs', untrustedIp: 'Untrusted IPs', trustRuleCount: '{count} trust rules', failuresLastHour: 'Failures in 1 hour', securityClickHint: 'Click to view login details and logs', securityCollecting: 'Collecting security information…', liveProcesses: 'Live Processes', processFilter: 'Filter processes / PID', processSort: 'Process sort', processLimit: 'Process display count', items: '{count} items', cpuHint: 'CPU usage during sampling; one core can reach 100%, multi-threaded processes may exceed 100%.', processPid: 'Process / PID', noMatchingProcesses: 'No matching processes', dockerNotInstalled: 'Docker not installed', container: 'Container', status: 'Status', noContainers: 'No containers', collectingContainers: 'Collecting container data…', baseMetrics: 'Base metrics', baseline: 'Establishing sampling baseline', actualInterval: 'Actual sample interval {seconds} seconds', duration: 'Duration', refreshInterval: 'Monitor refresh interval', collectionFailed: 'Monitoring collection failed', pauseFailed: 'Failed to pause monitoring', unsupported: 'Server monitoring is not supported in this environment', startFailed: 'Failed to start monitoring', intervalFailed: 'Failed to change refresh interval', refreshFailedError: 'Failed to refresh monitoring', securityFailed: 'Failed to collect security information', securityDetails: 'Host Security Details', server: 'Server', collectedAt: 'collected at', logSource: 'Log source', sourceIpsTab: 'Source IPs ({count})', noRemoteConnections: 'No remote connections', privateNetwork: 'Private network', connections: 'Connections', sessions: 'Sessions', loginUsers: 'Login Users', trust: 'Trust', untrust: 'Remove Trust', onlineSessionsTab: 'Online Sessions ({count})', noOnlineSessions: 'No online sessions', terminal: 'Terminal', source: 'Source', localConsole: 'Local console', loginTime: 'Login Time', idle: 'Idle', active: 'Active', currentConnectionsTab: 'Current Connections ({count})', noSshConnections: 'No SSH / remote access connections', localPort: 'Local Port', loginHistoryTab: 'Login History ({count})', noLoginRecords: 'No login records (last)', sourceIp: 'Source IP', endStatus: 'End / Status', stillOnline: 'Still online',
     start: 'Start Monitoring',
     stop: 'Stop Monitoring',
     pause: 'Pause',
@@ -287,9 +286,153 @@ export default {
     lastUpdate: 'Last Update',
     noData: 'No data',
     startMonitoring: 'Click "Start" to begin monitoring',
-    collecting: 'Collecting data...'
+    collecting: 'Collecting data...',
+    waitingUpdate: 'Waiting for update',
+    justUpdated: 'Just updated',
+    secondsAgo: '{count} seconds ago',
+    pausedStatus: 'Paused',
+    hiddenPausedStatus: 'Page hidden, paused',
+    reconnectingStatus: 'Waiting for SSH reconnect',
+    collectingErrorStatus: 'Collection error',
+    startingStatus: 'Starting',
+    automaticStatus: 'Automatic monitoring',
+    staleStatus: 'Data delayed',
+    securityFailedStatus: 'Collection failed',
+    securityCheckingStatus: 'Checking',
+    untrustedFound: '{count} untrusted IP found',
+    trustedSources: 'All sources trusted',
+    noLogPermission: 'No log permission',
+    authenticationFailures: 'authentication failures',
+    connectionCount: '{count} connection | {count} connections',
+    sampling: 'Sampling',
+    trustSelf: 'This host',
+    trustTrusted: 'Trusted',
+    trustLocal: 'Local loopback',
+    trustUntrusted: 'Untrusted', authLogsTab: 'Authentication Logs ({count})', loginSuccess: 'Login Succeeded', failedOrInvalid: 'Failed / Invalid User', authFilter: 'Filter by IP / user', noAuthLogs: 'No matching authentication logs in the last 24 hours', time: 'Time', type: 'Type', log: 'Log', failedSourcesTab: 'Failed Sources ({count})', noAuthFailures: 'No authentication failures in the last 24 hours', failureCount: 'Failures', attemptedUsers: 'Attempted Users', lastTime: 'Last Seen', firewallHint: 'To block a source IP, add a rule in Firewall Management.', trustRulesTab: 'Trust Rules ({count})', trustRulesHint: 'The current connection IP is trusted automatically. Other IPs are trusted only after adding them below. Rules are stored locally per host.', trustRulePlaceholder: 'IP (e.g. 203.0.113.9) or IPv4 range (e.g. 10.0.0.0/8)', noTrustRules: 'No trust rules yet', authFailed: 'Authentication Failed', invalidUser: 'Invalid User', disconnected: 'Disconnected', other: 'Other', securityDetailsFailed: 'Failed to read security details', invalidTrustRule: 'Enter a valid IP or IPv4 range (e.g. 10.0.0.0/8)', ruleExists: 'This rule already exists', trustedRule: '{rule} trusted'
+  },
+
+  docker: {
+    title: 'Docker management',
+    refresh: 'Refresh',
+    autoRefresh: 'Automatic refresh',
+    refreshInterval: 'Docker refresh interval',
+    seconds: '{count} seconds',
+    off: 'Off',
+    installed: 'Installed',
+    notInstalled: 'Not installed',
+    notDetected: 'Not detected',
+    serviceStatus: 'Service status',
+    serverSystem: 'Server system',
+    composeNotReady: 'Docker Compose is not ready',
+    dockerNotDetected: 'Docker was not detected on this server',
+    installHint: 'You can use the current system package manager to install Docker and the Docker Compose plugin.',
+    completeInstall: 'Complete installation',
+    oneClickInstall: 'Install now',
+    containers: 'Containers',
+    count: '{count}',
+    cleanupUnused: 'Clean unused resources',
+    searchPlaceholder: 'Search containers / images',
+    all: 'All {count}',
+    running: 'Running {count}',
+    paused: 'Paused {count}',
+    stopped: 'Stopped {count}',
+    restartingOther: 'Restarting / Other {count}',
+    noMatchingContainers: 'No matching containers',
+    collapseProject: 'Collapse project',
+    expandProject: 'Expand project',
+    composeProject: 'Compose project',
+    standaloneContainer: 'Standalone container',
+    groupSummary: '{count} containers · Running {running} · Paused {paused} · Stopped {stopped}',
+    matchedCount: ' · Matched {count}',
+    projectActions: 'Project actions',
+    startProject: 'Start project',
+    pauseProject: 'Pause project',
+    resumeProject: 'Resume project',
+    restartProject: 'Restart project',
+    stopProject: 'Stop project',
+    removeProjectContainers: 'Remove project containers',
+    containerActions: 'Container actions',
+    start: 'Start',
+    pause: 'Pause',
+    resume: 'Resume',
+    restart: 'Restart',
+    stop: 'Stop',
+    remove: 'Remove',
+    cpu: 'CPU',
+    memory: 'Memory',
+    ports: 'Ports',
+    noDockerInfo: 'No Docker inspection data',
+    output: 'Output',
+    disconnected: 'SSH connection closed · Data not updated',
+    operationInProgress: 'Operation in progress · Automatic refresh paused',
+    pageHidden: 'Page hidden · Automatic refresh paused',
+    refreshing: 'Refreshing…',
+    refreshFailed: 'Refresh failed · Showing previous data',
+    waitingDetection: 'Waiting for inspection',
+    updatedAt: 'Updated at {time}',
+    dockerNotInstalled: 'Docker not installed',
+    accessDenied: 'The current user has no Docker access. Check the user group or passwordless sudo docker configuration.',
+    serviceUnavailable: 'Docker service is unavailable. Check that the service is running and the Docker connection is configured.',
+    dockerCheck: 'Inspecting Docker environment and container status',
+    dockerAvailable: 'Docker available',
+    dockerUnavailable: 'Docker unavailable',
+    inspectionFailed: 'Docker inspection failed',
+    operationResult: '{label}: {success} succeeded, {failed} failed, {skipped} skipped',
+    operationSucceeded: '{label} succeeded',
+    operationPartial: '{label} partially succeeded; check the item results',
+    operationFailed: '{label} failed; check the item results',
+    resultNotConfirmed: '{label} result not confirmed',
+    notExecuted: '{label} not executed',
+    noOperationTargets: 'No containers can perform this operation',
+    projectContainersSuffix: ' project containers',
+    stateRunning: 'Running',
+    statePaused: 'Paused',
+    stateExited: 'Stopped',
+    stateCreated: 'Created',
+    stateRestarting: 'Restarting',
+    stateRemoving: 'Removing',
+    stateDead: 'Error',
+    unknown: 'Unknown',
+    projectContainerTarget: 'containers in project "{project}"',
+    singleContainerTarget: 'container "{name}"',
+    confirmAction: 'Confirm {action}{target}?',
+    hiddenTargets: '\nIncludes containers hidden by search or filters: {names}',
+    batchActionNote: '\nThis batch-controls existing containers without redeploying Compose.',
+    removeContainerTitle: 'Remove containers',
+    confirmRemove: 'Remove {target}? Running containers will be force-stopped, the writable layer will be lost, and data volumes will be kept.',
+    removeImage: 'Also remove images used by the containers (keep referenced images and report failures)',
+    removeNetworks: 'Also remove associated networks (skip default networks and keep networks still in use)',
+    confirmButton: 'Remove',
+    cancelButton: 'Cancel',
+    startInstallTitle: 'Install Docker',
+    startInstallMessage: 'Docker and Compose will be installed or completed on the current SSH server, then verified. Root or passwordless sudo permission is required. Continue?',
+    cleanupTitle: 'Clean unused resources',
+    cleanupMessage: 'This cleans unused images, volumes, and build cache for all projects on the current server. Unreferenced volumes may contain important data and cannot be recovered after deletion. Continue?',
+    cleanupStart: 'Start cleanup',
+    noOperationResult: 'No operation result received',
+    sshDisconnected: 'SSH connection closed. Previous data is kept and will refresh after reconnecting.'
+  },
+  audit: {
+    title: 'Audit Logs', clear: 'Clear Logs', eventType: 'Event Type', level: 'Level', to: 'to', startDate: 'Start Date', endDate: 'End Date',
+    logCount: 'Total {count} logs', loadFailed: 'Failed to load audit logs', clearConfirm: 'Clear all audit logs? This cannot be undone.', clearTitle: 'Confirm Clear', cleared: 'Audit logs cleared', clearFailed: 'Failed to clear logs',
+    columns: { time: 'Time', action: 'Action', level: 'Level', resource: 'Resource', status: 'Status', error: 'Error' },
+    types: { connection: 'Connection', command: 'Command', fileTransfer: 'File Transfer', authentication: 'Authentication' },
+    levels: { info: 'Info', warning: 'Warning', critical: 'Critical' },
+    actions: {
+      'session.create': 'Create Session', 'session.update': 'Update Session', 'session.delete': 'Delete Session', 'session.connect': 'Connect', 'session.disconnect': 'Disconnect',
+      'file.upload': 'Upload File', 'file.download': 'Download File', 'file.delete': 'Delete File', 'file.rename': 'Rename File', 'file.edit': 'Edit File',
+      'key.generate': 'Generate Key', 'key.import': 'Import Key', 'key.export': 'Export Key', 'key.delete': 'Delete Key', 'command.execute': 'Execute Command',
+      'settings.update': 'Update Settings', 'backup.create': 'Create Backup', 'backup.restore': 'Restore Backup', 'auth.success': 'Authentication Succeeded', 'auth.failure': 'Authentication Failed',
+      'app.start': 'Application Started', 'app.stop': 'Application Stopped', 'portforward.create': 'Create Port Forward', 'portforward.start': 'Start Port Forward', 'portforward.stop': 'Stop Port Forward', 'portforward.delete': 'Delete Port Forward'
+    }
+  },
+  fail2ban: {
+    title: 'Fail2Ban Management', close: 'Close Fail2Ban panel', connected: 'SSH Connected', disconnected: 'SSH Disconnected', serviceStatus: 'Service Status', autostart: 'Starts on boot', autostartOff: 'Autostart not set', protectedJails: 'Protected Jails', viewRules: 'Click to view rules', currentBans: 'Current Bans', totalBans: '{count} total bans', totalFailures: 'Total Failures', fromAllJails: 'From all Jails', serverEnvironment: 'Server Environment', installed: 'Installed {version}', notInstalled: 'Not Installed', system: 'System', packageManager: 'Package Manager', privilege: 'Privilege', service: 'Service', lastStartError: 'Last startup error', serviceNotRunning: 'Fail2Ban service is not running', serverNotInstalled: 'Fail2Ban is not installed on this server', startHint: 'You can try starting the service and enabling it at boot.', installHint: 'MShell will select apt, dnf, yum, zypper, pacman, or apk for this system.', startAndFix: 'Start and Fix', install: 'Install', protectionRules: 'Protection Rules', jailList: 'Jail List', searchPlaceholder: 'Search Jails or banned IPs', bannedIpCount: '{count} banned IPs', currentJail: 'Current Jail', banCount: '{count} bans', noCurrentBans: 'No current bans', currentFailures: 'Current Failures', totalBansLabel: 'Total Bans', bannedIps: 'Banned IPs', count: '{count}', unban: 'Unban', noBannedIps: 'This Jail has no banned IPs', noMatches: 'No matching Jails or banned IPs', installToView: 'Install Fail2Ban to view protection rules', note: 'Fail2Ban automatically bans suspicious sources from logs; it does not replace firewalls, SSH keys, or cloud security groups.', waiting: 'Waiting to read server environment', detecting: 'Detecting', running: 'Running', notRunning: 'Not Running', sudoAvailable: 'sudo available', insufficientPrivilege: 'Insufficient privilege', subtitle: 'Detecting server environment and ban status', notChecked: 'Not checked yet', justUpdated: 'Updated just now', secondsAgo: '{count} seconds ago', detectFailed: 'Fail2Ban detection failed', startConfirm: 'Fail2Ban will be started and enabled at boot. Continue?', installConfirm: 'Fail2Ban will be installed on {os} using {manager}. Continue?', startTitle: 'Start Fail2Ban', installTitle: 'Install Fail2Ban', continue: 'Continue', installFailed: 'Fail2Ban installation failed', ready: 'Fail2Ban is ready', stillNotRunning: 'Fail2Ban is still not running. Check the service error and retry.', unbanConfirm: 'Unban {ip} from {jail}?', unbanTitle: 'Confirm Unban', unbanFailed: 'Unban failed', unbanned: '{ip} has been unbanned'
   },
   
+  ports: {
+    title: 'Port Management', seconds: '{count} sec', memory: 'Memory', runtime: 'Runtime', searchPlaceholder: 'Search ports, ranges (8000-9000), processes, PIDs, users, or services', allAddresses: 'All Addresses', public: 'Public', localOnly: 'Local Only', autoRefresh: 'Auto Refresh', refreshInterval: 'Port refresh interval', listening: 'Listening Ports', connections: 'Inbound Connections', showing: 'Showing {visible} / {total}', collapseAll: 'Collapse All', noMatch: 'No matching ports', noneListening: 'No listening ports detected', currentSsh: 'Current SSH', connectionCount: '{count} connections', sourceCount: '{count} sources', closeHint: 'Close port: terminate the process or stop the service', close: 'Close', terminate: 'Terminate Process (SIGTERM)', kill: 'Force Kill (SIGKILL)', stopService: 'Stop Service', listenAddress: 'Listen Address', processHidden: 'The owning process is hidden (root or passwordless sudo required)', unknownProcess: 'Unknown Process', mainProcess: 'Main Process', copyCommand: 'Copy command', subtitle: 'Detect listening ports and owning processes', viaTool: 'via {tool}', noTool: 'ss/netstat unavailable', unprivileged: 'unprivileged', disconnected: 'Connection lost · data not updated', operationInProgress: 'Operation in progress · auto-refresh paused', hiddenPaused: 'Page hidden · auto-refresh paused', refreshing: 'Refreshing…', refreshFailed: 'Refresh failed · showing previous data', updatedAt: 'Updated {time}', waiting: 'Waiting for detection', processHiddenShort: 'Process hidden', unknown: 'Unknown', addressCount: '{first} and {count} addresses', copied: 'Copied', copyFailed: 'Copy failed', inspectFailed: 'Port inspection failed', serviceRestartWarning: 'This process belongs to {unit}; systemd may restart it. Choose “Stop Service” to disable it completely.', killWarning: 'SIGKILL does not allow cleanup and may lose unsaved data.', serviceAutostartWarning: 'Stopping the service does not disable autostart; it may listen again after reboot.', childProcessWarning: 'This targets the main process; its {count} child processes will usually exit too.', confirmClose: 'Close {label}? Method: {mode}{unit}', closeTitle: 'Close Port', confirmCloseButton: 'Confirm Close', closeFailed: 'Failed to close port', closeFailedLabel: '{label} close failed', sshDisconnected: 'SSH connection lost; keeping previous data and refreshing after reconnect'
+  },
   statistics: {
     title: 'Statistics',
     overview: 'Overview',
@@ -392,3 +535,11 @@ export default {
     saveChanges: 'Do you want to save changes?'
   }
 }
+
+
+
+
+
+
+
+

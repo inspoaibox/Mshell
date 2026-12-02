@@ -6,8 +6,10 @@ export type MessageSchema = typeof zhCN
 
 const i18n = createI18n<[MessageSchema], 'zh-CN' | 'en-US', false>({
   legacy: false,
-  locale: localStorage.getItem('locale') || 'zh-CN',
-  fallbackLocale: 'zh-CN',
+  // English is the default for fresh installations. Existing users keep the
+  // locale persisted in localStorage or in their saved application settings.
+  locale: localStorage.getItem('locale') || 'en-US',
+  fallbackLocale: 'en-US',
   messages: {
     'zh-CN': zhCN,
     'en-US': enUS

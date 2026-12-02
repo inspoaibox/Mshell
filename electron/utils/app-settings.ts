@@ -104,7 +104,7 @@ class AppSettingsManager {
   private getDefaultSettings(): AppSettings {
     return {
       general: {
-        language: 'zh-CN',
+        language: 'en-US',
         theme: 'dark',
         appearance: 'modern',
         startWithSystem: false,

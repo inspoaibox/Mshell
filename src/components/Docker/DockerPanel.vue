@@ -2,7 +2,7 @@
   <div class="docker-panel">
     <div class="docker-header">
       <div>
-        <h3>Docker 管理</h3>
+        <h3>{{ t('docker.title') }}</h3>
         <p>{{ subtitle }}</p>
       </div>
       <div class="header-actions">
@@ -11,7 +11,7 @@
           :loading="refreshing"
           :disabled="busy || !connected"
           @click="loadOverview"
-          >刷新</el-button
+          >{{ t('docker.refresh') }}</el-button
         >
         <el-button :icon="Close" link @click="$emit('close')" />
       </div>
@@ -19,12 +19,12 @@
 
     <div class="refresh-toolbar">
       <label
-        >自动刷新
-        <select v-model.number="refreshInterval" aria-label="Docker 自动刷新间隔">
-          <option :value="5000">5 秒</option>
-          <option :value="10000">10 秒</option>
-          <option :value="30000">30 秒</option>
-          <option :value="0">关闭</option>
+        >{{ t('docker.autoRefresh') }}
+        <select v-model.number="refreshInterval" :aria-label="t('docker.refreshInterval')">
+          <option :value="5000">{{ t('docker.seconds', { count: 5 }) }}</option>
+          <option :value="10000">{{ t('docker.seconds', { count: 10 }) }}</option>
+          <option :value="30000">{{ t('docker.seconds', { count: 30 }) }}</option>
+          <option :value="0">{{ t('docker.off') }}</option>
         </select>
       </label>
       <span role="status">{{ refreshStatus }}</span>
@@ -44,7 +44,7 @@
             <span class="env-status-dot" />
             <div>
               <span class="label">Docker</span>
-              <strong>{{ overview.environment.installed ? '已安装' : '未安装' }}</strong>
+              <strong>{{ overview.environment.installed ? t('docker.installed') : t('docker.notInstalled') }}</strong>
             </div>
           </div>
           <div
@@ -54,15 +54,15 @@
             <span class="env-status-dot" />
             <div>
               <span class="label">Compose</span>
-              <strong>{{ overview.environment.composeInstalled ? '已安装' : '未检测到' }}</strong>
+              <strong>{{ overview.environment.composeInstalled ? t('docker.installed') : t('docker.notDetected') }}</strong>
             </div>
           </div>
           <div class="env-detail-card">
-            <span class="label">服务状态</span>
+            <span class="label">{{ t('docker.serviceStatus') }}</span>
             <strong>{{ overview.environment.serviceStatus || 'unknown' }}</strong>
           </div>
           <div class="env-detail-card">
-            <span class="label">服务器系统</span>
+            <span class="label">{{ t('docker.serverSystem') }}</span>
             <strong :title="osLabel">{{ osLabel }}</strong>
           </div>
         </div>
@@ -97,11 +97,11 @@
             <h4>
               {{
                 overview.environment.installed
-                  ? 'Docker Compose 未就绪'
-                  : '当前服务器未检测到 Docker'
+                  ? t('docker.composeNotReady')
+                  : t('docker.dockerNotDetected')
               }}
             </h4>
-            <p>可尝试使用当前系统包管理器安装 Docker 与 Docker Compose 插件。</p>
+            <p>{{ t('docker.installHint') }}</p>
           </div>
           <el-button
             type="primary"
@@ -110,15 +110,15 @@
             :disabled="busy || !connected || stale"
             @click="installDocker"
           >
-            {{ overview.environment.installed ? '补全安装' : '一键安装' }}
+            {{ overview.environment.installed ? t('docker.completeInstall') : t('docker.oneClickInstall') }}
           </el-button>
         </div>
 
         <template v-if="overview.environment.installed && overview.environment.socketAccessible">
           <div class="container-toolbar">
             <div class="container-title">
-              <strong>容器</strong>
-              <span>{{ overview.containers.length }} 个</span>
+              <strong>{{ t('docker.containers') }}</strong>
+              <span>{{ t('docker.count', { count: overview.containers.length }) }}</span>
             </div>
             <div class="container-toolbar-actions">
               <el-button
@@ -130,9 +130,9 @@
                 :disabled="!canOperate"
                 @click="cleanupUnused"
               >
-                清理未使用
+                {{ t('docker.cleanupUnused') }}
               </el-button>
-              <el-input v-model="keyword" size="small" clearable placeholder="搜索容器 / 镜像" />
+              <el-input v-model="keyword" size="small" clearable :placeholder="t('docker.searchPlaceholder')" />
             </div>
           </div>
 
@@ -143,7 +143,7 @@
               :class="{ 'is-active': stateFilter === 'all' }"
               @click="setStateFilter('all')"
             >
-              全部 {{ overview.containers.length }}
+              {{ t('docker.all', { count: overview.containers.length }) }}
             </button>
             <button
               type="button"
@@ -151,7 +151,7 @@
               :class="{ 'is-active': stateFilter === 'running' }"
               @click="setStateFilter('running')"
             >
-              运行 {{ runningCount }}
+              {{ t('docker.running', { count: runningCount }) }}
             </button>
             <button
               type="button"
@@ -159,7 +159,7 @@
               :class="{ 'is-active': stateFilter === 'paused' }"
               @click="setStateFilter('paused')"
             >
-              暂停 {{ pausedCount }}
+              {{ t('docker.paused', { count: pausedCount }) }}
             </button>
             <button
               type="button"
@@ -167,7 +167,7 @@
               :class="{ 'is-active': stateFilter === 'stopped' }"
               @click="setStateFilter('stopped')"
             >
-              停止 {{ stoppedCount }}
+              {{ t('docker.stopped', { count: stoppedCount }) }}
             </button>
             <button
               type="button"
@@ -175,12 +175,12 @@
               :class="{ 'is-active': stateFilter === 'other' }"
               @click="setStateFilter('other')"
             >
-              重启中 / 其他 {{ otherCount }}
+              {{ t('docker.restartingOther', { count: otherCount }) }}
             </button>
           </div>
 
           <el-scrollbar class="container-list">
-            <el-empty v-if="containerGroups.length === 0" description="暂无匹配容器" />
+            <el-empty v-if="containerGroups.length === 0" :description="t('docker.noMatchingContainers')" />
             <div
               v-for="group in containerGroups"
               :key="group.key"
@@ -199,7 +199,7 @@
                   v-if="group.type === 'compose'"
                   class="group-toggle"
                   type="button"
-                  :aria-label="isGroupExpanded(group) ? '收起项目' : '展开项目'"
+                  :aria-label="isGroupExpanded(group) ? t('docker.collapseProject') : t('docker.expandProject')"
                   @click.stop="toggleGroup(group)"
                 >
                   <el-icon>
@@ -209,14 +209,13 @@
                 </button>
                 <div class="group-title">
                   <span class="group-kind">
-                    {{ group.type === 'compose' ? 'Compose 项目' : '独立容器' }}
+                    {{ group.type === 'compose' ? t('docker.composeProject') : t('docker.standaloneContainer') }}
                   </span>
                   <strong :title="group.name">{{ group.name }}</strong>
                   <span>
-                    {{ group.containers.length }} 个容器 · 运行 {{ group.runningCount }} · 暂停
-                    {{ group.pausedCount }} · 停止 {{ group.stoppedCount }}
+                    {{ t('docker.groupSummary', { count: group.containers.length, running: group.runningCount, paused: group.pausedCount, stopped: group.stoppedCount }) }}
                     <template v-if="group.visibleContainers.length !== group.containers.length">
-                      · 匹配 {{ group.visibleContainers.length }}</template
+                      {{ t('docker.matchedCount', { count: group.visibleContainers.length }) }}</template
                     >
                   </span>
                 </div>
@@ -232,7 +231,7 @@
                       size="small"
                       :icon="MoreFilled"
                       circle
-                      aria-label="项目操作"
+                      :aria-label="t('docker.projectActions')"
                       :disabled="!canOperate"
                     />
                     <template #dropdown>
@@ -242,38 +241,38 @@
                           command="start"
                           :icon="VideoPlay"
                         >
-                          启动项目
+                          {{ t('docker.startProject') }}
                         </el-dropdown-item>
                         <el-dropdown-item
                           v-if="groupActionCount('pause', group) > 0"
                           command="pause"
                           :icon="VideoPause"
                         >
-                          暂停项目
+                          {{ t('docker.pauseProject') }}
                         </el-dropdown-item>
                         <el-dropdown-item
                           v-if="groupActionCount('unpause', group) > 0"
                           command="unpause"
                           :icon="VideoPlay"
                         >
-                          恢复项目
+                          {{ t('docker.resumeProject') }}
                         </el-dropdown-item>
                         <el-dropdown-item
                           v-if="groupActionCount('restart', group) > 0"
                           command="restart"
                           :icon="Refresh"
                         >
-                          重启项目
+                          {{ t('docker.restartProject') }}
                         </el-dropdown-item>
                         <el-dropdown-item
                           v-if="groupActionCount('stop', group) > 0"
                           command="stop"
                           :icon="SwitchButton"
                         >
-                          停止项目
+                          {{ t('docker.stopProject') }}
                         </el-dropdown-item>
                         <el-dropdown-item command="remove" :icon="Delete" divided>
-                          删除项目容器
+                          {{ t('docker.removeProjectContainers') }}
                         </el-dropdown-item>
                       </el-dropdown-menu>
                     </template>
@@ -315,11 +314,11 @@
                         <strong>{{ container.cpu || '-' }}</strong>
                       </div>
                       <div>
-                        <span class="label">内存</span>
+                        <span class="label">{{ t('docker.memory') }}</span>
                         <strong>{{ container.memory || '-' }}</strong>
                       </div>
                       <div>
-                        <span class="label">端口</span>
+                        <span class="label">{{ t('docker.ports') }}</span>
                         <strong :title="container.ports">{{ container.ports || '-' }}</strong>
                       </div>
                     </div>
@@ -336,7 +335,7 @@
                         size="small"
                         :icon="MoreFilled"
                         circle
-                        aria-label="容器操作"
+                        :aria-label="t('docker.containerActions')"
                         :disabled="!canOperate"
                       />
                       <template #dropdown>
@@ -346,38 +345,38 @@
                             command="start"
                             :icon="VideoPlay"
                           >
-                            启动
+                            {{ t('docker.start') }}
                           </el-dropdown-item>
                           <el-dropdown-item
                             v-if="container.state === 'running'"
                             command="pause"
                             :icon="VideoPause"
                           >
-                            暂停
+                            {{ t('docker.pause') }}
                           </el-dropdown-item>
                           <el-dropdown-item
                             v-if="container.state === 'paused'"
                             command="unpause"
                             :icon="VideoPlay"
                           >
-                            恢复
+                            {{ t('docker.resume') }}
                           </el-dropdown-item>
                           <el-dropdown-item
                             v-if="isActionTarget('restart', container)"
                             command="restart"
                             :icon="Refresh"
                           >
-                            重启
+                            {{ t('docker.restart') }}
                           </el-dropdown-item>
                           <el-dropdown-item
                             v-if="isActionTarget('stop', container)"
                             command="stop"
                             :icon="SwitchButton"
                           >
-                            停止
+                            {{ t('docker.stop') }}
                           </el-dropdown-item>
                           <el-dropdown-item command="remove" :icon="Delete" divided>
-                            删除
+                            {{ t('docker.remove') }}
                           </el-dropdown-item>
                         </el-dropdown-menu>
                       </template>
@@ -390,10 +389,10 @@
         </template>
       </template>
 
-      <el-empty v-else-if="!loading" description="暂无 Docker 检测信息" />
+      <el-empty v-else-if="!loading" :description="t('docker.noDockerInfo')" />
 
       <div v-if="lastOutput" class="output-box">
-        <div class="output-title">{{ operationSummary || '执行输出' }}</div>
+        <div class="output-title">{{ operationSummary || t('docker.output') }}</div>
         <pre>{{ lastOutput }}</pre>
       </div>
     </div>
@@ -402,6 +401,7 @@
 
 <script setup lang="ts">
 import { computed, h, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { useLocale } from '../../composables/useLocale'
 import { ElCheckbox, ElMessage, ElMessageBox } from 'element-plus'
 import {
   ArrowDown,
@@ -439,6 +439,7 @@ const props = withDefaults(defineProps<{ connectionId: string; active?: boolean 
   active: true
 })
 defineEmits<{ close: [] }>()
+const { t, locale } = useLocale()
 const overview = ref<DockerOverview | null>(null)
 const refreshing = ref(false)
 const installing = ref(false)
@@ -476,26 +477,26 @@ const canOperate = computed(
     !!overview.value?.environment.socketAccessible
 )
 const refreshStatus = computed(() => {
-  if (!connected.value) return '连接已断开 · 数据未更新'
-  if (busy.value) return '操作中 · 自动刷新暂停'
-  if (!props.active || !visible.value) return '页面隐藏 · 自动刷新暂停'
-  if (refreshing.value) return '正在刷新…'
-  if (stale.value && overview.value) return '刷新失败 · 显示上次数据'
-  return lastUpdated.value ? '更新于 ' + lastUpdated.value : '等待检测'
+  if (!connected.value) return t('docker.disconnected')
+  if (busy.value) return t('docker.operationInProgress')
+  if (!props.active || !visible.value) return t('docker.pageHidden')
+  if (refreshing.value) return t('docker.refreshing')
+  if (stale.value && overview.value) return t('docker.refreshFailed')
+  return lastUpdated.value ? t('docker.updatedAt', { time: lastUpdated.value }) : t('docker.waitingDetection')
 })
 const accessMessage = computed(() => {
   const env = overview.value?.environment
   if (!env) return ''
   const reason =
     env.accessStatus === 'permission-denied'
-      ? '当前用户没有 Docker 访问权限，请检查用户组或免密 sudo docker 配置。'
-      : 'Docker 服务不可访问，请检查服务是否启动以及 Docker 连接配置。'
+      ? t('docker.accessDenied')
+      : t('docker.serviceUnavailable')
   return reason + (env.accessError ? '\n' + env.accessError : '')
 })
 const subtitle = computed(() => {
-  if (!overview.value) return '检测 Docker 环境与容器状态'
-  if (!overview.value.environment.installed) return '未安装 Docker'
-  return overview.value.environment.socketAccessible ? 'Docker 可用' : 'Docker 不可访问'
+  if (!overview.value) return t('docker.dockerCheck')
+  if (!overview.value.environment.installed) return t('docker.dockerNotInstalled')
+  return overview.value.environment.socketAccessible ? t('docker.dockerAvailable') : t('docker.dockerUnavailable')
 })
 const osLabel = computed(() => {
   const os = overview.value?.environment.os
@@ -622,11 +623,15 @@ const loadOverview = (): Promise<void> => {
         !visible.value
       )
         return
-      if (!result.success || !result.data) throw new Error(result.error || 'Docker 检测失败')
+      if (!result.success || !result.data) throw new Error(result.error || t('docker.inspectionFailed'))
       overview.value = result.data
       stale.value = false
       errorMessage.value = ''
-      lastUpdated.value = new Date().toLocaleTimeString()
+      lastUpdated.value = new Intl.DateTimeFormat(locale.value, {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      }).format(new Date())
     } catch (error) {
       if (disposed || version !== generation || id !== props.connectionId) return
       stale.value = true
@@ -675,25 +680,26 @@ const runOperation = async (
     operationSummary.value = ''
     const result = await execute(id)
     if (disposed || id !== props.connectionId) return
-    lastOutput.value = result.data?.output || result.error || '未收到操作结果'
+    lastOutput.value = result.data?.output || result.error || t('docker.noOperationResult')
     if (result.data) {
       const ok = result.data.items.filter((item) => item.status === 'success').length
       const failed = result.data.items.filter((item) => item.status === 'failed').length
       const skipped = result.data.items.filter((item) => item.status === 'skipped').length
-      operationSummary.value =
-        label + '：成功 ' + ok + ' 项，失败 ' + failed + ' 项，跳过 ' + skipped + ' 项'
-      if (result.data.status === 'success') ElMessage.success(label + '成功')
+      operationSummary.value = t('docker.operationResult', { label, success: ok, failed, skipped })
+      if (result.data.status === 'success') ElMessage.success(t('docker.operationSucceeded', { label }))
       else if (result.data.status === 'partial')
-        ElMessage.warning(label + '部分成功，请查看逐项结果')
-      else ElMessage.error(label + '失败，请查看逐项结果')
+        ElMessage.warning(t('docker.operationPartial', { label }))
+      else ElMessage.error(t('docker.operationFailed', { label }))
     } else {
-      operationSummary.value = label + '结果未确认'
-      ElMessage.error(result.error || label + '失败')
+      operationSummary.value = t('docker.resultNotConfirmed', { label })
+      ElMessage.error(result.error || t('docker.operationFailed', { label }))
     }
   } catch (error) {
     if (disposed || id !== props.connectionId || error === 'cancel' || error === 'close') return
     lastOutput.value = error instanceof Error ? error.message : String(error)
-    operationSummary.value = label + (started ? '结果未确认' : '未执行')
+    operationSummary.value = started
+      ? t('docker.resultNotConfirmed', { label })
+      : t('docker.notExecuted', { label })
     ElMessage.error(lastOutput.value)
   } finally {
     if (!disposed && id === props.connectionId) {
@@ -707,25 +713,25 @@ const runOperation = async (
 }
 const installDocker = () =>
   runOperation(
-    '安装 Docker',
+    t('docker.startInstallTitle'),
     'install',
     () =>
       ElMessageBox.confirm(
-        '将在当前 SSH 服务器安装或补全 Docker 和 Compose，并验证服务可用性。需要 root 或免密 sudo 权限，确认继续吗？',
-        '安装 Docker',
+        t('docker.startInstallMessage'),
+        t('docker.startInstallTitle'),
         { type: 'warning' }
       ),
     (id) => window.electronAPI.docker.install(id)
   )
 const cleanupUnused = () =>
   runOperation(
-    '清理资源',
+    t('docker.cleanupTitle'),
     'cleanup',
     () =>
       ElMessageBox.confirm(
-        '将清理当前服务器所有项目的未使用镜像、未使用卷和构建缓存。未被容器引用的卷可能仍有重要数据，删除后无法恢复。确认继续吗？',
-        '清理未使用资源',
-        { type: 'warning', confirmButtonText: '开始清理', cancelButtonText: '取消' }
+        t('docker.cleanupMessage'),
+        t('docker.cleanupTitle'),
+        { type: 'warning', confirmButtonText: t('docker.cleanupStart'), cancelButtonText: t('docker.cancelButton') }
       ),
     (id) => window.electronAPI.docker.cleanupUnused(id)
   )
@@ -736,11 +742,11 @@ const confirmRemoveContainers = async (
 ): Promise<DockerContainerActionOptions> => {
   const options = reactive({ removeImage: false, removeNetworks: false })
   await ElMessageBox({
-    title: '删除容器',
+    title: t('docker.removeContainerTitle'),
     message: h({
       setup: () => () =>
         h('div', { style: 'line-height:1.7' }, [
-          h('p', '确认删除' + title + '？运行中的容器会被强制停止，容器可写层会丢失，数据卷保留。'),
+          h('p', t('docker.confirmRemove', { target: title })),
           h('p', containers.map((c) => c.name).join('、')),
           h(
             ElCheckbox,
@@ -750,7 +756,7 @@ const confirmRemoveContainers = async (
                 options.removeImage = value === true
               }
             },
-            () => '同时删除容器实际使用的镜像（仍被引用时保留并报告失败）'
+            () => t('docker.removeImage')
           ),
           h(
             ElCheckbox,
@@ -760,26 +766,27 @@ const confirmRemoveContainers = async (
                 options.removeNetworks = value === true
               }
             },
-            () => '同时删除关联网络（跳过默认网络，仍被使用时保留）'
+            () => t('docker.removeNetworks')
           )
         ])
     }),
     type: 'warning',
     showCancelButton: true,
-    confirmButtonText: '删除',
-    cancelButtonText: '取消',
+    confirmButtonText: t('docker.confirmButton'),
+    cancelButtonText: t('docker.cancelButton'),
     confirmButtonClass: 'el-button--danger'
   })
   return { ...options }
 }
-const actionLabels: Record<DockerContainerAction, string> = {
-  start: '启动',
-  pause: '暂停',
-  unpause: '恢复',
-  restart: '重启',
-  stop: '停止',
-  remove: '删除'
-}
+const actionLabel = (action: DockerContainerAction) =>
+  ({
+    start: t('docker.start'),
+    pause: t('docker.pause'),
+    unpause: t('docker.resume'),
+    restart: t('docker.restart'),
+    stop: t('docker.stop'),
+    remove: t('docker.remove')
+  })[action]
 const groupActionCount = (action: DockerContainerAction, group: DockerContainerGroup) =>
   group.containers.filter((container) => isActionTarget(action, container)).length
 const runContainerAction = (
@@ -790,14 +797,14 @@ const runContainerAction = (
   if (!canOperate.value) return
   const targets = containers.filter((container) => isActionTarget(action, container))
   if (!targets.length) {
-    ElMessage.warning('没有可执行此操作的容器')
+    ElMessage.warning(t('docker.noOperationTargets'))
     return
   }
   let options: DockerContainerActionOptions = {}
-  const label = actionLabels[action] + (project ? '项目容器' : '容器')
+  const label = actionLabel(action) + (project ? t('docker.projectContainersSuffix') : t('docker.containers'))
   const title = project
-    ? '项目「' + project + '」中的 ' + targets.length + ' 个容器'
-    : '容器「' + targets[0].name + '」'
+    ? t('docker.projectContainerTarget', { project, count: targets.length })
+    : t('docker.singleContainerTarget', { name: targets[0].name })
   return runOperation(
     label,
     'container',
@@ -805,14 +812,10 @@ const runContainerAction = (
       if (action === 'remove') options = await confirmRemoveContainers(title, targets)
       else if (project || action === 'stop' || action === 'restart') {
         await ElMessageBox.confirm(
-          '确认' +
-            actionLabels[action] +
-            title +
-            '？' +
+          t('docker.confirmAction', { action: actionLabel(action), target: title }) +
             (project
-              ? '\n包含搜索或筛选隐藏的容器：' +
-                targets.map((c) => c.name).join('、') +
-                '\n此操作批量控制已有容器，不重新部署 Compose。'
+              ? t('docker.hiddenTargets', { names: targets.map((c) => c.name).join('、') }) +
+                t('docker.batchActionNote')
               : ''),
           label,
           { type: 'warning' }
@@ -844,17 +847,17 @@ const shortId = (id: string) => id.slice(0, 12)
 const stateLabel = (state: string) =>
   (
     ({
-      running: '运行中',
-      paused: '已暂停',
-      exited: '已停止',
-      created: '已创建',
-      restarting: '重启中',
-      removing: '删除中',
-      dead: '异常'
+      running: t('docker.stateRunning'),
+      paused: t('docker.statePaused'),
+      exited: t('docker.stateExited'),
+      created: t('docker.stateCreated'),
+      restarting: t('docker.stateRestarting'),
+      removing: t('docker.stateRemoving'),
+      dead: t('docker.stateDead')
     }) as Record<string, string>
   )[state] ||
   state ||
-  'unknown'
+  t('docker.unknown')
 const stateClass = (state: string) =>
   (
     ({ running: 'is-running', paused: 'is-paused', exited: 'is-stopped' }) as Record<string, string>
@@ -890,7 +893,7 @@ onMounted(() => {
     if (id !== props.connectionId) return
     connected.value = false
     stale.value = true
-    errorMessage.value = 'SSH 连接已断开，保留上次数据，重连后自动刷新'
+    errorMessage.value = t('docker.sshDisconnected')
   })
   const reconnect = ssh?.onReconnected?.((id) => {
     if (id !== props.connectionId) return
@@ -1447,3 +1450,4 @@ onUnmounted(() => {
   font-family: var(--font-mono);
 }
 </style>
+

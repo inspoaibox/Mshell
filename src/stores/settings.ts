@@ -39,7 +39,7 @@ export interface AppSettings {
 export const useSettingsStore = defineStore('settings', () => {
   const settings = ref<AppSettings>({
     general: {
-      language: 'zh-CN',
+      language: 'en-US',
       theme: 'auto',
       appearance: 'modern',
       startWithSystem: false,

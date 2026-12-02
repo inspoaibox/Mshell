@@ -1884,7 +1884,7 @@ const settings = ref({
     startWithSystem: false,
     minimizeToTray: false,
     closeToTray: false,
-    language: 'zh-CN',
+    language: 'en-US',
     theme: 'dark' as 'light' | 'dark' | 'auto',
     appearance: 'modern' as 'modern' | 'terminal' | 'minimal' | 'aurora',
     enableAuditLog: true,

@@ -4,6 +4,7 @@ import ServerMonitorPanel from './ServerMonitorPanel.vue'
 import type { ServerMetrics } from '@/types/monitor'
 import type { SecuritySummary } from '@/types/security'
 import { saveTrustRules } from '@/utils/security-trust'
+import i18n from '@/i18n'
 
 const flush = async () => {
   for (let i = 0; i < 8; i++) {
@@ -66,7 +67,7 @@ describe('monitor security card', () => {
   const mount = async (hostKey = 'web-1.example.com:22') => {
     app = createApp({
       render: () => h(ServerMonitorPanel, { sessionId: 'session-a', active: true, hostKey })
-    })
+    }).use(i18n)
     app.mount(host)
     await flush()
     send('session-a', frame())

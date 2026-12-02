@@ -2,7 +2,7 @@
   <div class="port-panel">
     <div class="port-header">
       <div>
-        <h3>端口管理</h3>
+        <h3>{{ t('ports.title') }}</h3>
         <p>{{ subtitle }}</p>
       </div>
       <div class="header-actions">
@@ -11,9 +11,9 @@
           :loading="refreshing"
           :disabled="closing || !connected"
           @click="loadOverview"
-          >刷新</el-button
+          >{{ t('common.refresh') }}</el-button
         >
-        <el-button :icon="Close" link @click="$emit('close')" />
+        <el-button :icon="Close" link :aria-label="t('common.close')" @click="$emit('close')" />
       </div>
     </div>
 
@@ -23,29 +23,29 @@
         :prefix-icon="Search"
         clearable
         size="small"
-        placeholder="搜索端口、范围(8000-9000)、进程、PID、用户、服务"
+        :placeholder="t('ports.searchPlaceholder')"
       />
       <div class="filter-row">
         <el-radio-group v-model="filter.protocol" size="small">
-          <el-radio-button value="all">全部</el-radio-button>
+          <el-radio-button value="all">{{ t('common.all') }}</el-radio-button>
           <el-radio-button value="tcp">TCP</el-radio-button>
           <el-radio-button value="udp">UDP</el-radio-button>
         </el-radio-group>
         <el-radio-group v-model="filter.exposure" size="small">
-          <el-radio-button value="any">全部地址</el-radio-button>
-          <el-radio-button value="all">对外开放</el-radio-button>
-          <el-radio-button value="local">仅本机</el-radio-button>
+          <el-radio-button value="any">{{ t('ports.allAddresses') }}</el-radio-button>
+          <el-radio-button value="all">{{ t('ports.public') }}</el-radio-button>
+          <el-radio-button value="local">{{ t('ports.localOnly') }}</el-radio-button>
         </el-radio-group>
       </div>
       <div class="refresh-row">
         <label
-          >自动刷新
-          <select v-model.number="refreshInterval" aria-label="端口自动刷新间隔">
-            <option :value="3000">3 秒</option>
-            <option :value="5000">5 秒</option>
-            <option :value="10000">10 秒</option>
-            <option :value="30000">30 秒</option>
-            <option :value="0">关闭</option>
+          >{{ t('ports.autoRefresh') }}
+          <select v-model.number="refreshInterval" :aria-label="t('ports.refreshInterval')">
+            <option :value="3000">{{ t('ports.seconds', { count: 3 }) }}</option>
+            <option :value="5000">{{ t('ports.seconds', { count: 5 }) }}</option>
+            <option :value="10000">{{ t('ports.seconds', { count: 10 }) }}</option>
+            <option :value="30000">{{ t('ports.seconds', { count: 30 }) }}</option>
+            <option :value="0">{{ t('common.close') }}</option>
           </select>
         </label>
         <span role="status">{{ refreshStatus }}</span>
@@ -65,7 +65,7 @@
       <template v-if="overview">
         <div class="port-summary">
           <div class="summary-card">
-            <span class="label">监听端口</span>
+            <span class="label">{{ t('ports.listening') }}</span>
             <strong>{{ overview.ports.length }}</strong>
           </div>
           <div class="summary-card">
@@ -73,25 +73,25 @@
             <strong>{{ tcpCount }} / {{ overview.ports.length - tcpCount }}</strong>
           </div>
           <div class="summary-card">
-            <span class="label">对外开放</span>
+            <span class="label">{{ t('ports.public') }}</span>
             <strong>{{ publicCount }}</strong>
           </div>
           <div class="summary-card">
-            <span class="label">入站连接</span>
+            <span class="label">{{ t('ports.connections') }}</span>
             <strong>{{ totalConnections }}</strong>
           </div>
         </div>
 
         <div class="list-head">
-          <span>显示 {{ visiblePorts.length }} / {{ overview.ports.length }}</span>
+          <span>{{ t('ports.showing', { visible: visiblePorts.length, total: overview.ports.length }) }}</span>
           <el-button v-if="expandedKeys.size" link size="small" @click="expandedKeys = new Set()"
-            >全部收起</el-button
+            >{{ t('ports.collapseAll') }}</el-button
           >
         </div>
 
         <el-empty
           v-if="!visiblePorts.length"
-          :description="overview.ports.length ? '没有匹配的端口' : '没有检测到监听端口'"
+          :description="overview.ports.length ? t('ports.noMatch') : t('ports.noneListening')"
           :image-size="64"
         />
 
@@ -115,27 +115,27 @@
                   <span class="exposure" :class="entry.exposure">{{
                     exposureLabel[entry.exposure]
                   }}</span>
-                  <span v-if="entry.isSshPort" class="badge ssh">当前 SSH</span>
+                  <span v-if="entry.isSshPort" class="badge ssh">{{ t('ports.currentSsh') }}</span>
                   <span v-if="entry.containers.length" class="badge docker"
                     >Docker：{{ entry.containers.join('、') }}</span
                   >
                 </div>
                 <div class="row-meta">
                   <span :title="entry.addresses.join(', ')">{{ addressText(entry) }}</span>
-                  <span v-if="primaryProcess(entry)?.user">用户 {{ primaryProcess(entry)?.user }}</span>
+                  <span v-if="primaryProcess(entry)?.user">{{ t('ports.user') }} {{ primaryProcess(entry)?.user }}</span>
                   <span v-if="entry.protocol === 'tcp'"
-                    >连接 {{ entry.connections
-                    }}<template v-if="entry.remoteClients">（{{ entry.remoteClients }} 个来源）</template></span
+                    >{{ t('ports.connectionCount', { count: entry.connections })
+                    }}<template v-if="entry.remoteClients">（{{ t('ports.sourceCount', { count: entry.remoteClients }) }}）</template></span
                   >
                   <span v-if="primaryProcess(entry)?.cpu">CPU {{ primaryProcess(entry)?.cpu }}%</span>
                   <span v-if="primaryProcess(entry)?.rssKb !== undefined"
-                    >内存 {{ formatRss(primaryProcess(entry)?.rssKb) }}</span
+                    >{{ t('ports.memory') }} {{ formatRss(primaryProcess(entry)?.rssKb) }}</span
                   >
                 </div>
               </div>
               <div class="row-actions" @click.stop>
                 <el-tooltip
-                  :content="closeBlockReason(entry) || '关闭端口：结束占用进程或停止服务'"
+                    :content="closeBlockReason(entry) || t('ports.closeHint')"
                   placement="left"
                 >
                   <span>
@@ -151,14 +151,14 @@
                         :icon="SwitchButton"
                         :disabled="!!closeBlockReason(entry) || !canOperate"
                         :loading="closingKey === entry.key"
-                        >关闭</el-button
+                        >{{ t('ports.close') }}</el-button
                       >
                       <template #dropdown>
                         <el-dropdown-menu>
-                          <el-dropdown-item command="term">结束进程（SIGTERM）</el-dropdown-item>
-                          <el-dropdown-item command="kill">强制结束（SIGKILL）</el-dropdown-item>
+                          <el-dropdown-item command="term">{{ t('ports.terminate') }}</el-dropdown-item>
+                          <el-dropdown-item command="kill">{{ t('ports.kill') }}</el-dropdown-item>
                           <el-dropdown-item v-if="stoppableUnitOf(entry)" command="service" divided
-                            >停止服务 {{ stoppableUnitOf(entry) }}</el-dropdown-item
+                            >{{ t('ports.stopService') }} {{ stoppableUnitOf(entry) }}</el-dropdown-item
                           >
                         </el-dropdown-menu>
                       </template>
@@ -170,11 +170,11 @@
 
             <div v-if="expandedKeys.has(entry.key)" class="row-detail">
               <div class="detail-line">
-                <span class="label">监听地址</span>
+                <span class="label">{{ t('ports.listenAddress') }}</span>
                 <span class="mono">{{ entry.addresses.join('  ') }}</span>
               </div>
               <div v-if="entry.processHidden" class="detail-line muted">
-                占用进程不可见（需要 root 或免密 sudo）
+                {{ t('ports.processHidden') }}
               </div>
               <div
                 v-for="process in entry.processes"
@@ -183,17 +183,17 @@
                 :class="{ 'is-root': entry.rootPids.includes(process.pid) }"
               >
                 <div class="process-head">
-                  <strong>{{ process.name || '未知进程' }}</strong>
+                  <strong>{{ process.name || t('ports.unknownProcess') }}</strong>
                   <span>PID {{ process.pid }}</span>
                   <span v-if="process.ppid">PPID {{ process.ppid }}</span>
-                  <span v-if="entry.rootPids.includes(process.pid)" class="badge">主进程</span>
+                  <span v-if="entry.rootPids.includes(process.pid)" class="badge">{{ t('ports.mainProcess') }}</span>
                   <span v-if="process.unit" class="badge unit">{{ process.unit }}</span>
                 </div>
                 <div class="process-grid">
-                  <span>用户 {{ process.user || '-' }}</span>
+                  <span>{{ t('ports.user') }} {{ process.user || '-' }}</span>
                   <span>CPU {{ process.cpu || '-' }}%</span>
-                  <span>内存 {{ process.memory || '-' }}% · {{ formatRss(process.rssKb) }}</span>
-                  <span>运行 {{ formatElapsed(process.elapsed) }}</span>
+                  <span>{{ t('ports.memory') }} {{ process.memory || '-' }}% · {{ formatRss(process.rssKb) }}</span>
+                  <span>{{ t('ports.runtime') }} {{ formatElapsed(process.elapsed) }}</span>
                 </div>
                 <div v-if="process.command" class="command mono" :title="process.command">
                   {{ process.command }}
@@ -201,7 +201,7 @@
                     link
                     size="small"
                     :icon="CopyDocument"
-                    title="复制命令"
+                    :title="t('ports.copyCommand')"
                     @click="copyText(process.command)"
                   />
                 </div>
@@ -226,6 +226,7 @@
 import { computed, h, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Close, CopyDocument, Refresh, Search, SwitchButton } from '@element-plus/icons-vue'
+import { useLocale } from '@/composables/useLocale'
 import type { PortCloseMode, PortEntry, PortOverview } from '@/types/ports'
 import {
   closeBlockReason,
@@ -236,6 +237,8 @@ import {
   stoppableUnitOf,
   type PortFilter
 } from '@/utils/port-utils'
+
+const { t } = useLocale()
 
 const props = withDefaults(defineProps<{ connectionId: string; active?: boolean }>(), {
   active: true
@@ -284,33 +287,33 @@ const totalConnections = computed(
   () => overview.value?.ports.reduce((sum, p) => sum + p.connections, 0) || 0
 )
 const subtitle = computed(() => {
-  if (!overview.value) return '检测服务器监听端口与占用进程'
+  if (!overview.value) return t('ports.subtitle')
   const host = overview.value.hostname ? overview.value.hostname + ' · ' : ''
-  const tool = overview.value.tool ? `通过 ${overview.value.tool}` : '缺少 ss/netstat'
-  return `${host}${tool}${overview.value.privileged ? '' : ' · 非特权'}`
+  const tool = overview.value.tool ? t('ports.viaTool', { tool: overview.value.tool }) : t('ports.noTool')
+  return `${host}${tool}${overview.value.privileged ? '' : ` · ${t('ports.unprivileged')}`}`
 })
 const refreshStatus = computed(() => {
-  if (!connected.value) return '连接已断开 · 数据未更新'
-  if (closing.value) return '操作中 · 自动刷新暂停'
-  if (!props.active || !visible.value) return '页面隐藏 · 自动刷新暂停'
-  if (refreshing.value) return '正在刷新…'
-  if (errorMessage.value && overview.value) return '刷新失败 · 显示上次数据'
-  return lastUpdated.value ? '更新于 ' + lastUpdated.value : '等待检测'
+  if (!connected.value) return t('ports.disconnected')
+  if (closing.value) return t('ports.operationInProgress')
+  if (!props.active || !visible.value) return t('ports.hiddenPaused')
+  if (refreshing.value) return t('ports.refreshing')
+  if (errorMessage.value && overview.value) return t('ports.refreshFailed')
+  return lastUpdated.value ? t('ports.updatedAt', { time: lastUpdated.value }) : t('ports.waiting')
 })
 
 const primaryProcess = (entry: PortEntry) =>
   entry.processes.find((item) => entry.rootPids.includes(item.pid)) || entry.processes[0]
 
 const processLabel = (entry: PortEntry) => {
-  if (!entry.processes.length) return entry.processHidden ? '进程不可见' : '未知进程'
+  if (!entry.processes.length) return entry.processHidden ? t('ports.processHiddenShort') : t('ports.unknownProcess')
   const main = primaryProcess(entry)!
   const extra = entry.processes.length > 1 ? ` +${entry.processes.length - 1}` : ''
-  return `${main.name || '未知'} (${main.pid})${extra}`
+  return `${main.name || t('ports.unknown')} (${main.pid})${extra}`
 }
 
 const addressText = (entry: PortEntry) => {
   const [first, ...rest] = entry.addresses
-  return rest.length ? `${first} 等 ${entry.addresses.length} 个地址` : first || '-'
+  return rest.length ? t('ports.addressCount', { first, count: entry.addresses.length }) : first || '-'
 }
 
 const toggleExpanded = (key: string) => {
@@ -323,9 +326,9 @@ const toggleExpanded = (key: string) => {
 const copyText = async (text: string) => {
   try {
     await navigator.clipboard.writeText(text)
-    ElMessage.success('已复制')
+    ElMessage.success(t('ports.copied'))
   } catch {
-    ElMessage.error('复制失败')
+    ElMessage.error(t('ports.copyFailed'))
   }
 }
 
@@ -362,7 +365,7 @@ const loadOverview = (): Promise<void> => {
     try {
       const result = await window.electronAPI.ports.inspect(id)
       if (disposed || version !== generation || id !== props.connectionId) return
-      if (!result.success || !result.data) throw new Error(result.error || '端口检测失败')
+      if (!result.success || !result.data) throw new Error(result.error || t('ports.inspectFailed'))
       applyOverview(result.data)
       errorMessage.value = ''
     } catch (error) {
@@ -378,9 +381,9 @@ const loadOverview = (): Promise<void> => {
 }
 
 const modeLabel: Record<PortCloseMode, string> = {
-  term: '结束进程（SIGTERM）',
-  kill: '强制结束（SIGKILL）',
-  service: '停止服务'
+  term: t('ports.terminate'),
+  kill: t('ports.kill'),
+  service: t('ports.stopService')
 }
 
 const closePort = async (entry: PortEntry, mode: PortCloseMode) => {
@@ -391,18 +394,18 @@ const closePort = async (entry: PortEntry, mode: PortCloseMode) => {
   const label = `${entry.protocol.toUpperCase()} ${entry.port}`
   const warnings: string[] = []
   if (mode !== 'service' && unit) {
-    warnings.push(`该进程属于 ${unit}，systemd 可能会自动重启它；要彻底关闭请选择“停止服务”。`)
+    warnings.push(t('ports.serviceRestartWarning', { unit }))
   }
-  if (mode === 'kill') warnings.push('SIGKILL 不会给进程清理的机会，可能导致数据未保存。')
-  if (mode === 'service') warnings.push('停止服务不会禁用开机自启，重启服务器后可能再次监听。')
+  if (mode === 'kill') warnings.push(t('ports.killWarning'))
+  if (mode === 'service') warnings.push(t('ports.serviceAutostartWarning'))
   if (entry.processes.length > targets.length) {
-    warnings.push(`将作用于主进程，其 ${entry.processes.length - targets.length} 个子进程通常会随之退出。`)
+    warnings.push(t('ports.childProcessWarning', { count: entry.processes.length - targets.length }))
   }
 
   try {
     await ElMessageBox.confirm(
       h('div', { class: 'port-confirm' }, [
-        h('p', `确认关闭 ${label}？方式：${modeLabel[mode]}${mode === 'service' ? ` ${unit}` : ''}`),
+        h('p', t('ports.confirmClose', { label, mode: modeLabel[mode], unit: mode === 'service' ? ` ${unit}` : '' })),
         ...targets.map((item) =>
           h('p', { class: 'port-confirm-process' }, [
             h('strong', `PID ${item.pid} ${item.name}`),
@@ -412,8 +415,8 @@ const closePort = async (entry: PortEntry, mode: PortCloseMode) => {
         ),
         ...warnings.map((text) => h('p', { class: 'port-confirm-warning' }, text))
       ]),
-      '关闭端口',
-      { type: 'warning', confirmButtonText: '确认关闭', cancelButtonText: '取消' }
+      t('ports.closeTitle'),
+      { type: 'warning', confirmButtonText: t('ports.confirmCloseButton'), cancelButtonText: t('common.cancel') }
     )
   } catch {
     return
@@ -431,7 +434,7 @@ const closePort = async (entry: PortEntry, mode: PortCloseMode) => {
       expectedPids: [...entry.rootPids]
     })
     if (disposed || id !== props.connectionId) return
-    if (!result.success || !result.data) throw new Error(result.error || '关闭端口失败')
+    if (!result.success || !result.data) throw new Error(result.error || t('ports.closeFailed'))
     lastSummary.value = result.data.message
     lastOutput.value = result.data.output
     if (result.data.closed) ElMessage.success(result.data.message)
@@ -439,7 +442,7 @@ const closePort = async (entry: PortEntry, mode: PortCloseMode) => {
   } catch (error) {
     if (disposed || id !== props.connectionId) return
     const message = error instanceof Error ? error.message : String(error)
-    lastSummary.value = `${label} 关闭失败`
+    lastSummary.value = t('ports.closeFailedLabel', { label })
     lastOutput.value = message
     ElMessage.error(message)
   } finally {
@@ -480,7 +483,7 @@ onMounted(() => {
   const close = ssh?.onClose?.((id) => {
     if (id !== props.connectionId) return
     connected.value = false
-    errorMessage.value = 'SSH 连接已断开，保留上次数据，重连后自动刷新'
+    errorMessage.value = t('ports.sshDisconnected')
   })
   const reconnect = ssh?.onReconnected?.((id) => {
     if (id !== props.connectionId) return

@@ -10,13 +10,13 @@ const STORAGE_KEY = 'mshell-mobile-app-settings-v1'
 
 const defaultSettings = (): MobileAppSettings => ({
   terminalInputMode: 'command-box',
-  language: localStorage.getItem('locale') === 'en-US' ? 'en-US' : 'zh-CN'
+  language: localStorage.getItem('locale') === 'zh-CN' ? 'zh-CN' : 'en-US'
 })
 
 const normalizeSettings = (value: Partial<MobileAppSettings> | undefined): MobileAppSettings => ({
   terminalInputMode:
     value?.terminalInputMode === 'direct-terminal' ? 'direct-terminal' : 'command-box',
-  language: value?.language === 'en-US' ? 'en-US' : 'zh-CN'
+  language: value?.language === 'zh-CN' ? 'zh-CN' : 'en-US'
 })
 
 export class AppSettingsStore {

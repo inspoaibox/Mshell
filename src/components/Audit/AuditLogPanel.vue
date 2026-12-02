@@ -1,49 +1,49 @@
 <template>
   <div class="audit-log-panel">
     <div class="panel-header">
-      <h2>审计日志</h2>
+      <h2>{{ t('audit.title') }}</h2>
       <div class="header-actions">
-        <el-button :icon="Refresh" @click="loadLogs" :loading="loading">刷新</el-button>
-        <el-button :icon="Delete" type="danger" @click="clearLogs">清空日志</el-button>
+        <el-button :icon="Refresh" @click="loadLogs" :loading="loading">{{ t('common.refresh') }}</el-button>
+        <el-button :icon="Delete" type="danger" @click="clearLogs">{{ t('audit.clear') }}</el-button>
       </div>
     </div>
 
     <div class="filter-bar">
       <el-select
         v-model="filterType"
-        placeholder="事件类型"
+        :placeholder="t('audit.eventType')"
         clearable
         style="width: 150px"
         @change="handleFilterChange"
       >
-        <el-option label="全部" value="" />
-        <el-option label="连接" value="connection" />
-        <el-option label="命令" value="command" />
-        <el-option label="文件传输" value="file_transfer" />
-        <el-option label="认证" value="authentication" />
+        <el-option :label="t('common.all')" value="" />
+        <el-option :label="t('audit.types.connection')" value="connection" />
+        <el-option :label="t('audit.types.command')" value="command" />
+        <el-option :label="t('audit.types.fileTransfer')" value="file_transfer" />
+        <el-option :label="t('audit.types.authentication')" value="authentication" />
       </el-select>
       <el-select
         v-model="filterLevel"
-        placeholder="级别"
+        :placeholder="t('audit.level')"
         clearable
         style="width: 120px"
         @change="handleFilterChange"
       >
-        <el-option label="全部" value="" />
-        <el-option label="信息" value="info" />
-        <el-option label="警告" value="warning" />
-        <el-option label="错误" value="critical" />
+        <el-option :label="t('common.all')" value="" />
+        <el-option :label="t('audit.levels.info')" value="info" />
+        <el-option :label="t('audit.levels.warning')" value="warning" />
+        <el-option :label="t('audit.levels.critical')" value="critical" />
       </el-select>
       <el-date-picker
         v-model="dateRange"
         type="daterange"
-        range-separator="至"
-        start-placeholder="开始日期"
-        end-placeholder="结束日期"
+        :range-separator="t('audit.to')"
+        :start-placeholder="t('audit.startDate')"
+        :end-placeholder="t('audit.endDate')"
         value-format="YYYY-MM-DD"
         @change="handleFilterChange"
       />
-      <div class="log-count">共 {{ totalCount }} 条日志</div>
+      <div class="log-count">{{ t('audit.logCount', { count: totalCount }) }}</div>
     </div>
 
     <div class="panel-content">
@@ -54,27 +54,27 @@
         height="100%"
         @sort-change="handleSortChange"
       >
-        <el-table-column prop="timestamp" label="时间" width="180" sortable="custom">
+        <el-table-column prop="timestamp" :label="t('audit.columns.time')" width="180" sortable="custom">
           <template #default="{ row }">
             {{ formatDate(row.timestamp) }}
           </template>
         </el-table-column>
-        <el-table-column prop="action" label="操作" width="180">
+        <el-table-column prop="action" :label="t('audit.columns.action')" width="180">
           <template #default="{ row }">
             <el-tag :type="getActionColor(row.action)" size="small">{{
               getActionLabel(row.action)
             }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="level" label="级别" width="100">
+        <el-table-column prop="level" :label="t('audit.columns.level')" width="100">
           <template #default="{ row }">
             <el-tag :type="getLevelColor(row.level)" size="small">{{
               getLevelLabel(row.level)
             }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="resource" label="资源" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="success" label="状态" width="80">
+        <el-table-column prop="resource" :label="t('audit.columns.resource')" min-width="200" show-overflow-tooltip />
+        <el-table-column prop="success" :label="t('audit.columns.status')" width="80">
           <template #default="{ row }">
             <el-icon :color="row.success ? '#67c23a' : '#f56c6c'">
               <CircleCheck v-if="row.success" />
@@ -84,7 +84,7 @@
         </el-table-column>
         <el-table-column
           prop="errorMessage"
-          label="错误信息"
+          :label="t('audit.columns.error')"
           min-width="200"
           show-overflow-tooltip
         />
@@ -109,6 +109,9 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Refresh, Delete, CircleCheck, CircleClose } from '@element-plus/icons-vue'
+import { useLocale } from '@/composables/useLocale'
+
+const { t, locale } = useLocale()
 
 const logs = ref<any[]>([])
 const loading = ref(false)
@@ -162,7 +165,7 @@ const loadLogs = async () => {
       logs.value = allLogs.slice(start, end)
     }
   } catch (error) {
-    ElMessage.error('加载审计日志失败')
+    ElMessage.error(t('audit.loadFailed'))
   } finally {
     loading.value = false
   }
@@ -170,26 +173,26 @@ const loadLogs = async () => {
 
 const clearLogs = async () => {
   try {
-    await ElMessageBox.confirm('确定要清空所有审计日志吗？此操作不可恢复。', '确认清空', {
+    await ElMessageBox.confirm(t('audit.clearConfirm'), t('audit.clearTitle'), {
       type: 'warning'
     })
 
     const result = await window.electronAPI.auditLog?.clearAll?.()
     if (result?.success) {
-      ElMessage.success('审计日志已清空')
+      ElMessage.success(t('audit.cleared'))
       loadLogs()
     } else {
-      ElMessage.error(result?.error || '清空失败')
+      ElMessage.error(result?.error || t('audit.clearFailed'))
     }
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error(error.message || '清空失败')
+      ElMessage.error(error.message || t('audit.clearFailed'))
     }
   }
 }
 
 const formatDate = (date: string) => {
-  return new Date(date).toLocaleString('zh-CN')
+  return new Date(date).toLocaleString(locale.value === 'zh-CN' ? 'zh-CN' : 'en-US')
 }
 
 const getActionColor = (action: string) => {
@@ -202,35 +205,7 @@ const getActionColor = (action: string) => {
 }
 
 const getActionLabel = (action: string) => {
-  const labels: Record<string, string> = {
-    'session.create': '创建会话',
-    'session.update': '更新会话',
-    'session.delete': '删除会话',
-    'session.connect': '连接',
-    'session.disconnect': '断开',
-    'file.upload': '上传文件',
-    'file.download': '下载文件',
-    'file.delete': '删除文件',
-    'file.rename': '重命名',
-    'file.edit': '编辑文件',
-    'key.generate': '生成密钥',
-    'key.import': '导入密钥',
-    'key.export': '导出密钥',
-    'key.delete': '删除密钥',
-    'command.execute': '执行命令',
-    'settings.update': '更新设置',
-    'backup.create': '创建备份',
-    'backup.restore': '恢复备份',
-    'auth.success': '认证成功',
-    'auth.failure': '认证失败',
-    'app.start': '应用启动',
-    'app.stop': '应用关闭',
-    'portforward.create': '创建端口转发',
-    'portforward.start': '启动端口转发',
-    'portforward.stop': '停止端口转发',
-    'portforward.delete': '删除端口转发'
-  }
-  return labels[action] || action
+  return t(`audit.actions.${action}`, action)
 }
 
 const getLevelColor = (level: string) => {
@@ -243,12 +218,7 @@ const getLevelColor = (level: string) => {
 }
 
 const getLevelLabel = (level: string) => {
-  const labels: Record<string, string> = {
-    info: '信息',
-    warning: '警告',
-    critical: '严重'
-  }
-  return labels[level] || level
+  return t(`audit.levels.${level}`, level)
 }
 </script>
 

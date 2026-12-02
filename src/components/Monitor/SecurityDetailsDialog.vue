@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     :model-value="modelValue"
-    title="主机安全详情"
+    :title="t('monitor.securityDetails')"
     width="860px"
     top="6vh"
     append-to-body
@@ -10,12 +10,12 @@
   >
     <div class="details-toolbar">
       <span class="muted">
-        {{ details ? `${details.hostname || '服务器'} · 采集于 ${formatTime(details.collectedAt)}` : '' }}
+        {{ details ? `${details.hostname || t('monitor.server')} · ${t('monitor.collectedAt')} ${formatTime(details.collectedAt)}` : '' }}
         <template v-if="details?.authSource && details.authSource !== 'none'">
-          · 日志来源 {{ details.authSource === 'journal' ? 'journald' : details.authSource }}</template
+          · {{ t('monitor.logSource') }} {{ details.authSource === 'journal' ? 'journald' : details.authSource }}</template
         >
       </span>
-      <el-button size="small" :icon="Refresh" :loading="loading" @click="loadDetails">刷新</el-button>
+      <el-button size="small" :icon="Refresh" :loading="loading" @click="loadDetails">{{ t('monitor.refresh') }}</el-button>
     </div>
 
     <el-alert v-if="errorMessage" type="error" :title="errorMessage" show-icon :closable="false" />
@@ -30,25 +30,25 @@
 
     <div v-loading="loading && !details" class="details-body">
       <el-tabs v-model="tab">
-        <el-tab-pane :label="`来源 IP（${sources.length}）`" name="sources">
-          <el-table :data="sources" size="small" max-height="420" empty-text="当前没有远程连接">
+        <el-tab-pane :label="t('monitor.sourceIpsTab', { count: sources.length })" name="sources">
+          <el-table :data="sources" size="small" max-height="420" :empty-text="t('monitor.noRemoteConnections')">
             <el-table-column label="IP" min-width="150">
               <template #default="{ row }">
                 <span class="mono">{{ row.ip }}</span>
-                <span v-if="isPrivateIp(row.ip)" class="tag">内网</span>
+                <span v-if="isPrivateIp(row.ip)" class="tag">{{ t('monitor.privateNetwork') }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="状态" width="100">
+            <el-table-column :label="t('monitor.status')" width="100">
               <template #default="{ row }">
                 <span class="trust" :class="row.level">{{ trustLabel[row.level as TrustLevel] }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="connections" label="连接" width="70" />
-            <el-table-column prop="sessions" label="会话" width="70" />
-            <el-table-column label="登录用户" min-width="120">
+            <el-table-column prop="connections" :label="t('monitor.connections')" width="70" />
+            <el-table-column prop="sessions" :label="t('monitor.sessions')" width="70" />
+            <el-table-column :label="t('monitor.loginUsers')" min-width="120">
               <template #default="{ row }">{{ row.users.join(', ') || '-' }}</template>
             </el-table-column>
-            <el-table-column label="操作" width="110">
+            <el-table-column :label="t('common.info')" width="110">
               <template #default="{ row }">
                 <el-button
                   v-if="row.level === 'untrusted'"
@@ -56,35 +56,35 @@
                   type="primary"
                   size="small"
                   @click="addRule(row.ip)"
-                  >设为信任</el-button
+                  >{{ t('monitor.trust') }}</el-button
                 >
                 <el-button
                   v-else-if="row.level === 'trusted' && rules.includes(row.ip)"
                   link
                   size="small"
                   @click="removeRule(row.ip)"
-                  >取消信任</el-button
+                  >{{ t('monitor.untrust') }}</el-button
                 >
               </template>
             </el-table-column>
           </el-table>
         </el-tab-pane>
 
-        <el-tab-pane :label="`在线会话（${details?.sessions.length ?? 0}）`" name="sessions">
-          <el-table :data="details?.sessions || []" size="small" max-height="420" empty-text="没有在线会话">
-            <el-table-column prop="user" label="用户" width="110" />
-            <el-table-column prop="tty" label="终端" width="90" />
-            <el-table-column label="来源" min-width="160">
+        <el-tab-pane :label="t('monitor.onlineSessionsTab', { count: details?.sessions.length ?? 0 })" name="sessions">
+          <el-table :data="details?.sessions || []" size="small" max-height="420" :empty-text="t('monitor.noOnlineSessions')">
+            <el-table-column prop="user" :label="t('session.username')" width="110" />
+            <el-table-column prop="tty" :label="t('monitor.terminal')" width="90" />
+            <el-table-column :label="t('monitor.source')" min-width="160">
               <template #default="{ row }">
-                <span class="mono">{{ row.host || '本地控制台' }}</span>
+                <span class="mono">{{ row.host || t('monitor.localConsole') }}</span>
                 <span v-if="row.ip" class="trust" :class="levelOf(row.ip)">{{
                   trustLabel[levelOf(row.ip)]
                 }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="loginAt" label="登录时间" width="150" />
-            <el-table-column label="空闲" width="70">
-              <template #default="{ row }">{{ row.idle === '.' ? '活动' : row.idle || '-' }}</template>
+            <el-table-column prop="loginAt" :label="t('monitor.loginTime')" width="150" />
+            <el-table-column :label="t('monitor.idle')" width="70">
+              <template #default="{ row }">{{ row.idle === '.' ? t('monitor.active') : row.idle || '-' }}</template>
             </el-table-column>
             <el-table-column label="PID" width="80">
               <template #default="{ row }">{{ row.pid || '-' }}</template>
@@ -92,31 +92,31 @@
           </el-table>
         </el-tab-pane>
 
-        <el-tab-pane :label="`当前连接（${details?.connections.length ?? 0}）`" name="connections">
+        <el-tab-pane :label="t('monitor.currentConnectionsTab', { count: details?.connections.length ?? 0 })" name="connections">
           <el-table
             :data="details?.connections || []"
             size="small"
             max-height="420"
-            empty-text="没有 SSH / 远程访问连接"
+            :empty-text="t('monitor.noSshConnections')"
           >
-            <el-table-column label="来源" min-width="190">
+            <el-table-column :label="t('monitor.source')" min-width="190">
               <template #default="{ row }">
                 <span class="mono">{{ row.ip }}:{{ row.port }}</span>
                 <span class="trust" :class="levelOf(row.ip)">{{ trustLabel[levelOf(row.ip)] }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="localPort" label="本机端口" width="90" />
-            <el-table-column label="进程" min-width="140">
+            <el-table-column prop="localPort" :label="t('monitor.localPort')" width="90" />
+            <el-table-column :label="t('monitor.processes')" min-width="140">
               <template #default="{ row }">{{ row.process || '-' }}{{ row.pid ? ` (${row.pid})` : '' }}</template>
             </el-table-column>
           </el-table>
         </el-tab-pane>
 
-        <el-tab-pane :label="`登录历史（${details?.logins.length ?? 0}）`" name="logins">
-          <el-table :data="details?.logins || []" size="small" max-height="420" empty-text="没有登录记录（last）">
-            <el-table-column prop="user" label="用户" width="100" />
-            <el-table-column prop="tty" label="终端" width="80" />
-            <el-table-column label="来源 IP" min-width="150">
+        <el-tab-pane :label="t('monitor.loginHistoryTab', { count: details?.logins.length ?? 0 })" name="logins">
+          <el-table :data="details?.logins || []" size="small" max-height="420" :empty-text="t('monitor.noLoginRecords')">
+            <el-table-column prop="user" :label="t('session.username')" width="100" />
+            <el-table-column prop="tty" :label="t('monitor.terminal')" width="80" />
+            <el-table-column :label="t('monitor.sourceIp')" min-width="150">
               <template #default="{ row }">
                 <span class="mono">{{ row.ip }}</span>
                 <span v-if="looksLikeIp(row.ip)" class="trust" :class="levelOf(row.ip)">{{
@@ -124,42 +124,42 @@
                 }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="start" label="登录时间" width="190" />
-            <el-table-column label="结束 / 状态" min-width="170">
+            <el-table-column prop="start" :label="t('monitor.loginTime')" width="190" />
+            <el-table-column :label="t('monitor.endStatus')" min-width="170">
               <template #default="{ row }">
-                <span :class="{ active: row.active }">{{ row.active ? '仍在线' : row.end }}</span>
+                <span :class="{ active: row.active }">{{ row.active ? t('monitor.stillOnline') : row.end }}</span>
                 <span v-if="row.duration" class="muted"> （{{ row.duration }}）</span>
               </template>
             </el-table-column>
           </el-table>
         </el-tab-pane>
 
-        <el-tab-pane :label="`认证日志（${details?.authEvents.length ?? 0}）`" name="auth">
+        <el-tab-pane :label="t('monitor.authLogsTab', { count: details?.authEvents.length ?? 0 })" name="auth">
           <div class="log-filter">
             <el-radio-group v-model="authFilter" size="small">
-              <el-radio-button value="all">全部</el-radio-button>
-              <el-radio-button value="accepted">登录成功</el-radio-button>
-              <el-radio-button value="failed">失败 / 非法用户</el-radio-button>
+              <el-radio-button value="all">{{ t('common.all') }}</el-radio-button>
+              <el-radio-button value="accepted">{{ t('monitor.loginSuccess') }}</el-radio-button>
+              <el-radio-button value="failed">{{ t('monitor.failedOrInvalid') }}</el-radio-button>
             </el-radio-group>
-            <el-input v-model="authKeyword" size="small" clearable placeholder="按 IP / 用户筛选" />
+            <el-input v-model="authKeyword" size="small" clearable :placeholder="t('monitor.authFilter')" />
           </div>
-          <el-table :data="filteredEvents" size="small" max-height="380" empty-text="最近 24 小时没有匹配的认证日志">
-            <el-table-column prop="time" label="时间" width="190" />
-            <el-table-column label="类型" width="96">
+          <el-table :data="filteredEvents" size="small" max-height="380" :empty-text="t('monitor.noAuthLogs')">
+            <el-table-column prop="time" :label="t('monitor.time')" width="190" />
+            <el-table-column :label="t('monitor.type')" width="96">
               <template #default="{ row }">
                 <span class="event" :class="row.type">{{ eventLabel[row.type as AuthEventType] }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="用户" width="100">
+            <el-table-column :label="t('session.username')" width="100">
               <template #default="{ row }">{{ row.user || '-' }}</template>
             </el-table-column>
-            <el-table-column label="来源" min-width="150">
+            <el-table-column :label="t('monitor.source')" min-width="150">
               <template #default="{ row }">
                 <span class="mono">{{ row.ip || '-' }}</span>
                 <span v-if="row.ip" class="trust" :class="levelOf(row.ip)">{{ trustLabel[levelOf(row.ip)] }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="日志" min-width="220">
+            <el-table-column :label="t('monitor.log')" min-width="220">
               <template #default="{ row }">
                 <span class="log-message" :title="row.message">{{ row.message }}</span>
               </template>
@@ -167,12 +167,12 @@
           </el-table>
         </el-tab-pane>
 
-        <el-tab-pane :label="`失败来源（${details?.failedSources.length ?? 0}）`" name="failed">
+        <el-tab-pane :label="t('monitor.failedSourcesTab', { count: details?.failedSources.length ?? 0 })" name="failed">
           <el-table
             :data="details?.failedSources || []"
             size="small"
             max-height="420"
-            empty-text="最近 24 小时没有认证失败"
+            :empty-text="t('monitor.noAuthFailures')"
           >
             <el-table-column label="IP" min-width="150">
               <template #default="{ row }">
@@ -180,34 +180,34 @@
                 <span class="trust" :class="levelOf(row.ip)">{{ trustLabel[levelOf(row.ip)] }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="count" label="失败次数" width="90" />
-            <el-table-column label="尝试的用户" min-width="180">
+            <el-table-column prop="count" :label="t('monitor.failureCount')" width="90" />
+            <el-table-column :label="t('monitor.attemptedUsers')" min-width="180">
               <template #default="{ row }">{{ row.users.join(', ') || '-' }}</template>
             </el-table-column>
-            <el-table-column prop="lastTime" label="最近一次" width="190" />
+            <el-table-column prop="lastTime" :label="t('monitor.lastTime')" width="190" />
           </el-table>
-          <p class="muted hint">如需封禁来源 IP，可在“防火墙管理”中添加规则。</p>
+          <p class="muted hint">{{ t('monitor.firewallHint') }}</p>
         </el-tab-pane>
 
-        <el-tab-pane :label="`信任规则（${rules.length}）`" name="rules">
+        <el-tab-pane :label="t('monitor.trustRulesTab', { count: rules.length })" name="rules">
           <p class="muted">
-            当前连接所用的 IP 自动视为可信；其它 IP 只有加入下列规则后才视为信任。规则只保存在本机，按主机区分。
+            {{ t('monitor.trustRulesHint') }}
           </p>
           <div class="rule-editor">
             <el-input
               v-model="ruleInput"
               size="small"
-              placeholder="IP（如 203.0.113.9）或 IPv4 网段（如 10.0.0.0/8）"
+              :placeholder="t('monitor.trustRulePlaceholder')"
               @keyup.enter="addRule(ruleInput)"
             />
-            <el-button size="small" type="primary" @click="addRule(ruleInput)">添加</el-button>
+            <el-button size="small" type="primary" @click="addRule(ruleInput)">{{ t('common.add') }}</el-button>
           </div>
           <div class="rule-list">
             <span v-for="rule in rules" :key="rule" class="rule">
               <span class="mono">{{ rule }}</span>
               <el-button link size="small" :icon="Close" @click="removeRule(rule)" />
             </span>
-            <span v-if="!rules.length" class="muted">还没有信任规则</span>
+            <span v-if="!rules.length" class="muted">{{ t('monitor.noTrustRules') }}</span>
           </div>
         </el-tab-pane>
       </el-tabs>
@@ -219,6 +219,7 @@
 import { computed, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Close, Refresh } from '@element-plus/icons-vue'
+import { useLocale } from '@/composables/useLocale'
 import type { AuthEventType, SecurityDetails, SecuritySummary } from '@/types/security'
 import {
   collectSourceIps,
@@ -228,6 +229,8 @@ import {
   trustLevelOf,
   type TrustLevel
 } from '@/utils/security-trust'
+
+const { t } = useLocale()
 
 const props = defineProps<{
   modelValue: boolean
@@ -252,11 +255,11 @@ const ruleInput = ref('')
 let requestId = 0
 
 const eventLabel: Record<AuthEventType, string> = {
-  accepted: '登录成功',
-  failed: '认证失败',
-  invalid: '非法用户',
-  disconnected: '断开',
-  other: '其它'
+  accepted: t('monitor.loginSuccess'),
+  failed: t('monitor.authFailed'),
+  invalid: t('monitor.invalidUser'),
+  disconnected: t('monitor.disconnected'),
+  other: t('monitor.other')
 }
 
 const looksLikeIp = (value: string) => /^[\d.]+$|:/.test(value)
@@ -292,7 +295,7 @@ const loadDetails = async () => {
   try {
     const result = await window.electronAPI.serverMonitor?.getSecurityDetails(id)
     if (current !== requestId || id !== props.sessionId) return
-    if (!result?.success || !result.data) throw new Error(result?.error || '安全详情读取失败')
+    if (!result?.success || !result.data) throw new Error(result?.error || t('monitor.securityDetailsFailed'))
     details.value = result.data
   } catch (error) {
     if (current !== requestId) return
@@ -325,16 +328,16 @@ watch(
 const addRule = (value: string) => {
   const rule = value.trim()
   if (!isValidTrustRule(rule)) {
-    ElMessage.warning('请输入有效的 IP 或 IPv4 网段（如 10.0.0.0/8）')
+    ElMessage.warning(t('monitor.invalidTrustRule'))
     return
   }
   if (props.rules.includes(rule)) {
-    ElMessage.info('该规则已存在')
+    ElMessage.info(t('monitor.ruleExists'))
     return
   }
   emit('update:rules', [...props.rules, rule])
   ruleInput.value = ''
-  ElMessage.success(`已信任 ${rule}`)
+  ElMessage.success(t('monitor.trustedRule', { rule }))
 }
 
 const removeRule = (rule: string) => {

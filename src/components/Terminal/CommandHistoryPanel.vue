@@ -125,6 +125,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useLocale } from '../../composables/useLocale'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Search, Refresh, Download, Delete, Star, StarFilled,
@@ -149,6 +150,8 @@ interface Statistics {
   sessionsCount: number
   todayCount: number
 }
+
+const { formatRelativeTime } = useLocale()
 
 const emit = defineEmits<{
   select: [command: string]
@@ -341,22 +344,7 @@ const clearHistory = async () => {
   }
 }
 
-const formatTime = (timestamp: string) => {
-  const date = new Date(timestamp)
-  const now = new Date()
-  const diff = now.getTime() - date.getTime()
-
-  if (diff < 60000) return '刚刚'
-  if (diff < 3600000) return `${Math.floor(diff / 60000)}分钟前`
-  if (diff < 86400000) return `${Math.floor(diff / 3600000)}小时前`
-
-  return date.toLocaleString('zh-CN', {
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
+const formatTime = (timestamp: string) => formatRelativeTime(timestamp)
 
 const formatDuration = (ms: number) => {
   if (ms < 1000) return `${ms}ms`
@@ -575,3 +563,4 @@ onMounted(() => {
   white-space: nowrap;
 }
 </style>
+

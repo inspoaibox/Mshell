@@ -15,6 +15,7 @@ vi.mock('element-plus', () => ({
   })
 }))
 import DockerPanel from './DockerPanel.vue'
+import i18n from '@/i18n'
 const container = (
   letter: string,
   name: string,
@@ -146,7 +147,7 @@ describe('Docker panel operations and refresh lifecycle', () => {
     vi.useRealTimers()
   })
   const mount = async () => {
-    app = createApp({ render: () => h(DockerPanel, props) })
+    app = createApp({ render: () => h(DockerPanel, props) }).use(i18n)
     app.directive('loading', {})
     for (const name of ['el-icon', 'el-scrollbar', 'el-dropdown-menu']) app.component(name, box)
     app.component('el-button', button)

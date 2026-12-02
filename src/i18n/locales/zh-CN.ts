@@ -169,7 +169,7 @@ export default {
   },
   
   portForward: {
-    title: '端口转发',
+    title: '端口转发', localAddress: '本地地址', remoteAddress: '远程地址', socksProxy: 'SOCKS5 代理', systemPersistence: '系统持久化', addTitle: '添加端口转发', forwardType: '转发类型', localHost: '本地主机', localFlow: '本地端口 → SSH服务器 → 远程地址', remoteFlow: '远程端口 → SSH服务器 → 本地地址', dynamicFlow: '本地SOCKS5代理 → SSH服务器 → 任意地址', descriptionPlaceholder: '例如：MySQL数据库转发', autoStartHint: '连接SSH时自动启动此转发', persistencePrecheck: '系统级持久化预检', scriptAvailable: '可生成系统级脚本', persistenceUnavailable: '暂不能直接持久化', noStatusDetails: '暂无状态详情', typeRequired: '请选择转发类型', localHostRequired: '请输入本地主机', localPortRequired: '请输入本地端口', remoteHostRequired: '请输入远程主机', remotePortRequired: '请输入远程端口', loadFailed: '加载转发列表失败: {message}', added: '添加转发成功', addFailed: '添加转发失败: {message}', started: '启动转发成功', startFailed: '启动转发失败: {message}', stopped: '停止转发成功', stopFailed: '停止转发失败: {message}', deleteConfirm: '确定要删除转发 {host}:{port} 吗？', deleteTitle: '确认删除', deleted: '删除转发成功', deleteFailed: '删除转发失败: {message}', precheckFailed: '生成系统级持久化预检失败: {message}', currentSystem: '当前系统', executionOutput: '执行输出', noPrecheck: '暂无系统级持久化预检信息', queryStatus: '查询状态', installToSystem: '安装到系统', currentScript: '当前系统推荐脚本', sshCommand: '直接 SSH 命令', windowsScript: 'Windows 计划任务脚本', linuxScript: 'Linux systemd user 脚本', macosScript: 'macOS LaunchAgent 脚本', install: '安装', uninstall: '卸载', script: '脚本', noCopyContent: '暂无可复制内容', scriptCopied: '已复制脚本', currentWindows: '当前系统：Windows', currentLinux: '当前系统：Linux', currentMacos: '当前系统：macOS', currentPlatform: '当前系统：{platform}', statusRefreshed: '已刷新系统持久化状态', statusFailed: '查询系统持久化状态失败: {message}', installConfirm: '将把该端口转发写入本机系统启动任务，并尝试立即启动。确认继续吗？', installPersistenceTitle: '安装系统级持久化', persistenceInstalled: '系统级持久化已安装', installPersistenceFailed: '安装系统级持久化失败', installPersistenceFailedWithMessage: '安装系统级持久化失败: {message}', uninstallConfirm: '将从本机系统启动任务中移除该端口转发。确认继续吗？', uninstallPersistenceTitle: '卸载系统级持久化', persistenceUninstalled: '系统级持久化已卸载', uninstallPersistenceFailed: '卸载系统级持久化失败', uninstallPersistenceFailedWithMessage: '卸载系统级持久化失败: {message}',
     newForward: '新建转发',
     forwardList: '转发列表',
     localPort: '本地端口',
@@ -195,7 +195,6 @@ export default {
     saveAsTemplate: '保存为模板',
     loadTemplate: '加载模板',
     templateName: '模板名称',
-    deleteConfirm: '确定要删除此转发吗？'
   },
   
   snippet: {
@@ -254,7 +253,7 @@ export default {
   },
   
   monitor: {
-    title: '服务器监控',
+    title: '监控', pauseMonitoring: '暂停监控', startButton: '开始监控', processInputLabel: '筛选监控进程', refreshNow: '立即刷新监控', close: '关闭监控', seconds: '{count} 秒', trend: '{metric} 最近 60 次采样趋势', memoryHint: '已用 = 总量 − 可用 · 趋势为最近 60 次采样', mounts: '挂载', everySeconds: '每 {count} 秒', networkHint: '非 lo 接口合计', security: '安全', securityHint: '查看在线会话、连接来源、登录历史和认证日志', onlineUsers: '在线用户', sessionCount: '{count} 个会话', remoteConnections: '远程连接', sourceIpCount: '{count} 个来源 IP', untrustedIp: '非信任 IP', trustRuleCount: '{count} 条信任规则', failuresLastHour: '1 小时失败', securityClickHint: '点击查看登录详情与日志', securityCollecting: '正在采集安全信息…', liveProcesses: '实时进程', processFilter: '筛选进程 / PID', processSort: '进程排序', processLimit: '进程显示数量', items: '{count} 条', cpuHint: 'CPU 为采样期间占用；单核满载 100%，多线程可超过 100%。', processPid: '进程 / PID', noMatchingProcesses: '没有匹配的进程', dockerNotInstalled: '未安装 Docker', container: '容器', status: '状态', noContainers: '暂无容器', collectingContainers: '正在采集容器数据…', baseMetrics: '基础指标', baseline: '正在建立采样基线', actualInterval: '实际采样间隔 {seconds} 秒', duration: '耗时', refreshInterval: '监控刷新间隔', collectionFailed: '监控采集失败', pauseFailed: '监控暂停失败', unsupported: '当前环境不支持服务器监控', startFailed: '监控启动失败', intervalFailed: '修改刷新间隔失败', refreshFailedError: '监控刷新失败', securityFailed: '安全信息采集失败', securityDetails: '主机安全详情', server: '服务器', collectedAt: '采集于', logSource: '日志来源', sourceIpsTab: '来源 IP（{count}）', noRemoteConnections: '当前没有远程连接', privateNetwork: '内网', connections: '连接', sessions: '会话', loginUsers: '登录用户', trust: '设为信任', untrust: '取消信任', onlineSessionsTab: '在线会话（{count}）', noOnlineSessions: '没有在线会话', terminal: '终端', source: '来源', localConsole: '本地控制台', loginTime: '登录时间', idle: '空闲', active: '活动', currentConnectionsTab: '当前连接（{count}）', noSshConnections: '没有 SSH / 远程访问连接', localPort: '本机端口', loginHistoryTab: '登录历史（{count}）', noLoginRecords: '没有登录记录（last）', sourceIp: '来源 IP', endStatus: '结束 / 状态', stillOnline: '仍在线',
     start: '开始监控',
     stop: '停止监控',
     pause: '暂停',
@@ -287,9 +286,153 @@ export default {
     lastUpdate: '最后更新',
     noData: '暂无数据',
     startMonitoring: '点击"开始"按钮启动监控',
-    collecting: '正在收集数据...'
+    collecting: '正在收集数据...',
+    waitingUpdate: '等待更新',
+    justUpdated: '刚刚更新',
+    secondsAgo: '{count} 秒前更新',
+    pausedStatus: '已暂停',
+    hiddenPausedStatus: '页面隐藏，已暂停',
+    reconnectingStatus: '等待 SSH 重连',
+    collectingErrorStatus: '采集异常',
+    startingStatus: '正在启动',
+    automaticStatus: '自动监控',
+    staleStatus: '数据延迟',
+    securityFailedStatus: '采集失败',
+    securityCheckingStatus: '检测中',
+    untrustedFound: '发现 {count} 个非信任 IP',
+    trustedSources: '来源均可信',
+    noLogPermission: '无日志权限',
+    authenticationFailures: '次认证失败',
+    connectionCount: '{count} 个连接',
+    sampling: '采样中',
+    trustSelf: '本机连接',
+    trustTrusted: '已信任',
+    trustLocal: '本机回环',
+    trustUntrusted: '非信任', authLogsTab: '认证日志（{count}）', loginSuccess: '登录成功', failedOrInvalid: '失败 / 非法用户', authFilter: '按 IP / 用户筛选', noAuthLogs: '最近 24 小时没有匹配的认证日志', time: '时间', type: '类型', log: '日志', failedSourcesTab: '失败来源（{count}）', noAuthFailures: '最近 24 小时没有认证失败', failureCount: '失败次数', attemptedUsers: '尝试的用户', lastTime: '最近一次', firewallHint: '如需封禁来源 IP，可在“防火墙管理”中添加规则。', trustRulesTab: '信任规则（{count}）', trustRulesHint: '当前连接所用的 IP 自动视为可信；其它 IP 只有加入下列规则后才视为信任。规则只保存在本机，按主机区分。', trustRulePlaceholder: 'IP（如 203.0.113.9）或 IPv4 网段（如 10.0.0.0/8）', noTrustRules: '还没有信任规则', authFailed: '认证失败', invalidUser: '非法用户', disconnected: '断开', other: '其它', securityDetailsFailed: '安全详情读取失败', invalidTrustRule: '请输入有效的 IP 或 IPv4 网段（如 10.0.0.0/8）', ruleExists: '该规则已存在', trustedRule: '已信任 {rule}'
+  },
+
+  docker: {
+    title: 'Docker 管理',
+    refresh: '刷新',
+    autoRefresh: '自动刷新',
+    refreshInterval: 'Docker 自动刷新间隔',
+    seconds: '{count} 秒',
+    off: '关闭',
+    installed: '已安装',
+    notInstalled: '未安装',
+    notDetected: '未检测到',
+    serviceStatus: '服务状态',
+    serverSystem: '服务器系统',
+    composeNotReady: 'Docker Compose 未就绪',
+    dockerNotDetected: '当前服务器未检测到 Docker',
+    installHint: '可尝试使用当前系统包管理器安装 Docker 与 Docker Compose 插件。',
+    completeInstall: '补全安装',
+    oneClickInstall: '一键安装',
+    containers: '容器',
+    count: '{count} 个',
+    cleanupUnused: '清理未使用',
+    searchPlaceholder: '搜索容器 / 镜像',
+    all: '全部 {count}',
+    running: '运行 {count}',
+    paused: '暂停 {count}',
+    stopped: '停止 {count}',
+    restartingOther: '重启中 / 其他 {count}',
+    noMatchingContainers: '暂无匹配容器',
+    collapseProject: '收起项目',
+    expandProject: '展开项目',
+    composeProject: 'Compose 项目',
+    standaloneContainer: '独立容器',
+    groupSummary: '{count} 个容器 · 运行 {running} · 暂停 {paused} · 停止 {stopped}',
+    matchedCount: ' · 匹配 {count}',
+    projectActions: '项目操作',
+    startProject: '启动项目',
+    pauseProject: '暂停项目',
+    resumeProject: '恢复项目',
+    restartProject: '重启项目',
+    stopProject: '停止项目',
+    removeProjectContainers: '删除项目容器',
+    containerActions: '容器操作',
+    start: '启动',
+    pause: '暂停',
+    resume: '恢复',
+    restart: '重启',
+    stop: '停止',
+    remove: '删除',
+    cpu: 'CPU',
+    memory: '内存',
+    ports: '端口',
+    noDockerInfo: '暂无 Docker 检测信息',
+    output: '执行输出',
+    disconnected: '连接已断开 · 数据未更新',
+    operationInProgress: '操作中 · 自动刷新暂停',
+    pageHidden: '页面隐藏 · 自动刷新暂停',
+    refreshing: '正在刷新…',
+    refreshFailed: '刷新失败 · 显示上次数据',
+    waitingDetection: '等待检测',
+    updatedAt: '更新于 {time}',
+    dockerNotInstalled: '未安装 Docker',
+    accessDenied: '当前用户没有 Docker 访问权限，请检查用户组或免密 sudo docker 配置。',
+    serviceUnavailable: 'Docker 服务不可访问，请检查服务是否启动以及 Docker 连接配置。',
+    dockerCheck: '检测 Docker 环境与容器状态',
+    dockerAvailable: 'Docker 可用',
+    dockerUnavailable: 'Docker 不可访问',
+    inspectionFailed: 'Docker 检测失败',
+    operationResult: '{label}：成功 {success} 项，失败 {failed} 项，跳过 {skipped} 项',
+    operationSucceeded: '{label}成功',
+    operationPartial: '{label}部分成功，请查看逐项结果',
+    operationFailed: '{label}失败，请查看逐项结果',
+    resultNotConfirmed: '{label}结果未确认',
+    notExecuted: '{label}未执行',
+    noOperationTargets: '没有可执行此操作的容器',
+    projectContainersSuffix: '项目容器',
+    stateRunning: '运行中',
+    statePaused: '已暂停',
+    stateExited: '已停止',
+    stateCreated: '已创建',
+    stateRestarting: '重启中',
+    stateRemoving: '删除中',
+    stateDead: '异常',
+    unknown: '未知',
+    projectContainerTarget: '项目「{project}」中的 {count} 个容器',
+    singleContainerTarget: '容器「{name}」',
+    confirmAction: '确认{action}{target}？',
+    hiddenTargets: '\n包含搜索或筛选隐藏的容器：{names}',
+    batchActionNote: '\n此操作批量控制已有容器，不重新部署 Compose。',
+    removeContainerTitle: '删除容器',
+    confirmRemove: '确认删除{target}？运行中的容器会被强制停止，容器可写层会丢失，数据卷保留。',
+    removeImage: '同时删除容器实际使用的镜像（仍被引用时保留并报告失败）',
+    removeNetworks: '同时删除关联网络（跳过默认网络，仍被使用时保留）',
+    confirmButton: '删除',
+    cancelButton: '取消',
+    startInstallTitle: '安装 Docker',
+    startInstallMessage: '将在当前 SSH 服务器安装或补全 Docker 和 Compose，并验证服务可用性。需要 root 或免密 sudo 权限，确认继续吗？',
+    cleanupTitle: '清理未使用资源',
+    cleanupMessage: '将清理当前服务器所有项目的未使用镜像、未使用卷和构建缓存。未被容器引用的卷可能仍有重要数据，删除后无法恢复。确认继续吗？',
+    cleanupStart: '开始清理',
+    noOperationResult: '未收到操作结果',
+    sshDisconnected: 'SSH 连接已断开，保留上次数据，重连后自动刷新'
+  },
+  audit: {
+    title: '审计日志', clear: '清空日志', eventType: '事件类型', level: '级别', to: '至', startDate: '开始日期', endDate: '结束日期',
+    logCount: '共 {count} 条日志', loadFailed: '加载审计日志失败', clearConfirm: '确定要清空所有审计日志吗？此操作不可恢复。', clearTitle: '确认清空', cleared: '审计日志已清空', clearFailed: '清空失败',
+    columns: { time: '时间', action: '操作', level: '级别', resource: '资源', status: '状态', error: '错误信息' },
+    types: { connection: '连接', command: '命令', fileTransfer: '文件传输', authentication: '认证' },
+    levels: { info: '信息', warning: '警告', critical: '严重' },
+    actions: {
+      'session.create': '创建会话', 'session.update': '更新会话', 'session.delete': '删除会话', 'session.connect': '连接', 'session.disconnect': '断开',
+      'file.upload': '上传文件', 'file.download': '下载文件', 'file.delete': '删除文件', 'file.rename': '重命名文件', 'file.edit': '编辑文件',
+      'key.generate': '生成密钥', 'key.import': '导入密钥', 'key.export': '导出密钥', 'key.delete': '删除密钥', 'command.execute': '执行命令',
+      'settings.update': '更新设置', 'backup.create': '创建备份', 'backup.restore': '恢复备份', 'auth.success': '认证成功', 'auth.failure': '认证失败',
+      'app.start': '应用启动', 'app.stop': '应用关闭', 'portforward.create': '创建端口转发', 'portforward.start': '启动端口转发', 'portforward.stop': '停止端口转发', 'portforward.delete': '删除端口转发'
+    }
+  },
+  fail2ban: {
+    title: 'Fail2Ban 管理', close: '关闭 Fail2Ban 面板', connected: 'SSH 已连接', disconnected: 'SSH 未连接', serviceStatus: '服务状态', autostart: '开机启动', autostartOff: '未设置自启', protectedJails: '保护 Jail', viewRules: '点击查看规则', currentBans: '当前封禁', totalBans: '{count} 次累计封禁', totalFailures: '累计失败', fromAllJails: '来自所有 Jail', serverEnvironment: '服务器环境', installed: '已安装 {version}', notInstalled: '未安装', system: '系统', packageManager: '软件包管理器', privilege: '权限', service: '服务', lastStartError: '最近一次启动错误', serviceNotRunning: 'Fail2Ban 服务未运行', serverNotInstalled: '当前服务器未安装 Fail2Ban', startHint: '可以尝试启动服务并设置为开机自动启动。', installHint: 'MShell 会根据当前系统自动选择 apt、dnf、yum、zypper、pacman 或 apk。', startAndFix: '启动并修复', install: '一键安装', protectionRules: '防护规则', jailList: 'Jail 列表', searchPlaceholder: '搜索 Jail 或封禁 IP', bannedIpCount: '{count} 个封禁 IP', currentJail: '当前 Jail', banCount: '{count} 个封禁', noCurrentBans: '当前无封禁', currentFailures: '当前失败', totalBansLabel: '累计封禁', bannedIps: '封禁 IP', count: '{count} 个', unban: '解封', noBannedIps: '当前 Jail 没有封禁 IP', noMatches: '没有匹配的 Jail 或封禁 IP', installToView: '安装 Fail2Ban 后，这里会显示防护规则', note: 'Fail2Ban 只负责根据日志自动封禁异常来源，不会替代防火墙、SSH 密钥或云安全组。', waiting: '等待读取服务器环境', detecting: '正在检测', running: '运行中', notRunning: '未运行', sudoAvailable: '可用 sudo', insufficientPrivilege: '权限不足', subtitle: '检测服务器环境与封禁状态', notChecked: '尚未检测', justUpdated: '刚刚更新', secondsAgo: '{count} 秒前更新', detectFailed: 'Fail2Ban 检测失败', startConfirm: '将尝试启动 Fail2Ban 并设置为开机启动。确认继续吗？', installConfirm: '将在 {os} 上使用 {manager} 自动安装 Fail2Ban。确认继续吗？', startTitle: '启动 Fail2Ban', installTitle: '一键安装 Fail2Ban', continue: '继续', installFailed: 'Fail2Ban 安装失败', ready: 'Fail2Ban 已就绪', stillNotRunning: 'Fail2Ban 仍未运行，请查看服务错误并重试', unbanConfirm: '确定从 {jail} 解封 {ip} 吗？', unbanTitle: '确认解封', unbanFailed: '解封失败', unbanned: '{ip} 已解封'
   },
   
+  ports: {
+    title: '端口管理', seconds: '{count} 秒', memory: '内存', runtime: '运行', searchPlaceholder: '搜索端口、范围(8000-9000)、进程、PID、用户、服务', allAddresses: '全部地址', public: '对外开放', localOnly: '仅本机', autoRefresh: '自动刷新', refreshInterval: '端口自动刷新间隔', listening: '监听端口', connections: '入站连接', showing: '显示 {visible} / {total}', collapseAll: '全部收起', noMatch: '没有匹配的端口', noneListening: '没有检测到监听端口', currentSsh: '当前 SSH', connectionCount: '连接 {count}', sourceCount: '{count} 个来源', closeHint: '关闭端口：结束占用进程或停止服务', close: '关闭', terminate: '结束进程（SIGTERM）', kill: '强制结束（SIGKILL）', stopService: '停止服务', listenAddress: '监听地址', processHidden: '占用进程不可见（需要 root 或免密 sudo）', unknownProcess: '未知进程', mainProcess: '主进程', copyCommand: '复制命令', subtitle: '检测服务器监听端口与占用进程', viaTool: '通过 {tool}', noTool: '缺少 ss/netstat', unprivileged: '非特权', disconnected: '连接已断开 · 数据未更新', operationInProgress: '操作中 · 自动刷新暂停', hiddenPaused: '页面隐藏 · 自动刷新暂停', refreshing: '正在刷新…', refreshFailed: '刷新失败 · 显示上次数据', updatedAt: '更新于 {time}', waiting: '等待检测', processHiddenShort: '进程不可见', unknown: '未知', addressCount: '{first} 等 {count} 个地址', copied: '已复制', copyFailed: '复制失败', inspectFailed: '端口检测失败', serviceRestartWarning: '该进程属于 {unit}，systemd 可能会自动重启它；要彻底关闭请选择“停止服务”。', killWarning: 'SIGKILL 不会给进程清理的机会，可能导致数据未保存。', serviceAutostartWarning: '停止服务不会禁用开机自启，重启服务器后可能再次监听。', childProcessWarning: '将作用于主进程，其 {count} 个子进程通常会随之退出。', confirmClose: '确认关闭 {label}？方式：{mode}{unit}', closeTitle: '关闭端口', confirmCloseButton: '确认关闭', closeFailed: '关闭端口失败', closeFailedLabel: '{label} 关闭失败', sshDisconnected: 'SSH 连接已断开，保留上次数据，重连后自动刷新'
+  },
   statistics: {
     title: '统计',
     overview: '概览',
@@ -392,3 +535,11 @@ export default {
     saveChanges: '是否保存更改？'
   }
 }
+
+
+
+
+
+
+
+

@@ -1,13 +1,13 @@
 <template>
   <div class="server-monitor-panel compact">
     <div class="monitor-header">
-      <h3>监控</h3>
+      <h3>{{ t('monitor.title') }}</h3>
       <div class="header-actions">
         <button
           @click="toggleMonitoring"
           :class="['btn-toggle', { active: wanted }]"
-          :aria-label="wanted ? '暂停监控' : '开始监控'"
-          :title="wanted ? '暂停监控' : '开始监控'"
+          :aria-label="wanted ? t('monitor.pauseMonitoring') : t('monitor.startButton')"
+          :title="wanted ? t('monitor.pauseMonitoring') : t('monitor.startButton')"
         >
           {{ wanted ? '⏸' : '▶' }}
         </button>
@@ -15,22 +15,22 @@
           @click="refreshMetrics"
           class="btn-refresh"
           :disabled="!isMonitoring || refreshing"
-          aria-label="立即刷新监控"
-          title="立即刷新"
+          :aria-label="t('monitor.refreshNow')"
+          :title="t('monitor.refresh')"
         >
           ↻
         </button>
-        <button @click="$emit('close')" class="btn-close" aria-label="关闭监控" title="关闭监控">
+      <button @click="$emit('close')" class="btn-close" :aria-label="t('monitor.close')" :title="t('monitor.close')">
           ×
         </button>
       </div>
     </div>
     <div class="monitor-controls">
       <label
-        >刷新
-        <select v-model.number="interval" aria-label="监控刷新间隔" @change="changeInterval">
+        >{{ t('monitor.refresh') }}
+        <select v-model.number="interval" :aria-label="t('monitor.refreshInterval')" @change="changeInterval">
           <option v-for="value in MONITOR_INTERVALS" :key="value" :value="value">
-            {{ value / 1000 }} 秒
+            {{ t('monitor.seconds', { count: value / 1000 }) }}
           </option>
         </select>
       </label>
@@ -39,7 +39,7 @@
     <div v-if="errorMessage" class="monitor-error" role="alert">{{ errorMessage }}</div>
     <div v-if="!metrics" class="monitor-empty">
       <div v-if="wanted && !errorMessage" class="spinner"></div>
-      <p>{{ wanted ? '等待第一份监控数据' : '监控已暂停' }}</p>
+      <p>{{ wanted ? t('monitor.waitingUpdate') : t('monitor.pausedStatus') }}</p>
     </div>
     <div v-else class="monitor-content compact">
       <div class="metric-card compact">
@@ -58,17 +58,17 @@
           preserveAspectRatio="none"
           class="metric-trend"
           role="img"
-          aria-label="CPU 最近 60 次采样趋势"
+          :aria-label="t('monitor.trend', { metric: 'CPU' })"
         >
           <polyline :points="trendPoints('cpu')" />
         </svg>
         <div class="metric-info">
-          {{ metrics.cpu.cores }} 核 · 负载 {{ metrics.cpu.loadAverage[0].toFixed(2) }}
+          {{ metrics.cpu.cores }} {{ t('monitor.cores') }} · {{ t('monitor.loadAverage') }} {{ metrics.cpu.loadAverage[0].toFixed(2) }}
         </div>
       </div>
       <div class="metric-card compact">
         <div class="metric-header">
-          <span class="metric-title">内存</span
+          <span class="metric-title">{{ t('monitor.memory') }}</span
           ><span class="metric-value">{{ percent(metrics.memory.usage) }}</span>
         </div>
         <div class="progress-bar mini">
@@ -82,43 +82,43 @@
           preserveAspectRatio="none"
           class="metric-trend memory-trend"
           role="img"
-          aria-label="内存最近 60 次采样趋势"
+          :aria-label="t('monitor.trend', { metric: t('monitor.memory') })"
         >
           <polyline :points="trendPoints('memory')" />
         </svg>
         <div class="metric-info">
           {{ formatBytes(metrics.memory.used) }} / {{ formatBytes(metrics.memory.total) }}
         </div>
-        <div class="metric-info">已用 = 总量 − 可用 · 趋势为最近 60 次采样</div>
+        <div class="metric-info">{{ t('monitor.memoryHint') }}</div>
       </div>
       <div class="metric-card compact">
         <div class="metric-header">
-          <span class="metric-title">磁盘</span
+          <span class="metric-title">{{ t('monitor.disk') }}</span
           ><span class="metric-value">{{ metrics.disk ? percent(metrics.disk.usage) : '—' }}</span>
         </div>
         <div v-if="metrics.disk" class="metric-info">
-          {{ formatBytes(metrics.disk.free) }} 可用 · {{ metrics.disk.filesystems.length }} 挂载
+          {{ formatBytes(metrics.disk.free) }} {{ t('monitor.available') }} · {{ metrics.disk.filesystems.length }} {{ t('monitor.mounts') }}
         </div>
-        <div class="metric-info">每 10 秒 · {{ ageLabel(metrics.sources.disk.timestamp) }}</div>
+        <div class="metric-info">{{ t('monitor.everySeconds', { count: 10 }) }} · {{ ageLabel(metrics.sources.disk.timestamp) }}</div>
         <div v-if="metrics.sources.disk.error" class="source-error">
           {{ metrics.sources.disk.error }}
         </div>
       </div>
       <div class="metric-card compact">
-        <div class="metric-header"><span class="metric-title">系统</span></div>
+        <div class="metric-header"><span class="metric-title">{{ t('monitor.system') }}</span></div>
         <div class="system-info">
           <div class="info-row">
-            <span class="info-label">运行</span
+            <span class="info-label">{{ t('monitor.running') }}</span
             ><span class="info-value">{{ formatUptime(metrics.system.uptime) }}</span>
           </div>
           <div class="info-row">
-            <span class="info-label">进程</span
+            <span class="info-label">{{ t('monitor.processes') }}</span
             ><span class="info-value"
-              >{{ metrics.processes.total }}（{{ metrics.processes.running }} 运行）</span
+              >{{ metrics.processes.total }}（{{ metrics.processes.running }} {{ t('monitor.running') }}）</span
             >
           </div>
           <div class="info-row">
-            <span class="info-label">主机</span
+            <span class="info-label">{{ t('monitor.hostname') }}</span
             ><span class="info-value" :title="metrics.system.hostname">{{
               metrics.system.hostname
             }}</span>
@@ -127,17 +127,17 @@
       </div>
       <div class="metric-card compact full-width">
         <div class="metric-header">
-          <span class="metric-title">网络</span><span class="metric-info">非 lo 接口合计</span>
+          <span class="metric-title">{{ t('monitor.network') }}</span><span class="metric-info">{{ t('monitor.networkHint') }}</span>
         </div>
         <div class="network-row">
-          <span class="network-label">↓ 接收</span>
+          <span class="network-label">↓ {{ t('monitor.bytesIn') }}</span>
           <div class="network-stats">
             <span class="network-speed">{{ speed(metrics.network.speedIn) }}</span
             ><span class="network-total">{{ formatBytes(metrics.network.bytesIn) }}</span>
           </div>
         </div>
         <div class="network-row">
-          <span class="network-label">↑ 发送</span>
+          <span class="network-label">↑ {{ t('monitor.bytesOut') }}</span>
           <div class="network-stats">
             <span class="network-speed">{{ speed(metrics.network.speedOut) }}</span
             ><span class="network-total">{{ formatBytes(metrics.network.bytesOut) }}</span>
@@ -149,12 +149,12 @@
         :class="{ 'has-risk': untrustedSources.length > 0 }"
         role="button"
         tabindex="0"
-        title="查看在线会话、连接来源、登录历史和认证日志"
+        :title="t('monitor.securityHint')"
         @click="openSecurityDetails()"
         @keydown.enter="openSecurityDetails()"
       >
         <div class="metric-header">
-          <span class="metric-title">安全</span>
+          <span class="metric-title">{{ t('monitor.security') }}</span>
           <span
             :class="['security-status', untrustedSources.length ? 'risk' : security ? 'ok' : '']"
             >{{ securityStatusText }}</span
@@ -164,28 +164,28 @@
         <template v-if="security">
           <div class="security-grid">
             <div class="security-stat">
-              <span class="info-label">在线用户</span>
+              <span class="info-label">{{ t('monitor.onlineUsers') }}</span>
               <strong>{{ onlineUsers }}</strong>
-              <small>{{ security.sessions.length }} 个会话</small>
+              <small>{{ t('monitor.sessionCount', { count: security.sessions.length }) }}</small>
             </div>
             <div class="security-stat">
-              <span class="info-label">远程连接</span>
+              <span class="info-label">{{ t('monitor.remoteConnections') }}</span>
               <strong>{{ security.connections.length }}</strong>
-              <small>{{ sourceIps.length }} 个来源 IP</small>
+              <small>{{ t('monitor.sourceIpCount', { count: sourceIps.length }) }}</small>
             </div>
             <div class="security-stat" :class="{ danger: untrustedSources.length }">
-              <span class="info-label">非信任 IP</span>
+              <span class="info-label">{{ t('monitor.untrustedIp') }}</span>
               <strong>{{ untrustedSources.length }}</strong>
-              <small>{{ trustRules.length }} 条信任规则</small>
+              <small>{{ t('monitor.trustRuleCount', { count: trustRules.length }) }}</small>
             </div>
             <div
               class="security-stat"
               :class="{ warn: (security.failedLastHour ?? 0) >= 10 }"
               @click.stop="openSecurityDetails('failed')"
             >
-              <span class="info-label">1 小时失败</span>
+              <span class="info-label">{{ t('monitor.failuresLastHour') }}</span>
               <strong>{{ security.failedLastHour ?? '—' }}</strong>
-              <small>{{ security.failedLastHour === null ? '无日志权限' : '次认证失败' }}</small>
+              <small>{{ security.failedLastHour === null ? t('monitor.noLogPermission') : t('monitor.authenticationFailures') }}</small>
             </div>
           </div>
           <div v-if="sourceIps.length" class="security-sources">
@@ -201,36 +201,36 @@
             >
           </div>
           <div class="metric-info">
-            每 15 秒 · {{ ageLabel(security.collectedAt) }} · 点击查看登录详情与日志
+            {{ t('monitor.everySeconds', { count: 15 }) }} · {{ ageLabel(security.collectedAt) }} · {{ t('monitor.securityClickHint') }}
           </div>
         </template>
-        <div v-else-if="!securityError" class="metric-info">正在采集安全信息…</div>
+        <div v-else-if="!securityError" class="metric-info">{{ t('monitor.securityCollecting') }}</div>
       </div>
       <div class="metric-card compact full-width">
         <div class="metric-header">
-          <span class="metric-title">实时进程</span
+          <span class="metric-title">{{ t('monitor.liveProcesses') }}</span
           ><span class="metric-info"
             >{{ visibleProcesses.length }} / {{ filteredProcesses.length }}</span
           >
         </div>
         <div class="process-controls">
-          <input v-model="processQuery" placeholder="筛选进程 / PID" aria-label="筛选监控进程" />
-          <select v-model="sortBy" aria-label="进程排序">
+          <input v-model="processQuery" :placeholder="t('monitor.processFilter')" :aria-label="t('monitor.processInputLabel')" />
+          <select v-model="sortBy" :aria-label="t('monitor.processSort')">
             <option value="cpu">CPU ↓</option>
-            <option value="memory">内存 ↓</option>
+            <option value="memory">{{ t('monitor.memory') }} ↓</option>
             <option value="pid">PID ↑</option>
           </select>
-          <select v-model.number="processLimit" aria-label="进程显示数量">
-            <option :value="20">20 条</option>
-            <option :value="50">50 条</option>
-            <option :value="100">100 条</option>
+          <select v-model.number="processLimit" :aria-label="t('monitor.processLimit')">
+            <option :value="20">{{ t('monitor.items', { count: 20 }) }}</option>
+            <option :value="50">{{ t('monitor.items', { count: 50 }) }}</option>
+            <option :value="100">{{ t('monitor.items', { count: 100 }) }}</option>
           </select>
         </div>
-        <div class="metric-info">CPU 为采样期间占用；单核满载 100%，多线程可超过 100%。</div>
+        <div class="metric-info">{{ t('monitor.cpuHint') }}</div>
         <table class="compact-table">
           <thead>
             <tr>
-              <th style="width: 45%; text-align: left">进程 / PID</th>
+              <th style="width: 45%; text-align: left">{{ t('monitor.processPid') }}</th>
               <th>CPU</th>
               <th>MEM</th>
             </tr>
@@ -239,7 +239,7 @@
             <tr v-for="proc in visibleProcesses" :key="proc.pid">
               <td
                 class="truncate"
-                :title="proc.command + ' · PID ' + proc.pid + ' · 用户 ' + proc.user"
+                :title="proc.command + ' · PID ' + proc.pid + ' · ' + t('session.username') + ' ' + proc.user"
               >
                 {{ proc.command }}<small class="process-pid">{{ proc.pid }}</small>
               </td>
@@ -248,26 +248,26 @@
             </tr>
           </tbody>
         </table>
-        <div v-if="!visibleProcesses.length" class="metric-info">没有匹配的进程</div>
+        <div v-if="!visibleProcesses.length" class="metric-info">{{ t('monitor.noMatchingProcesses') }}</div>
       </div>
       <div class="metric-card compact full-width">
         <div class="metric-header">
           <span class="metric-title">Docker</span
           ><span class="metric-info"
-            >每 5 秒 · {{ ageLabel(metrics.sources.docker.timestamp) }}</span
+            >{{ t('monitor.everySeconds', { count: 5 }) }} · {{ ageLabel(metrics.sources.docker.timestamp) }}</span
           >
         </div>
         <div v-if="metrics.sources.docker.error" class="source-error">
           {{ metrics.sources.docker.error }}
         </div>
         <div v-else-if="metrics.sources.docker.available === false" class="metric-info">
-          未安装 Docker
+          {{ t('monitor.dockerNotInstalled') }}
         </div>
         <table v-else-if="metrics.dockerContainers.length" class="compact-table">
           <thead>
             <tr>
-              <th>容器</th>
-              <th>状态</th>
+              <th>{{ t('monitor.container') }}</th>
+              <th>{{ t('monitor.status') }}</th>
               <th>CPU</th>
               <th>MEM</th>
             </tr>
@@ -282,7 +282,7 @@
           </tbody>
         </table>
         <div v-else class="metric-info">
-          {{ metrics.sources.docker.timestamp ? '暂无容器' : '正在采集容器数据…' }}
+          {{ metrics.sources.docker.timestamp ? t('monitor.noContainers') : t('monitor.collectingContainers') }}
         </div>
       </div>
       <SecurityDetailsDialog
@@ -295,13 +295,13 @@
         @update:rules="updateTrustRules"
       />
       <div class="update-time full-width">
-        基础指标：{{ ageLabel(metrics.timestamp) }} · {{ formatTime(metrics.timestamp) }}<br />
+        {{ t('monitor.baseMetrics') }}: {{ ageLabel(metrics.timestamp) }} · {{ formatTime(metrics.timestamp) }}<br />
         {{
           metrics.sampleIntervalMs === null
-            ? '正在建立采样基线'
-            : '实际采样间隔 ' + (metrics.sampleIntervalMs / 1000).toFixed(1) + ' 秒'
+            ? t('monitor.baseline')
+            : t('monitor.actualInterval', { seconds: (metrics.sampleIntervalMs / 1000).toFixed(1) })
         }}
-        · 耗时 {{ metrics.collectionDurationMs }} ms
+        · {{ t('monitor.duration') }} {{ metrics.collectionDurationMs }} ms
       </div>
     </div>
   </div>
@@ -314,13 +314,13 @@ let monitorOperationQueue = Promise.resolve()
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { useLocale } from '../../composables/useLocale'
 import { MONITOR_INTERVALS, type ServerMetrics } from '@/types/monitor'
 import type { SecuritySummary } from '@/types/security'
 import {
   collectSourceIps,
   loadTrustRules,
   saveTrustRules,
-  trustLabel,
   type SourceIp
 } from '@/utils/security-trust'
 import SecurityDetailsDialog from './SecurityDetailsDialog.vue'
@@ -330,6 +330,7 @@ const props = withDefaults(
   { active: true }
 )
 defineEmits<{ close: [] }>()
+const { t, locale, formatDuration } = useLocale()
 const wanted = ref(true)
 const isMonitoring = ref(false)
 const metrics = ref<ServerMetrics | null>(null)
@@ -365,7 +366,11 @@ const age = (timestamp?: string) =>
   timestamp ? Math.max(0, Math.floor((now.value - new Date(timestamp).getTime()) / 1000)) : null
 const ageLabel = (timestamp?: string) => {
   const seconds = age(timestamp)
-  return seconds === null ? '等待更新' : seconds === 0 ? '刚刚更新' : seconds + ' 秒前更新'
+  return seconds === null
+    ? t('monitor.waitingUpdate')
+    : seconds === 0
+      ? t('monitor.justUpdated')
+      : t('monitor.secondsAgo', { count: seconds })
 }
 const isStale = computed(
   () =>
@@ -374,15 +379,15 @@ const isStale = computed(
     (age(metrics.value?.timestamp) ?? 0) > Math.max(5, interval.value / 500)
 )
 const statusText = computed(() => {
-  if (!wanted.value) return '已暂停'
-  if (!props.active || !pageVisible.value) return '页面隐藏，已暂停'
-  if (metrics.value?.connection === 'waiting') return '等待 SSH 重连'
-  if (errorMessage.value) return '采集异常'
-  if (!isMonitoring.value) return '正在启动'
-  return isStale.value ? '数据延迟' : '自动监控'
+  if (!wanted.value) return t('monitor.pausedStatus')
+  if (!props.active || !pageVisible.value) return t('monitor.hiddenPausedStatus')
+  if (metrics.value?.connection === 'waiting') return t('monitor.reconnectingStatus')
+  if (errorMessage.value) return t('monitor.collectingErrorStatus')
+  if (!isMonitoring.value) return t('monitor.startingStatus')
+  return isStale.value ? t('monitor.staleStatus') : t('monitor.automaticStatus')
 })
 const formatMonitorError = (error: unknown) =>
-  error instanceof Error ? error.message : String(error || '监控采集失败')
+  error instanceof Error ? error.message : String(error || t('monitor.collectionFailed'))
 let disposed = false
 let runningSession = ''
 let appliedInterval = 0
@@ -420,25 +425,25 @@ const reconcile = () => {
       const shouldRun = wanted.value && props.active && pageVisible.value && !disposed
       if (runningSession && (!shouldRun || runningSession !== props.sessionId)) {
         const result = await api?.stop(runningSession)
-        if (result?.success === false) throw new Error(result.error || '监控暂停失败')
+        if (result?.success === false) throw new Error(result.error || t('monitor.pauseFailed'))
         runningSession = ''
         isMonitoring.value = false
       }
       if (!shouldRun) return
-      if (!api) throw new Error('当前环境不支持服务器监控')
+      if (!api) throw new Error(t('monitor.unsupported'))
       if (!runningSession) {
         errorMessage.value = ''
         const id = props.sessionId
         const requestedInterval = interval.value
         const result = await api.start(id, { interval: requestedInterval })
-        if (!result.success) throw new Error(result.error || '监控启动失败')
+      if (!result.success) throw new Error(result.error || t('monitor.startFailed'))
         runningSession = id
         appliedInterval = requestedInterval
         isMonitoring.value = true
       } else if (appliedInterval !== interval.value) {
         const requestedInterval = interval.value
         const result = await api.updateConfig(runningSession, { interval: requestedInterval })
-        if (!result.success) throw new Error(result.error || '修改刷新间隔失败')
+      if (!result.success) throw new Error(result.error || t('monitor.intervalFailed'))
         appliedInterval = requestedInterval
       }
     })
@@ -467,7 +472,7 @@ const refreshMetrics = async () => {
   const sessionId = props.sessionId
   try {
     const result = await window.electronAPI.serverMonitor?.refresh(sessionId)
-    if (!result?.success || !result.data) throw new Error(result?.error || '监控刷新失败')
+    if (!result?.success || !result.data) throw new Error(result?.error || t('monitor.refreshFailedError'))
     handleMetricsUpdate(sessionId, result.data)
   } catch (error) {
     if (!disposed && wanted.value) errorMessage.value = formatMonitorError(error)
@@ -544,13 +549,22 @@ const onlineUsers = computed(
   () => new Set((security.value?.sessions || []).map((session) => session.user)).size
 )
 const securityStatusText = computed(() => {
-  if (!security.value) return securityError.value ? '采集失败' : '检测中'
-  if (untrustedSources.value.length) return `发现 ${untrustedSources.value.length} 个非信任 IP`
-  return '来源均可信'
+  if (!security.value) {
+    return securityError.value ? t('monitor.securityFailedStatus') : t('monitor.securityCheckingStatus')
+  }
+  if (untrustedSources.value.length) return t('monitor.untrustedFound', { count: untrustedSources.value.length })
+  return t('monitor.trustedSources')
 })
-const sourceTitle = (source: SourceIp) =>
-  `${trustLabel[source.level]} · ${source.connections} 个连接` +
-  (source.users.length ? ' · ' + source.users.join(', ') : '')
+const sourceTitle = (source: SourceIp) => {
+  const labels = {
+    self: t('monitor.trustSelf'),
+    trusted: t('monitor.trustTrusted'),
+    local: t('monitor.trustLocal'),
+    untrusted: t('monitor.trustUntrusted')
+  }
+  return `${labels[source.level]} · ${t('monitor.connectionCount', source.connections)}` +
+    (source.users.length ? ' · ' + source.users.join(', ') : '')
+}
 const securityShouldRun = () =>
   !disposed && wanted.value && isMonitoring.value && props.active && pageVisible.value
 const stopSecurityPolling = () => {
@@ -565,7 +579,7 @@ const pollSecurity = async () => {
   try {
     const result = await window.electronAPI.serverMonitor?.getSecurity(id)
     if (current !== securityRequest || id !== props.sessionId || disposed) return
-    if (!result?.success || !result.data) throw new Error(result?.error || '安全信息采集失败')
+    if (!result?.success || !result.data) throw new Error(result?.error || t('monitor.securityFailed'))
     security.value = result.data
     securityError.value = ''
   } catch (error) {
@@ -615,7 +629,7 @@ onUnmounted(() => {
   void reconcile()
 })
 
-const percent = (value: number | null, empty = '采样中') =>
+const percent = (value: number | null, empty = t('monitor.sampling')) =>
   value === null ? empty : value.toFixed(1) + '%'
 const formatBytes = (value: number) => {
   if (value < 1024) return value.toFixed(0) + ' B'
@@ -623,18 +637,14 @@ const formatBytes = (value: number) => {
   if (value < 1024 ** 3) return (value / 1024 ** 2).toFixed(1) + ' MB'
   return (value / 1024 ** 3).toFixed(1) + ' GB'
 }
-const speed = (value: number | null) => (value === null ? '采样中' : formatBytes(value) + '/s')
-const formatTime = (value: string) => new Date(value).toLocaleTimeString('zh-CN')
-const formatUptime = (value: number) => {
-  const days = Math.floor(value / 86400),
-    hours = Math.floor((value % 86400) / 3600),
-    minutes = Math.floor((value % 3600) / 60)
-  return days
-    ? days + '天 ' + hours + '小时'
-    : hours
-      ? hours + '小时 ' + minutes + '分钟'
-      : minutes + '分钟'
-}
+const speed = (value: number | null) => (value === null ? t('monitor.sampling') : formatBytes(value) + '/s')
+const formatTime = (value: string) =>
+  new Intl.DateTimeFormat(locale.value, {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  }).format(new Date(value))
+const formatUptime = (value: number) => formatDuration(value)
 const trendPoints = (key: 'cpu' | 'memory') =>
   history.value
     .flatMap((point, i) =>
