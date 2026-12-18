@@ -141,51 +141,11 @@
   --accent-glow-rgb: 14, 165, 233;
 
   /* 默认按钮配色 --app-button-bg / -border / -color / -hover-bg / -hover-border / -hover-color
-     不在这里定义：main.css 的基础规则带回退值（--bg-tertiary 等），
+     不在这里定义：base.css 的基础规则带回退值（--bg-tertiary 等），
      外观需要不同的默认按钮时在自己的规则里设置这些变量。 */
 
-  /* Element Plus 覆盖
-     所有外观和颜色模式都在 <html> 上切换类名，下面的 var() 在 <html> 上计算，
-     因此会自动使用当前外观 × 模式的 --primary-color / --bg-* 等取值。
-     light-N 与底色混合：深色模式得到深色调，浅色模式得到浅色调。 */
-  --el-color-primary: var(--primary-color);
-  --el-color-primary-light-3: color-mix(in srgb, var(--primary-color) 70%, var(--bg-main));
-  --el-color-primary-light-5: color-mix(in srgb, var(--primary-color) 50%, var(--bg-main));
-  --el-color-primary-light-7: color-mix(in srgb, var(--primary-color) 30%, var(--bg-main));
-  --el-color-primary-light-8: color-mix(in srgb, var(--primary-color) 20%, var(--bg-main));
-  --el-color-primary-light-9: color-mix(in srgb, var(--primary-color) 10%, var(--bg-main));
-  --el-color-primary-dark-2: color-mix(in srgb, var(--primary-color) 80%, #000000);
-  --el-bg-color: var(--bg-main);
-  --el-bg-color-page: var(--bg-main);
-  --el-bg-color-overlay: var(--bg-elevated);
-  --el-text-color-primary: var(--text-primary);
-  --el-text-color-regular: var(--text-secondary);
-  --el-text-color-secondary: var(--text-tertiary);
-  --el-text-color-placeholder: var(--text-tertiary);
-  --el-text-color-disabled: var(--text-disabled);
-  --el-border-color: var(--border-color);
-  --el-border-color-light: var(--border-light);
-  --el-border-color-lighter: var(--border-light);
-  --el-fill-color-blank: var(--bg-secondary);
-  --el-fill-color: var(--bg-tertiary);
-  --el-fill-color-light: color-mix(in srgb, var(--bg-tertiary) 50%, var(--bg-secondary));
-  --el-fill-color-lighter: color-mix(in srgb, var(--bg-tertiary) 25%, var(--bg-secondary));
-  /* 禁用态：介于三级背景和悬停色之间，再配合 --text-disabled，与可编辑输入框区分开 */
-  --el-disabled-bg-color: color-mix(in srgb, var(--bg-hover) 60%, var(--bg-tertiary));
-  --el-disabled-text-color: var(--text-disabled);
-  --el-disabled-border-color: var(--border-light);
   /* 输入框边框：深色沿用细边框，浅色块单独给可见的值 */
   --input-border: var(--border-light);
-  --el-border-radius-base: var(--radius-md);
-  --el-border-radius-small: var(--radius-sm);
-  
-  /* Element Plus 字体大小统一 */
-  --el-font-size-extra-large: var(--text-xl);
-  --el-font-size-large: var(--text-lg);
-  --el-font-size-medium: var(--text-base);
-  --el-font-size-base: var(--text-sm);
-  --el-font-size-small: var(--text-xs);
-  --el-font-size-extra-small: 10px;
 }
 
 /* 暗色主题优化 */
@@ -266,6 +226,9 @@
   --border-medium: rgba(0, 0, 0, 0.08);
   --border-strong: rgba(0, 0, 0, 0.12);
   --input-border: #cbd5e1;
+  /* Switch 关闭态（只在浅色下使用，所有外观相同；见 base.css） */
+  --switch-off-bg: #e2e8f0;
+  --switch-off-border: #cbd5e1;
 
   /* 阴影 - 更明显的浅色模式阴影 */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -274,26 +237,6 @@
   /* 以前没有在浅色块赋值，实际沿用的是深色值；这里显式写出，保持现状 */
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
   --shadow-glow: 0 0 15px rgba(var(--accent-glow-rgb), 0.2);
-
-  /* Element Plus 覆盖 */
-  --el-color-primary: var(--primary-color);
-  --el-bg-color: var(--bg-main);
-  --el-bg-color-overlay: var(--bg-elevated);
-  --el-text-color-primary: var(--text-primary);
-  --el-text-color-regular: var(--text-secondary);
-  --el-border-color: var(--border-color);
-  --el-border-color-light: var(--border-light);
-  --el-border-color-lighter: var(--border-medium);
-  --el-fill-color-blank: var(--bg-secondary);
-  --el-fill-color: var(--bg-tertiary);
-  
-  /* Element Plus 字体大小统一 */
-  --el-font-size-extra-large: var(--text-xl);
-  --el-font-size-large: var(--text-lg);
-  --el-font-size-medium: var(--text-base);
-  --el-font-size-base: var(--text-sm);
-  --el-font-size-small: var(--text-xs);
-  --el-font-size-extra-small: 10px;
 }
 
 /* 终端简洁外观：更高信息密度、更少装饰、更明确的边界 */
@@ -387,24 +330,6 @@
   --spacing-lg: 14px;
   --spacing-xl: 20px;
   --spacing-2xl: 28px;
-
-  --el-bg-color: var(--bg-main);
-  --el-bg-color-overlay: var(--bg-elevated);
-  --el-text-color-primary: var(--text-primary);
-  --el-text-color-regular: var(--text-secondary);
-  --el-border-color: var(--border-color);
-  --el-border-color-light: var(--border-light);
-  --el-border-color-lighter: var(--border-light);
-  --el-fill-color-blank: var(--bg-secondary);
-  --el-fill-color: var(--bg-tertiary);
-  --el-border-radius-base: var(--radius-md);
-  --el-border-radius-small: var(--radius-sm);
-  --el-font-size-extra-large: var(--text-xl);
-  --el-font-size-large: var(--text-lg);
-  --el-font-size-medium: var(--text-base);
-  --el-font-size-base: var(--text-md);
-  --el-font-size-small: var(--text-sm);
-  --el-font-size-extra-small: var(--text-xs);
 }
 
 :root.light-theme.app-appearance-terminal {
@@ -478,22 +403,6 @@
   --shadow-lg: none;
   --shadow-xl: none;
   --shadow-glow: none;
-
-  --el-bg-color: var(--bg-main);
-  --el-bg-color-overlay: var(--bg-elevated);
-  --el-text-color-primary: var(--text-primary);
-  --el-text-color-regular: var(--text-secondary);
-  --el-border-color: var(--border-color);
-  --el-border-color-light: var(--border-light);
-  --el-border-color-lighter: var(--border-light);
-  --el-fill-color-blank: var(--bg-secondary);
-  --el-fill-color: var(--bg-tertiary);
-  --el-font-size-extra-large: var(--text-xl);
-  --el-font-size-large: var(--text-lg);
-  --el-font-size-medium: var(--text-base);
-  --el-font-size-base: var(--text-md);
-  --el-font-size-small: var(--text-sm);
-  --el-font-size-extra-small: var(--text-xs);
 }
 
 /* 复古外观：老式终端控制台，低饱和底色、琥珀/荧光绿状态、高对比单像素边框 */
@@ -577,24 +486,6 @@
   --spacing-lg: 12px;
   --spacing-xl: 18px;
   --spacing-2xl: 24px;
-
-  --el-bg-color: var(--bg-main);
-  --el-bg-color-overlay: var(--bg-elevated);
-  --el-text-color-primary: var(--text-primary);
-  --el-text-color-regular: var(--text-secondary);
-  --el-border-color: var(--border-color);
-  --el-border-color-light: var(--border-light);
-  --el-border-color-lighter: var(--border-light);
-  --el-fill-color-blank: var(--bg-secondary);
-  --el-fill-color: var(--bg-tertiary);
-  --el-border-radius-base: var(--radius-md);
-  --el-border-radius-small: var(--radius-sm);
-  --el-font-size-extra-large: var(--text-lg);
-  --el-font-size-large: var(--text-base);
-  --el-font-size-medium: var(--text-sm);
-  --el-font-size-base: var(--text-sm);
-  --el-font-size-small: var(--text-xs);
-  --el-font-size-extra-small: var(--text-xs);
 }
 
 :root.light-theme.app-appearance-minimal {
@@ -686,7 +577,7 @@
   --aurora-pane-bg: rgba(14, 17, 32, 0.66);
   --aurora-pane-header-bg: rgba(27, 33, 64, 0.56);
   --aurora-toolbar-hover-color: #ffffff;
-  /* 玻璃面板底色：深色/浅色各一个值，main.css 不再为浅色单独写覆盖规则 */
+  /* 玻璃面板底色：深色/浅色各一个值，appearances/aurora.css 不再为浅色单独写覆盖规则 */
   --aurora-sidebar-bg: rgba(10, 13, 27, 0.88);
   --aurora-sidebar-glow:
     linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.16), transparent 170px),
@@ -761,18 +652,6 @@
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 22px;
-
-  --el-bg-color: var(--bg-main);
-  --el-bg-color-overlay: var(--bg-elevated);
-  --el-text-color-primary: var(--text-primary);
-  --el-text-color-regular: var(--text-secondary);
-  --el-border-color: var(--border-color);
-  --el-border-color-light: var(--border-light);
-  --el-border-color-lighter: var(--border-light);
-  --el-fill-color-blank: var(--bg-secondary);
-  --el-fill-color: var(--bg-tertiary);
-  --el-border-radius-base: var(--radius-md);
-  --el-border-radius-small: var(--radius-sm);
 }
 
 :root.light-theme.app-appearance-aurora {
@@ -860,18 +739,6 @@
   --shadow-lg: 0 18px 42px rgba(54, 63, 125, 0.16);
   --shadow-xl: 0 26px 62px rgba(54, 63, 125, 0.2);
   --shadow-glow: 0 0 28px rgba(var(--accent-glow-rgb), 0.18);
-
-  --el-bg-color: var(--bg-main);
-  --el-bg-color-overlay: var(--bg-elevated);
-  --el-text-color-primary: var(--text-primary);
-  --el-text-color-regular: var(--text-secondary);
-  --el-border-color: var(--border-color);
-  --el-border-color-light: var(--border-light);
-  --el-border-color-lighter: var(--border-light);
-  --el-fill-color-blank: var(--bg-secondary);
-  --el-fill-color: var(--bg-tertiary);
-  --el-border-radius-base: var(--radius-md);
-  --el-border-radius-small: var(--radius-sm);
 }
 
 /* 外观选择器预览色板（AppearancePicker.vue）

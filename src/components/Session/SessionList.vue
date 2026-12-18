@@ -381,8 +381,8 @@ const activeGroups = ref<string[]>(['ungrouped'])
 // 每行高度必须与对应外观的 CSS 一致（卡片高度 + 上下外边距）：
 // - 现代：卡片约 44px + 外边距 5px × 2，行高留 58px
 // - 简洁：卡片最小 34px（实际约 37px）+ 外边距 2px × 2，行高 44px
-// - 复古：卡片固定 46px（main.css / 本文件 :root.app-appearance-minimal .session-card），无外边距
-// - 极光：卡片固定 62px（main.css :root.app-appearance-aurora .session-card）+ 外边距 7px × 2
+// - 复古：卡片固定 46px（styles/appearances/minimal.css / 本文件 :root.app-appearance-minimal .session-card），无外边距
+// - 极光：卡片固定 62px（styles/appearances/aurora.css :root.app-appearance-aurora .session-card）+ 外边距 7px × 2
 const MODERN_SESSION_ITEM_HEIGHT = 58
 const TERMINAL_SESSION_ITEM_HEIGHT = 44
 const MINIMAL_SESSION_ITEM_HEIGHT = 46
@@ -1304,7 +1304,6 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
   transform: none;
   box-shadow: none;
   background: var(--bg-tertiary);
-  border-color: var(--border-medium);
 }
 
 :global(:root.app-appearance-terminal .session-card:active) {
@@ -1333,16 +1332,12 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
 }
 
 :global(:root.app-appearance-minimal .session-list-header) {
-  padding: 12px 12px 10px;
   background:
     linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.07), transparent),
     var(--minimal-shell-panel);
-  border-bottom: 1px solid var(--border-strong);
 }
 
 :global(:root.app-appearance-minimal .session-list-header .header-title) {
-  font-family: var(--font-mono);
-  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0;
 }
@@ -1365,42 +1360,19 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
   font-family: var(--font-mono);
 }
 
-:global(:root.app-appearance-minimal .session-groups-container) {
-  padding: 0;
-  background: var(--minimal-shell-panel);
-}
-
-:global(:root.app-appearance-minimal .group-item) {
-  width: 100%;
-  margin: 0;
-  border-width: 0 0 1px;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
 :global(:root.app-appearance-minimal .group-item:hover) {
   box-shadow: none;
 }
 
 :global(:root.app-appearance-minimal .session-groups-container .el-collapse-item__header) {
-  height: 32px;
   line-height: 32px;
-  padding: 0 12px;
   background:
     linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.06), transparent),
     var(--minimal-shell-panel-alt);
-  font-family: var(--font-mono);
-  font-size: 11px;
 }
 
 :global(:root.app-appearance-minimal .session-groups-container .el-collapse-item__header:hover) {
   background: var(--minimal-shell-panel-hover);
-}
-
-:global(:root.app-appearance-minimal .session-groups-container .el-collapse-item__content),
-:global(:root.app-appearance-minimal .session-items) {
-  padding: 0;
 }
 
 :global(:root.app-appearance-minimal .group-name) {
@@ -1408,38 +1380,21 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
 }
 
 :global(:root.app-appearance-minimal .group-header .el-tag) {
-  height: 18px;
-  min-width: 26px;
-  border-radius: 0;
   background: var(--minimal-shell-bg);
   border-color: var(--border-medium);
   color: var(--text-secondary);
-  font-family: var(--font-mono);
 }
 
 :global(:root.app-appearance-minimal .session-card) {
-  display: grid;
-  grid-template-columns: 10px 26px minmax(0, 1fr) auto;
   column-gap: 8px;
   /* 与 MINIMAL_SESSION_ITEM_HEIGHT 保持一致 */
-  height: 46px;
-  min-height: 46px;
-  width: 100%;
-  margin: 0;
-  padding: 7px 12px;
-  border-width: 0 0 1px;
-  border-color: var(--border-color);
-  border-radius: 0;
-  background: transparent;
 }
 
 :global(:root.app-appearance-minimal .session-card:hover) {
-  transform: none;
   box-shadow: none;
   background:
     linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.08), transparent),
     var(--minimal-shell-panel-hover);
-  border-color: var(--border-medium);
 }
 
 :global(:root.app-appearance-minimal .session-card:active) {
@@ -1447,14 +1402,7 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
 }
 
 :global(:root.app-appearance-minimal .session-card::before) {
-  width: 3px;
-  inset: 7px auto 7px 0;
-  background: transparent;
   transform: none;
-}
-
-:global(:root.app-appearance-minimal .session-card:hover::before) {
-  background: var(--primary-color);
 }
 
 :global(:root.app-appearance-minimal .session-card::after) {
@@ -1473,23 +1421,13 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
   opacity: 1;
 }
 
-:global(:root.app-appearance-minimal .session-status) {
-  margin-right: 0;
-  align-self: center;
-}
-
 :global(:root.app-appearance-minimal .status-dot) {
   width: 6px;
   height: 6px;
-  box-shadow: none;
 }
 
 :global(:root.app-appearance-minimal .session-icon) {
-  width: 24px;
-  height: 24px;
-  margin-right: 0;
   align-self: center;
-  border: 1px solid var(--border-color);
   border-radius: 0;
   background:
     linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.08), transparent),
@@ -1498,22 +1436,15 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
 }
 
 :global(:root.app-appearance-minimal .session-card:hover .session-icon) {
-  background: var(--minimal-shell-active);
-  border-color: var(--primary-color);
-  color: var(--primary-color);
   transform: none;
 }
 
 :global(:root.app-appearance-minimal .session-name) {
-  font-family: var(--font-mono);
-  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
 }
 
 :global(:root.app-appearance-minimal .session-details) {
-  font-family: var(--font-mono);
-  font-size: 11px;
   color: var(--text-tertiary);
 }
 

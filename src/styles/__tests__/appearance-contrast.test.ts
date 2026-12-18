@@ -10,7 +10,9 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { cascadeRootProps, contrast, findBlock, over, parseBlocks, parseColor, resolveVars, toHex, type Rgba } from './css-tokens'
 
-const css = readFileSync(fileURLToPath(new URL('../variables.css', import.meta.url)), 'utf8')
+// element-theme.css 由 main.css 紧跟 variables.css 之后导入，拼接后块顺序即层叠顺序
+const readCss = (name: string) => readFileSync(fileURLToPath(new URL(`../${name}`, import.meta.url)), 'utf8')
+const css = readCss('variables.css') + '\n' + readCss('element-theme.css')
 const blocks = parseBlocks(css)
 
 const APPEARANCES = ['modern', 'terminal', 'minimal', 'aurora'] as const

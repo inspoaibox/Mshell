@@ -464,7 +464,6 @@ const handleAboutClick = () => {
   width: 34px;
   height: 32px;
   border-radius: var(--radius-sm);
-  border: 1px solid transparent;
 }
 
 :global(:root.app-appearance-terminal .nav-item::before) {
@@ -472,12 +471,10 @@ const handleAboutClick = () => {
 }
 
 :global(:root.app-appearance-terminal .nav-item:hover) {
-  color: var(--text-primary);
   border-color: var(--border-medium);
 }
 
 :global(:root.app-appearance-terminal .nav-item.is-active) {
-  color: var(--primary-color);
   background: var(--bg-tertiary);
   border-color: var(--border-medium);
 }
@@ -491,7 +488,6 @@ const handleAboutClick = () => {
 :global(:root.app-appearance-terminal .nav-indicator) {
   width: 2px;
   height: 0;
-  background: var(--primary-color);
   border-radius: 0;
 }
 
@@ -521,36 +517,22 @@ const handleAboutClick = () => {
 
 :global(:root.app-appearance-minimal .sidebar) {
   background: var(--minimal-shell-bg) !important;
-  border-right: 1px solid var(--border-strong);
   box-shadow: none;
   overflow-x: hidden;
 }
 
 :global(:root.app-appearance-minimal .sidebar-header) {
-  padding: 9px 12px;
   justify-content: flex-start;
   gap: 10px;
   border-bottom: 1px solid var(--border-strong);
 }
 
 :global(:root.app-appearance-minimal .logo-icon) {
-  width: 30px;
-  height: 30px;
-  border-radius: 1px;
   flex: 0 0 30px;
 }
 
 :global(:root.app-appearance-minimal .logo-image) {
-  border-radius: 1px;
   filter: grayscale(0.2) contrast(1.08);
-}
-
-:global(:root.app-appearance-minimal .logo-icon:hover) {
-  transform: none;
-}
-
-:global(:root.app-appearance-minimal .logo-glow) {
-  display: none;
 }
 
 :global(:root.app-appearance-minimal .sidebar-brand) {
@@ -575,11 +557,6 @@ const handleAboutClick = () => {
   text-transform: uppercase;
 }
 
-:global(:root.app-appearance-minimal .sidebar-nav) {
-  gap: 2px;
-  padding: 8px 8px 4px;
-}
-
 :global(:root.app-appearance-minimal .nav-section-title) {
   display: block;
   padding: 10px 6px 5px;
@@ -592,25 +569,15 @@ const handleAboutClick = () => {
 }
 
 :global(:root.app-appearance-minimal .nav-item) {
-  width: 100%;
-  height: 34px;
-  justify-content: flex-start;
-  gap: 8px;
-  padding: 0 9px;
-  border-radius: 0;
-  border: 1px solid transparent;
-  color: var(--text-secondary);
   font-family: var(--font-mono);
 }
 
 :global(:root.app-appearance-minimal .nav-item:hover) {
-  color: var(--text-primary);
   background: var(--bg-tertiary);
   border-color: var(--border-color);
 }
 
 :global(:root.app-appearance-minimal .nav-item.is-active) {
-  color: var(--primary-color);
   background: var(--minimal-shell-active);
   border-color: var(--border-medium);
   box-shadow: inset 3px 0 0 var(--primary-color);
@@ -619,7 +586,6 @@ const handleAboutClick = () => {
 :global(:root.app-appearance-minimal .nav-icon),
 :global(:root.app-appearance-minimal .nav-item:hover .nav-icon),
 :global(:root.app-appearance-minimal .nav-item.is-active .nav-icon) {
-  transform: none;
   flex: 0 0 18px;
 }
 
@@ -635,23 +601,11 @@ const handleAboutClick = () => {
   white-space: nowrap;
 }
 
-:global(:root.app-appearance-minimal .nav-indicator) {
-  display: none;
-}
-
 :global(:root.app-appearance-minimal .sidebar-footer) {
-  padding: 8px;
   border-top: 1px solid var(--border-strong);
 }
 
 :global(:root.app-appearance-minimal .about-button) {
-  width: 100%;
-  height: 34px;
-  justify-content: flex-start;
-  gap: 8px;
-  padding: 0 9px;
-  border-radius: 0;
-  background: transparent;
   border-color: var(--border-color);
   color: var(--text-tertiary);
   font-family: var(--font-mono);
@@ -659,7 +613,6 @@ const handleAboutClick = () => {
 
 :global(:root.app-appearance-minimal .about-button:hover) {
   background: var(--bg-tertiary);
-  border-color: var(--border-medium);
   color: var(--primary-color);
 }
 

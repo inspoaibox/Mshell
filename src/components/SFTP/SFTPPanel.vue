@@ -4390,10 +4390,6 @@ const extractRemoteFileTo = async (file: FileInfo) => {
   padding: 0;
 }
 
-:global(:root.app-appearance-terminal .sftp-panel) {
-  background: var(--bg-main);
-}
-
 :global(:root.app-appearance-terminal .dual-panel) {
   grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
   gap: 8px;
@@ -4422,7 +4418,6 @@ const extractRemoteFileTo = async (file: FileInfo) => {
   padding: 4px 6px;
   border-radius: var(--radius-sm);
   background: var(--bg-main);
-  border-color: var(--border-medium);
 }
 
 :global(:root.app-appearance-terminal .toolbar),
@@ -4473,7 +4468,6 @@ const extractRemoteFileTo = async (file: FileInfo) => {
 
 :global(:root.app-appearance-terminal .file-list .table-row.selected) {
   background: var(--bg-elevated) !important;
-  box-shadow: inset 2px 0 0 var(--primary-color);
 }
 
 :global(:root.app-appearance-terminal .file-list .table-cell) {

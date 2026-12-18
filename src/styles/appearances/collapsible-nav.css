@@ -1,0 +1,84 @@
+/* 复古与极光共用可折叠导航 */
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar-collapse-toggle {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--radius-md);
+  background: rgba(var(--primary-color-rgb), 0.08) !important;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: transform 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+}
+
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar-collapse-toggle:hover {
+  border-color: var(--primary-color) !important;
+  background: rgba(var(--primary-color-rgb), 0.2) !important;
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar-collapse-toggle:active {
+  transform: scale(0.96);
+}
+
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed {
+  width: 68px !important;
+}
+
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .sidebar-header {
+  height: var(--shell-header-height) !important;
+  padding: 5px 6px !important;
+  justify-content: space-between !important;
+  gap: 3px !important;
+}
+
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .logo-icon {
+  width: 30px !important;
+  height: 30px !important;
+  flex-basis: 30px;
+  border-radius: 10px !important;
+}
+
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .sidebar-brand,
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .nav-section-title,
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .nav-label,
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .about-label {
+  display: none !important;
+}
+
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .sidebar-collapse-toggle {
+  flex-basis: 22px;
+  width: 22px;
+  height: 22px;
+  margin-left: 0;
+  border-radius: 7px;
+}
+
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .sidebar-nav {
+  gap: 7px !important;
+  padding: 16px 10px 8px !important;
+}
+
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .nav-item,
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .about-button {
+  width: 46px !important;
+  height: 36px !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  padding: 0 !important;
+}
+
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .sidebar-footer {
+  padding: 10px !important;
+}
+
+:root.app-appearance-minimal .sidebar-collapse-toggle {
+  color: var(--text-primary);
+  border-color: var(--border-medium) !important;
+}

@@ -1369,17 +1369,9 @@ const handleSaveTerminalSettings = async (settings: any) => {
 
 <style>
 /* Reset & Global */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
 html,
 body,
 #app {
-  height: 100%;
-  overflow: hidden;
   background-color: var(--bg-main);
   color: var(--text-primary);
 }
@@ -1963,7 +1955,6 @@ body,
   padding: 0 12px;
   margin-right: 0;
   border-right: 1px solid var(--border-color) !important;
-  border-radius: 0;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
@@ -1983,7 +1974,6 @@ body,
 }
 
 :global(:root.app-appearance-terminal .premium-tabs .el-tabs__item.is-active) {
-  background: var(--bg-main);
   color: var(--text-primary);
 }
 
@@ -2038,22 +2028,10 @@ body,
   background: var(--border-color);
 }
 
-:global(:root.app-appearance-minimal .app-layout) {
-  background:
-    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.025), transparent 180px),
-    var(--bg-main);
-}
-
 :global(:root.app-appearance-minimal .app-header) {
   padding: 0 12px;
   position: relative;
   justify-content: space-between;
-  background:
-    linear-gradient(180deg, rgba(var(--minimal-bevel-highlight-rgb), 0.035), transparent), var(--minimal-shell-header);
-  border-bottom: 1px solid var(--border-strong);
-  box-shadow:
-    inset 0 -1px 0 rgba(var(--primary-color-rgb), 0.1),
-    inset 0 1px 0 rgba(var(--minimal-bevel-highlight-rgb), 0.04);
   font-family: var(--font-mono);
 }
 
@@ -2073,7 +2051,7 @@ body,
   height: 28px;
   min-height: 28px;
   border-radius: 0;
-  /* 默认按钮由 main.css 基础规则（!important）读取这些变量 */
+  /* 默认按钮由 styles/base.css 基础规则（!important）读取这些变量 */
   --app-button-bg:
     linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.075), transparent),
     var(--minimal-shell-panel-alt);
@@ -2106,18 +2084,13 @@ body,
   background:
     linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.045), transparent 240px),
     var(--minimal-shell-panel);
-  border-right: 1px solid var(--border-strong);
   box-shadow: inset -1px 0 0 rgba(var(--primary-color-rgb), 0.06);
 }
 
 :global(:root.app-appearance-minimal .session-panel-toggle) {
   width: 12px;
   height: 56px;
-  border-radius: 0;
   background: var(--minimal-shell-panel-alt);
-  border-color: var(--border-medium);
-  box-shadow: none;
-  color: var(--text-secondary);
 }
 
 :global(:root.app-appearance-minimal .session-panel-toggle:hover) {
@@ -2144,7 +2117,6 @@ body,
   background:
     linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.045), transparent 70%),
     var(--minimal-shell-bg);
-  border-bottom: 1px solid var(--border-strong);
 }
 
 :global(:root.app-appearance-minimal .premium-tabs .el-tabs__nav) {
@@ -2152,16 +2124,10 @@ body,
 }
 
 :global(:root.app-appearance-minimal .premium-tabs .el-tabs__item) {
-  height: 38px;
   line-height: 38px;
-  padding: 0 14px;
   margin-right: 4px;
   border: 1px solid transparent !important;
   border-bottom: none !important;
-  border-radius: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--text-tertiary);
 }
 
 :global(:root.app-appearance-minimal .premium-tabs .el-tabs__item.is-closable),
@@ -2185,15 +2151,7 @@ body,
 }
 
 :global(:root.app-appearance-minimal .premium-tabs .el-tabs__item.is-active) {
-  background:
-    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.1), transparent),
-    var(--minimal-shell-active);
-  border-color: var(--border-strong) !important;
-  color: var(--primary-color);
   font-weight: 600;
-  box-shadow:
-    inset 0 2px 0 var(--primary-color),
-    inset 0 0 0 1px rgba(var(--primary-color-rgb), 0.05);
 }
 
 :global(:root.app-appearance-minimal .premium-tabs .el-tabs__item::before) {
@@ -2238,13 +2196,10 @@ body,
 }
 
 :global(:root.app-appearance-minimal .split-toolbar) {
-  min-height: 38px;
   padding: 5px 10px;
   background:
     linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.045), transparent 70%),
     var(--minimal-shell-bg);
-  border-bottom: 1px solid var(--border-strong);
-  font-family: var(--font-mono);
 }
 
 :global(:root.app-appearance-minimal .split-toolbar .terminal-count),
@@ -2261,22 +2216,6 @@ body,
 :global(:root.app-appearance-minimal .split-terminals-container) {
   gap: 1px;
   background: var(--border-strong);
-}
-
-:global(:root.app-appearance-minimal .split-terminal-pane) {
-  border: 1px solid var(--border-color);
-  background: var(--bg-main);
-}
-
-:global(:root.app-appearance-minimal .split-terminal-pane.active) {
-  border-color: var(--primary-color);
-}
-
-:global(:root.app-appearance-minimal .split-terminal-pane .pane-header) {
-  height: 28px;
-  background: var(--bg-secondary);
-  border-bottom: 1px solid var(--border-color);
-  font-family: var(--font-mono);
 }
 
 :global(:root.app-appearance-minimal .split-terminal-pane .pane-index) {

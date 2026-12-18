@@ -1,0 +1,734 @@
+/* 终端简洁外观 */
+:root.app-appearance-terminal body {
+  background:
+    linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.045) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.035) 1px, transparent 1px),
+    var(--bg-main);
+  background-size: 16px 16px;
+}
+
+:root.app-appearance-terminal,
+:root.app-appearance-terminal body,
+:root.app-appearance-terminal #app {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+}
+
+:root.app-appearance-terminal .app-layout,
+:root.app-appearance-terminal .app-main,
+:root.app-appearance-terminal .app-content,
+:root.app-appearance-terminal .content-panel {
+  min-width: 0;
+  min-height: 0;
+}
+
+:root.app-appearance-terminal .app-layout {
+  background:
+    linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.12) 0 1px, transparent 1px 100%),
+    var(--bg-main);
+}
+
+:root.app-appearance-terminal .app-layout::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.08), transparent 90px),
+    repeating-linear-gradient(
+      0deg,
+      rgba(var(--primary-color-rgb), 0.018) 0,
+      rgba(var(--primary-color-rgb), 0.018) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+:root.app-appearance-terminal .sidebar,
+:root.app-appearance-terminal .app-header,
+:root.app-appearance-terminal .app-main,
+:root.app-appearance-terminal .sessions-panel,
+:root.app-appearance-terminal .terminal-panel,
+:root.app-appearance-terminal .settings-panel,
+:root.app-appearance-terminal .sftp-panel,
+:root.app-appearance-terminal .snippet-panel,
+:root.app-appearance-terminal .log-panel,
+:root.app-appearance-terminal .ssh-key-panel,
+:root.app-appearance-terminal .task-scheduler-panel,
+:root.app-appearance-terminal .workflow-panel,
+:root.app-appearance-terminal .port-forward-panel,
+:root.app-appearance-terminal .session-template-panel {
+  position: relative;
+}
+
+:root.app-appearance-terminal .sidebar {
+  background:
+    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.12), transparent 84px),
+    var(--bg-secondary) !important;
+  border-right: 1px solid var(--border-strong) !important;
+}
+
+:root.app-appearance-terminal .sidebar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -1px;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, var(--primary-color), transparent 52%, var(--accent-color));
+  opacity: 0.65;
+}
+
+:root.app-appearance-terminal .sidebar-header,
+:root.app-appearance-terminal .sidebar-footer {
+  background: rgba(var(--primary-color-rgb), 0.035);
+  border-color: var(--border-medium) !important;
+}
+
+:root.app-appearance-terminal .logo-icon {
+  background: var(--terminal-sunken-bg) !important;
+  border: 1px solid var(--terminal-line);
+  box-shadow: inset 0 0 0 1px rgba(var(--primary-color-rgb), 0.08);
+}
+
+:root.app-appearance-terminal .logo-image {
+  filter: saturate(0.9) contrast(1.08);
+  opacity: 0.9;
+}
+
+:root.app-appearance-terminal .nav-item {
+  color: var(--text-tertiary);
+  border: 1px solid transparent;
+  background: transparent !important;
+}
+
+:root.app-appearance-terminal .nav-item::before {
+  background: transparent !important;
+  opacity: 1;
+}
+
+:root.app-appearance-terminal .nav-item:hover {
+  background: rgba(var(--primary-color-rgb), 0.07) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-medium);
+}
+
+:root.app-appearance-terminal .nav-item.is-active {
+  background: rgba(var(--primary-color-rgb), .1) !important;
+  color: var(--primary-color) !important;
+  border-color: var(--terminal-line);
+  box-shadow: inset 0 0 0 1px rgba(var(--primary-color-rgb), 0.08) !important;
+}
+
+:root.app-appearance-terminal .nav-indicator {
+  left: -5px;
+  background: var(--primary-color) !important;
+  box-shadow: 0 0 10px rgba(var(--primary-color-rgb), 0.45);
+}
+
+:root.app-appearance-terminal .app-main {
+  background: var(--terminal-shell-bg);
+}
+
+:root.app-appearance-terminal .app-header {
+  background:
+    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.1), transparent),
+    var(--terminal-header-bg) !important;
+  border-bottom: 1px solid var(--border-strong) !important;
+}
+
+:root.app-appearance-terminal .app-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--primary-color), transparent 40%, var(--accent-color));
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+:root.app-appearance-terminal .app-content {
+  background: var(--terminal-shell-bg);
+}
+
+:root.app-appearance-terminal .content-panel {
+  background:
+    radial-gradient(circle at 0 0, rgba(var(--primary-color-rgb), 0.08), transparent 240px),
+    var(--bg-main);
+}
+
+:root.app-appearance-terminal .glass-panel {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border-color) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none !important;
+}
+
+:root.app-appearance-terminal .el-button {
+  min-height: 28px;
+  border-radius: var(--radius-sm);
+  box-shadow: none !important;
+  font-weight: 500;
+  font-family: var(--font-mono);
+  /* 默认按钮通过变量生效（基础规则带 !important，直接写属性会被压住） */
+  --app-button-bg: var(--bg-tertiary);
+  --app-button-border: var(--border-medium);
+  --app-button-color: var(--text-secondary);
+  border-color: var(--border-medium);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+:root.app-appearance-terminal .el-button:hover,
+:root.app-appearance-terminal .el-button:focus {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+:root.app-appearance-terminal .el-button--primary {
+  background: var(--primary-color) !important;
+  border: 1px solid var(--primary-hover) !important;
+  color: var(--on-primary) !important;
+}
+
+:root.app-appearance-terminal .el-button--primary:hover,
+:root.app-appearance-terminal .el-button--primary:focus {
+  background: var(--primary-hover) !important;
+  border-color: var(--primary-hover) !important;
+}
+
+:root.app-appearance-terminal .el-button.is-link,
+:root.app-appearance-terminal .el-button--primary.is-link {
+  min-height: auto;
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--primary-color) !important;
+}
+
+:root.app-appearance-terminal .el-button.is-link:hover,
+:root.app-appearance-terminal .el-button.is-link:focus,
+:root.app-appearance-terminal .el-button--primary.is-link:hover,
+:root.app-appearance-terminal .el-button--primary.is-link:focus {
+  background: rgba(var(--primary-color-rgb), 0.12) !important;
+  border-color: transparent !important;
+  color: var(--primary-light) !important;
+}
+
+:root.app-appearance-terminal .el-input__wrapper,
+:root.app-appearance-terminal .el-select__wrapper,
+:root.app-appearance-terminal .el-textarea__inner,
+:root.app-appearance-terminal .el-input-number .el-input__wrapper {
+  border-radius: var(--radius-sm) !important;
+  box-shadow: 0 0 0 1px var(--border-color) inset !important;
+  background: var(--bg-main) !important;
+  font-family: var(--font-mono);
+}
+
+:root.app-appearance-terminal .el-input__wrapper:hover,
+:root.app-appearance-terminal .el-select__wrapper:hover,
+:root.app-appearance-terminal .el-textarea__inner:hover {
+  box-shadow: 0 0 0 1px var(--border-medium) inset !important;
+}
+
+:root.app-appearance-terminal .el-input__wrapper.is-focus,
+:root.app-appearance-terminal .el-select__wrapper.is-focused,
+:root.app-appearance-terminal .el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--primary-color) inset !important;
+}
+
+:root.app-appearance-terminal .el-tabs__item,
+:root.app-appearance-terminal .el-form-item__label,
+:root.app-appearance-terminal .el-table,
+:root.app-appearance-terminal .el-dialog,
+:root.app-appearance-terminal .el-popper {
+  letter-spacing: 0;
+}
+
+:root.app-appearance-terminal .el-form-item__label,
+:root.app-appearance-terminal .el-form-item__content,
+:root.app-appearance-terminal .el-input__inner,
+:root.app-appearance-terminal .el-select__placeholder,
+:root.app-appearance-terminal .el-select__selected-item,
+:root.app-appearance-terminal .el-textarea__inner,
+:root.app-appearance-terminal .el-radio-button__inner,
+:root.app-appearance-terminal .el-checkbox__label,
+:root.app-appearance-terminal .el-switch__label,
+:root.app-appearance-terminal .el-dialog,
+:root.app-appearance-terminal .el-message-box,
+:root.app-appearance-terminal .el-popper {
+  font-size: var(--text-md);
+}
+
+:root.app-appearance-terminal .el-dialog,
+:root.app-appearance-terminal .el-message-box {
+  border-radius: var(--radius-md) !important;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 0 0 1px rgba(var(--primary-color-rgb), 0.06) !important;
+  background: var(--bg-secondary) !important;
+}
+
+:root.app-appearance-terminal .el-dialog__header,
+:root.app-appearance-terminal .el-message-box__header {
+  border-bottom: 1px solid var(--border-color);
+  padding: 10px 14px;
+  background: var(--bg-tertiary);
+}
+
+:root.app-appearance-terminal .el-dialog__body,
+:root.app-appearance-terminal .el-message-box__content {
+  padding: 14px;
+}
+
+:root.app-appearance-terminal .el-dialog__footer,
+:root.app-appearance-terminal .el-message-box__btns {
+  border-top: 1px solid var(--border-color);
+  padding: 10px 14px;
+}
+
+:root.app-appearance-terminal .el-tag {
+  border-radius: var(--radius-sm);
+}
+
+:root.app-appearance-terminal .el-radio-button__inner {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+:root.app-appearance-terminal .el-radio-button:first-child .el-radio-button__inner {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm) !important;
+}
+
+:root.app-appearance-terminal .el-radio-button:last-child .el-radio-button__inner {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0 !important;
+}
+
+:root.app-appearance-terminal .panel-header {
+  min-height: 40px;
+  padding: 9px 12px !important;
+  background:
+    linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.08), transparent 340px),
+    var(--bg-secondary) !important;
+  border-bottom: 1px solid var(--border-strong) !important;
+  box-shadow: none !important;
+}
+
+:root.app-appearance-terminal .panel-header h1,
+:root.app-appearance-terminal .panel-header h2,
+:root.app-appearance-terminal .panel-header h3,
+:root.app-appearance-terminal .panel-header h4 {
+  font-family: var(--font-mono);
+  font-size: var(--text-base) !important;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+:root.app-appearance-terminal .el-card,
+:root.app-appearance-terminal .template-card,
+:root.app-appearance-terminal .theme-card,
+:root.app-appearance-terminal .status-card,
+:root.app-appearance-terminal .metric-card,
+:root.app-appearance-terminal .shortcut-item,
+:root.app-appearance-terminal .log-details,
+:root.app-appearance-terminal .template-info,
+:root.app-appearance-terminal .no-variables,
+:root.app-appearance-terminal .variables-form,
+:root.app-appearance-terminal .final-command,
+:root.app-appearance-terminal .command-block,
+:root.app-appearance-terminal .command-preview {
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: none !important;
+}
+
+:root.app-appearance-terminal .template-card:hover,
+:root.app-appearance-terminal .theme-card:hover,
+:root.app-appearance-terminal .shortcut-item:hover,
+:root.app-appearance-terminal .metric-card:hover,
+:root.app-appearance-terminal .status-card:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+:root.app-appearance-terminal .el-table {
+  --el-table-header-bg-color: var(--bg-tertiary);
+  --el-table-tr-bg-color: var(--bg-secondary);
+  --el-table-row-hover-bg-color: var(--bg-tertiary);
+  --el-table-border-color: var(--border-color);
+  font-size: var(--text-sm);
+}
+
+:root.app-appearance-terminal .el-table th.el-table__cell {
+  height: 32px;
+  padding: 5px 0 !important;
+  background: var(--bg-tertiary) !important;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+:root.app-appearance-terminal .el-table td.el-table__cell {
+  padding: 5px 0 !important;
+  border-bottom: 1px solid var(--border-light) !important;
+}
+
+:root.app-appearance-terminal .el-table__body tr:hover > td.el-table__cell {
+  background: var(--bg-tertiary) !important;
+}
+
+:root.app-appearance-terminal .el-tabs__header {
+  margin: 0 !important;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+:root.app-appearance-terminal .el-tabs__nav-wrap::after {
+  height: 0 !important;
+}
+
+:root.app-appearance-terminal .el-tabs__item {
+  height: 36px;
+  padding: 0 14px;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+:root.app-appearance-terminal .el-collapse,
+:root.app-appearance-terminal .el-collapse-item__header,
+:root.app-appearance-terminal .el-collapse-item__wrap {
+  border-color: var(--border-color) !important;
+  background: transparent !important;
+}
+
+:root.app-appearance-terminal pre,
+:root.app-appearance-terminal code,
+:root.app-appearance-terminal kbd,
+:root.app-appearance-terminal .connection-info,
+:root.app-appearance-terminal .preview-connection {
+  font-family: var(--font-mono);
+}
+
+:root.app-appearance-terminal .command-block,
+:root.app-appearance-terminal .command-preview {
+  background: var(--bg-main) !important;
+}
+
+:root.app-appearance-terminal .sessions-panel,
+:root.app-appearance-terminal .terminal-panel,
+:root.app-appearance-terminal .settings-panel,
+:root.app-appearance-terminal .sftp-panel,
+:root.app-appearance-terminal .snippet-panel,
+:root.app-appearance-terminal .log-panel,
+:root.app-appearance-terminal .ssh-key-panel,
+:root.app-appearance-terminal .task-scheduler-panel,
+:root.app-appearance-terminal .workflow-panel,
+:root.app-appearance-terminal .port-forward-panel,
+:root.app-appearance-terminal .session-template-panel {
+  background: var(--bg-main) !important;
+  border-color: var(--border-strong) !important;
+}
+
+:root.app-appearance-terminal .sessions-panel {
+  border-right: 1px solid var(--border-strong) !important;
+}
+
+:root.app-appearance-terminal .terminal-panel,
+:root.app-appearance-terminal .content-panel > .sftp-panel,
+:root.app-appearance-terminal .content-panel > .settings-panel,
+:root.app-appearance-terminal .content-panel > .snippet-panel,
+:root.app-appearance-terminal .content-panel > .lazy-script-panel,
+:root.app-appearance-terminal .content-panel > .log-panel,
+:root.app-appearance-terminal .content-panel > .ssh-key-panel,
+:root.app-appearance-terminal .content-panel > .task-scheduler-panel,
+:root.app-appearance-terminal .content-panel > .workflow-panel,
+:root.app-appearance-terminal .content-panel > .port-forward-panel,
+:root.app-appearance-terminal .content-panel > .session-template-panel {
+  box-shadow: inset 0 0 0 1px rgba(var(--primary-color-rgb), 0.06);
+}
+
+:root.app-appearance-terminal .premium-tabs .el-tabs__header,
+:root.app-appearance-terminal .terminal-header {
+  background: var(--terminal-header-bg) !important;
+  border-bottom: 1px solid var(--border-strong) !important;
+}
+
+:root.app-appearance-terminal .premium-tabs .el-tabs__item {
+  color: var(--text-tertiary) !important;
+  border-right: 1px solid var(--border-color) !important;
+  border-radius: 0;
+  background: transparent !important;
+}
+
+:root.app-appearance-terminal .premium-tabs .el-tabs__item.is-active {
+  background: var(--bg-main) !important;
+  color: var(--primary-color) !important;
+  box-shadow: inset 0 2px 0 var(--primary-color);
+}
+
+:root.app-appearance-terminal .premium-tabs .el-tabs__item::before {
+  background: transparent !important;
+}
+
+:root.app-appearance-terminal .terminal-header,
+:root.app-appearance-terminal .browser-header,
+:root.app-appearance-terminal .session-list-header,
+:root.app-appearance-terminal .sidebar-header {
+  border-color: var(--border-strong) !important;
+}
+
+:root.app-appearance-terminal .terminal-header {
+  background:
+    linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.08), transparent 280px),
+    var(--terminal-header-bg) !important;
+}
+
+:root.app-appearance-terminal .terminal-header .header-actions {
+  gap: 6px;
+}
+
+:root.app-appearance-terminal .terminal-header .action-btn,
+:root.app-appearance-terminal .terminal-header .copy-host-btn,
+:root.app-appearance-terminal .terminal-header .header-actions .el-dropdown .el-button {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  border: 1px solid var(--border-medium) !important;
+  border-radius: var(--radius-sm);
+  background: rgba(var(--primary-color-rgb), 0.08) !important;
+  color: var(--primary-color) !important;
+}
+
+:root.app-appearance-terminal .terminal-header .action-btn .el-icon,
+:root.app-appearance-terminal .terminal-header .copy-host-btn .el-icon,
+:root.app-appearance-terminal .terminal-header .header-actions .el-dropdown .el-button .el-icon {
+  width: 14px;
+  height: 14px;
+  font-size: 14px;
+  flex: 0 0 auto;
+}
+
+:root.app-appearance-terminal .terminal-header .action-btn:hover,
+:root.app-appearance-terminal .terminal-header .copy-host-btn:hover,
+:root.app-appearance-terminal .terminal-header .header-actions .el-dropdown .el-button:hover {
+  background: rgba(var(--primary-color-rgb), 0.18) !important;
+  border-color: var(--terminal-line) !important;
+  color: var(--primary-light) !important;
+}
+
+:root.app-appearance-terminal .terminal-header .font-btn span {
+  color: var(--primary-color);
+  line-height: 1;
+}
+
+:root.app-appearance-terminal .terminal-header .host-name,
+:root.app-appearance-terminal .terminal-header .connection-host-text {
+  color: var(--text-primary) !important;
+}
+
+:root.app-appearance-terminal .terminal-header .status-text {
+  color: var(--primary-color) !important;
+}
+
+/* 终端内容区（含四周留白）的底色由终端配色方案决定（TerminalTab.vue 的
+   --terminal-background-fallback），外观不再覆盖 .terminal-content 的背景。 */
+
+:root.app-appearance-terminal .connection-host-chip,
+:root.app-appearance-terminal .shortcut-hint,
+:root.app-appearance-terminal .connected-session,
+:root.app-appearance-terminal .restore-options,
+:root.app-appearance-terminal .template-info,
+:root.app-appearance-terminal .no-variables,
+:root.app-appearance-terminal .cron-explain,
+:root.app-appearance-terminal .examples {
+  background: var(--surface-sunken) !important;
+  border-color: var(--border-medium) !important;
+}
+
+:root.app-appearance-terminal .terminal-header .connection-host-chip {
+  border-color: var(--terminal-line) !important;
+  color: var(--terminal-chip-text) !important;
+}
+
+:root.app-appearance-terminal .terminal-header .connection-host-text {
+  color: var(--terminal-chip-text) !important;
+}
+
+:root.app-appearance-terminal .terminal-header .copy-host-btn {
+  color: var(--primary-light) !important;
+}
+
+:root.app-appearance-terminal .status-connected,
+:root.app-appearance-terminal .connected-icon {
+  color: var(--primary-color) !important;
+}
+
+:root.app-appearance-terminal .status-dot,
+:root.app-appearance-terminal .status-connected {
+  box-shadow: 0 0 8px rgba(var(--primary-color-rgb), 0.58) !important;
+}
+
+:root.app-appearance-terminal .sftp-panel {
+  background:
+    linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.055), transparent 320px),
+    var(--bg-main) !important;
+}
+
+:root.app-appearance-terminal .dual-panel {
+  background: transparent;
+}
+
+:root.app-appearance-terminal .file-browser {
+  background: var(--terminal-card-bg) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 0 !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--primary-color-rgb), 0.045) !important;
+}
+
+:root.app-appearance-terminal .browser-header {
+  background:
+    linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.08), transparent 260px),
+    var(--bg-secondary) !important;
+  border-bottom: 1px solid var(--border-strong) !important;
+}
+
+:root.app-appearance-terminal .file-list,
+:root.app-appearance-terminal .file-list .virtual-table,
+:root.app-appearance-terminal .file-list .table-body {
+  background: var(--terminal-shell-bg) !important;
+}
+
+:root.app-appearance-terminal .file-list .table-header {
+  background: var(--terminal-table-header-bg) !important;
+  border-bottom: 1px solid var(--border-strong) !important;
+}
+
+:root.app-appearance-terminal .file-list .table-header-cell {
+  color: var(--primary-color) !important;
+  text-transform: uppercase;
+}
+
+:root.app-appearance-terminal .file-list .table-row {
+  border-bottom: 1px solid rgba(var(--primary-color-rgb), 0.08) !important;
+}
+
+:root.app-appearance-terminal .file-list .table-row:hover,
+:root.app-appearance-terminal .file-list .table-row.hover {
+  background: rgba(var(--primary-color-rgb), 0.075) !important;
+}
+
+:root.app-appearance-terminal .file-list .table-row.selected {
+  background: rgba(var(--primary-color-rgb), 0.12) !important;
+  box-shadow: inset 2px 0 0 var(--primary-color) !important;
+}
+
+:root.app-appearance-terminal .transfer-controls::before,
+:root.app-appearance-terminal .transfer-controls::after {
+  background: linear-gradient(180deg, transparent, var(--terminal-line), transparent) !important;
+}
+
+:root.app-appearance-terminal .transfer-btn {
+  border-radius: 0 !important;
+  border: 1px solid var(--terminal-line) !important;
+  background: var(--terminal-sunken-bg) !important;
+}
+
+:root.app-appearance-terminal .upload-btn .el-icon {
+  color: var(--accent-color) !important;
+}
+
+:root.app-appearance-terminal .download-btn .el-icon {
+  color: var(--primary-color) !important;
+}
+
+:root.app-appearance-terminal .queue-entry-button {
+  border-radius: 0 !important;
+  background: var(--terminal-sunken-bg) !important;
+  border-color: var(--terminal-line) !important;
+}
+
+:root.app-appearance-terminal .settings-tabs .el-tabs__header,
+:root.app-appearance-terminal .settings-tabs .el-tabs__nav-wrap,
+:root.app-appearance-terminal .settings-tabs .el-tabs__content {
+  background: transparent !important;
+}
+
+:root.app-appearance-terminal .settings-section h3 {
+  color: var(--primary-color) !important;
+  border-bottom-color: var(--border-medium) !important;
+}
+
+:root.app-appearance-terminal .shortcut-item,
+:root.app-appearance-terminal .theme-item,
+:root.app-appearance-terminal .group-item,
+:root.app-appearance-terminal .session-card,
+:root.app-appearance-terminal .snippet-item,
+:root.app-appearance-terminal .type-item,
+:root.app-appearance-terminal .case-study,
+:root.app-appearance-terminal .stat-card,
+:root.app-appearance-terminal .metric-card,
+:root.app-appearance-terminal .status-card {
+  border-radius: 0 !important;
+  background: var(--terminal-card-bg) !important;
+  border-color: var(--border-color) !important;
+}
+
+:root.app-appearance-terminal .session-card:hover,
+:root.app-appearance-terminal .snippet-item:hover,
+:root.app-appearance-terminal .shortcut-item:hover,
+:root.app-appearance-terminal .theme-item:hover {
+  background: rgba(var(--primary-color-rgb), 0.075) !important;
+  border-color: var(--border-medium) !important;
+}
+
+:root.app-appearance-terminal .el-popper,
+:root.app-appearance-terminal .el-select__popper,
+:root.app-appearance-terminal .el-dropdown__popper {
+  background: var(--surface-overlay) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 0 0 1px rgba(var(--primary-color-rgb), 0.05) !important;
+}
+
+:root.app-appearance-terminal .el-popper.is-dark {
+  --el-popper-bg-color-dark: var(--terminal-tooltip-bg);
+  --el-fill-color-blank: var(--terminal-tooltip-bg);
+  background: var(--terminal-tooltip-bg) !important;
+  border-color: var(--terminal-tooltip-border) !important;
+  color: var(--terminal-tooltip-text) !important;
+  font-family: var(--font-mono);
+}
+
+:root.app-appearance-terminal .el-popper.is-dark > .el-popper__arrow::before {
+  background: var(--terminal-tooltip-bg) !important;
+  border-color: var(--terminal-tooltip-border) !important;
+}
+
+:root.app-appearance-terminal .el-select-dropdown__item,
+:root.app-appearance-terminal .el-dropdown-menu__item {
+  font-family: var(--font-mono);
+}
+
+:root.app-appearance-terminal .el-select-dropdown__item.is-hovering,
+:root.app-appearance-terminal .el-select-dropdown__item:hover,
+:root.app-appearance-terminal .el-dropdown-menu__item:hover {
+  background: rgba(var(--primary-color-rgb), 0.1) !important;
+  color: var(--primary-color) !important;
+}
+
+/* 终端外框：深色为 --bg-main，浅色为 --terminal-shell-bg（见 variables.css --surface-terminal-frame） */
+:root.app-appearance-terminal .terminal-panel {
+  background: var(--surface-terminal-frame) !important;
+}
