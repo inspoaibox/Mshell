@@ -716,6 +716,20 @@
   border-color: var(--terminal-tooltip-border) !important;
 }
 
+/* 浅色单独再写一次，保持 V0.2.29 的优先级（0,4,0），避免被同元素上优先级介于两者之间的规则覆盖 */
+:root.light-theme.app-appearance-terminal .el-popper.is-dark {
+  --el-popper-bg-color-dark: var(--terminal-tooltip-bg);
+  --el-fill-color-blank: var(--terminal-tooltip-bg);
+  background: var(--terminal-tooltip-bg) !important;
+  border-color: var(--terminal-tooltip-border) !important;
+  color: var(--terminal-tooltip-text) !important;
+}
+
+:root.light-theme.app-appearance-terminal .el-popper.is-dark > .el-popper__arrow::before {
+  background: var(--terminal-tooltip-bg) !important;
+  border-color: var(--terminal-tooltip-border) !important;
+}
+
 :root.app-appearance-terminal .el-select-dropdown__item,
 :root.app-appearance-terminal .el-dropdown-menu__item {
   font-family: var(--font-mono);
@@ -730,5 +744,10 @@
 
 /* 终端外框：深色为 --bg-main，浅色为 --terminal-shell-bg（见 variables.css --surface-terminal-frame） */
 :root.app-appearance-terminal .terminal-panel {
+  background: var(--surface-terminal-frame) !important;
+}
+
+/* 浅色单独再写一次，保持 V0.2.29 的优先级（0,4,0），避免被同元素上优先级介于两者之间的规则覆盖 */
+:root.light-theme.app-appearance-terminal .terminal-panel {
   background: var(--surface-terminal-frame) !important;
 }

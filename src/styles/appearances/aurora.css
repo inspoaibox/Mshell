@@ -49,6 +49,12 @@
   -webkit-backdrop-filter: blur(24px);
 }
 
+/* 浅色单独再写一次，保持 V0.2.29 的优先级（0,4,0），避免被同元素上优先级介于两者之间的规则覆盖 */
+:root.light-theme.app-appearance-aurora .sidebar {
+  background: var(--aurora-sidebar-glow), var(--aurora-sidebar-bg) !important;
+  box-shadow: var(--aurora-sidebar-shadow) !important;
+}
+
 :root.app-appearance-aurora .sidebar-header {
   padding: 7px 12px !important;
   justify-content: flex-start !important;
@@ -206,6 +212,11 @@
   -webkit-backdrop-filter: blur(22px);
 }
 
+/* 浅色单独再写一次，保持 V0.2.29 的优先级（0,4,0），避免被同元素上优先级介于两者之间的规则覆盖 */
+:root.light-theme.app-appearance-aurora .app-header {
+  background: var(--aurora-header-bg) !important;
+}
+
 :root.app-appearance-aurora .app-header::after {
   content: '';
   position: absolute;
@@ -263,6 +274,15 @@
   background: linear-gradient(90deg, rgba(var(--primary-color-rgb), var(--aurora-panel-header-tint)), transparent 60%), var(--aurora-panel-header-bg) !important;
   border-bottom: 1px solid var(--glass-border) !important;
   box-shadow: inset 0 -1px 0 rgba(var(--aurora-highlight-rgb), 0.025) !important;
+}
+
+/* 浅色单独再写一次，保持 V0.2.29 的优先级（0,4,0），避免被同元素上优先级介于两者之间的规则覆盖 */
+:root.light-theme.app-appearance-aurora .panel-header,
+:root.light-theme.app-appearance-aurora .terminal-header,
+:root.light-theme.app-appearance-aurora .browser-header,
+:root.light-theme.app-appearance-aurora .session-list-header,
+:root.light-theme.app-appearance-aurora .premium-tabs .el-tabs__header {
+  background: linear-gradient(90deg, rgba(var(--primary-color-rgb), var(--aurora-panel-header-tint)), transparent 60%), var(--aurora-panel-header-bg) !important;
 }
 
 :root.app-appearance-aurora .glass-panel,
@@ -368,6 +388,25 @@
   box-shadow: var(--aurora-card-shadow) !important;
 }
 
+/* 浅色单独再写一次，保持 V0.2.29 的优先级（0,4,0），避免被同元素上优先级介于两者之间的规则覆盖 */
+:root.light-theme.app-appearance-aurora .group-item,
+:root.light-theme.app-appearance-aurora .session-card,
+:root.light-theme.app-appearance-aurora .file-browser,
+:root.light-theme.app-appearance-aurora .shortcut-item,
+:root.light-theme.app-appearance-aurora .theme-item,
+:root.light-theme.app-appearance-aurora .snippet-item,
+:root.light-theme.app-appearance-aurora .stat-card,
+:root.light-theme.app-appearance-aurora .metric-card,
+:root.light-theme.app-appearance-aurora .status-card,
+:root.light-theme.app-appearance-aurora .command-block,
+:root.light-theme.app-appearance-aurora .command-preview,
+:root.light-theme.app-appearance-aurora .variables-form,
+:root.light-theme.app-appearance-aurora .final-command,
+:root.light-theme.app-appearance-aurora .restore-options {
+  background: var(--aurora-card-bg) !important;
+  box-shadow: var(--aurora-card-shadow) !important;
+}
+
 :root.app-appearance-aurora .session-card {
   margin: 5px 10px !important;
   padding: 11px 12px !important;
@@ -429,6 +468,15 @@
   box-shadow: inset 0 1px 0 rgba(var(--aurora-highlight-rgb), 0.035) !important;
 }
 
+/* 浅色单独再写一次，只为保持 V0.2.29 的优先级：这条与 base.css 的 :root:root 禁用态规则同为 (0,4,0)，
+   且排在其后，所以浅色极光的禁用输入框仍用玻璃底色；深色时禁用态规则优先级更高，显示禁用底色。 */
+:root.light-theme.app-appearance-aurora .el-input__wrapper,
+:root.light-theme.app-appearance-aurora .el-select__wrapper,
+:root.light-theme.app-appearance-aurora .el-textarea__inner,
+:root.light-theme.app-appearance-aurora .el-input-number .el-input__wrapper {
+  background: var(--aurora-input-bg) !important;
+}
+
 :root.app-appearance-aurora .el-input__wrapper.is-focus,
 :root.app-appearance-aurora .el-select__wrapper.is-focused,
 :root.app-appearance-aurora .el-textarea__inner:focus {
@@ -447,6 +495,15 @@
   box-shadow: var(--shadow-xl) !important;
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
+}
+
+/* 浅色单独再写一次，保持 V0.2.29 的优先级（0,4,0），避免被同元素上优先级介于两者之间的规则覆盖 */
+:root.light-theme.app-appearance-aurora .el-dialog,
+:root.light-theme.app-appearance-aurora .el-message-box,
+:root.light-theme.app-appearance-aurora .el-popper:not(.is-dark),
+:root.light-theme.app-appearance-aurora .el-select__popper,
+:root.light-theme.app-appearance-aurora .el-dropdown__popper {
+  background: var(--surface-overlay) !important;
 }
 
 /* 深色 tooltip（.el-popper.is-dark）：Element Plus 用 --el-bg-color 作文字色，
@@ -508,6 +565,15 @@
   padding: 0 !important;
   border: 1px solid var(--aurora-tool-border) !important;
   border-radius: 9px !important;
+  background: linear-gradient(145deg, rgba(var(--primary-color-rgb), var(--aurora-tool-tint)), rgba(var(--accent-color-rgb), var(--aurora-tool-accent-tint))) !important;
+  color: var(--aurora-tool-color) !important;
+  box-shadow: var(--aurora-tool-shadow) !important;
+}
+
+/* 浅色单独再写一次，保持 V0.2.29 的优先级（0,4,0），避免被同元素上优先级介于两者之间的规则覆盖 */
+:root.light-theme.app-appearance-aurora .terminal-header .action-btn,
+:root.light-theme.app-appearance-aurora .terminal-header .header-actions .el-dropdown .el-button {
+  border-color: var(--aurora-tool-border) !important;
   background: linear-gradient(145deg, rgba(var(--primary-color-rgb), var(--aurora-tool-tint)), rgba(var(--accent-color-rgb), var(--aurora-tool-accent-tint))) !important;
   color: var(--aurora-tool-color) !important;
   box-shadow: var(--aurora-tool-shadow) !important;
