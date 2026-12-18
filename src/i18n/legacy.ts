@@ -83,21 +83,36 @@ interface SegmentMatcher {
 
 // 分段替换的正则由数千个词条拼成，构造代价很高：只在模块加载时编译一次，
 // 匹配到的词条用 Map 查找（与原来 find 取第一个同名词条的语义一致）。
-function createSegmentMatcher(entries: Array<[string, string]>): SegmentMatcher {
-  const usable = entries.filter(([key]) => key.length >= 2)
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * wholeWords：英文词条只按整词替换，避免把 "Expanded" 里的 "and" 换成中文。
+ */
+function createSegmentMatcher(
+  entries: Array<[string, string]>,
+  options: { wholeWords?: boolean } = {}
+): SegmentMatcher {
+  // 译文里仍包含原词的词条（如 Sweden → 瑞典 (Sweden)）做分段替换会无限增长，只用于整句精确匹配
+  const usable = entries.filter(([key, target]) => key.length >= 2 && !target.includes(key))
   const lookup = new Map<string, string>()
   for (const [key, target] of usable) if (!lookup.has(key)) lookup.set(key, target)
+  const source = (key: string) => {
+    const escaped = escapeRegExp(key)
+    if (!options.wholeWords) return escaped
+    const start = /^[A-Za-z0-9]/.test(key) ? '(?<![A-Za-z0-9])' : ''
+    const end = /[A-Za-z0-9]$/.test(key) ? '(?![A-Za-z0-9])' : ''
+    return `${start}${escaped}${end}`
+  }
   return {
-    pattern: usable.length
-      ? new RegExp(usable.map(([key]) => key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g')
-      : null,
+    pattern: usable.length ? new RegExp(usable.map(([key]) => source(key)).join('|'), 'g') : null,
     lookup
   }
 }
 
 const forwardSegments = createSegmentMatcher(Object.entries(runtimeOverrides).concat(translationEntries))
 const reverseSegments = createSegmentMatcher(
-  Object.entries(runtimeReverseOverrides).concat(reverseEntries)
+  Object.entries(runtimeReverseOverrides).concat(reverseEntries),
+  { wholeWords: true }
 )
 
 function replaceKnownSegments(value: string, matcher: SegmentMatcher): string {
@@ -182,12 +197,21 @@ export function translateLegacy(value: string): string {
   // Reading the ref object itself makes every locale comparison fail and
   // prevents legacy template text from following the selected language.
   const locale = i18n.global.locale.value
-  // 中文界面只需要把英文片段译回中文；英文界面只需要翻译含中文的文本
-  if (locale === 'zh-CN' ? !LATIN.test(value) : !CJK.test(value)) return value
+  // 中文界面：只翻译漏出来的纯英文文案；已含中文的文本是按中文写的，
+  // 其中的英文（快捷键 Enter、API Key、${变量}、路径等）是有意保留的，不能替换。
+  // 英文界面：只翻译含中文的文本。
+  if (locale === 'zh-CN' ? !LATIN.test(value) || CJK.test(value) : !CJK.test(value)) return value
   const cache = (translationCache[locale] ||= new Map())
   const cached = cache.get(value)
   if (cached !== undefined) return cached
-  const translated = translateUncached(value, locale)
+  // 前缀翻译后剩余部分可能还要再译一轮（如“已取消置顶”）；重复到结果稳定，
+  // 保证同一文本再翻译一次不会变化（DOM 翻译器依赖这一点避免反复改写）
+  let translated = translateUncached(value, locale)
+  for (let round = 0; round < 3; round++) {
+    const next = translateUncached(translated, locale)
+    if (next === translated) break
+    translated = next
+  }
   if (cache.size >= CACHE_LIMIT) cache.clear()
   cache.set(value, translated)
   return translated

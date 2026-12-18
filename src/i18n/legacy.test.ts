@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import i18n from './index'
 import { translateLegacy } from './legacy'
+import translations from './template-translations.json'
 
 describe('legacy template translation', () => {
   afterEach(() => {
@@ -52,5 +53,26 @@ describe('legacy template translation', () => {
       '数据已从云端下载并应用'
     ]
     for (const sample of samples) expect(translateLegacy(sample)).not.toMatch(/[\u4e00-\u9fff]/)
+  })
+
+  it('produces stable translations that do not change when applied again', () => {
+    // 代码表达式形式的词条（含 ? :）不会作为文本出现在界面上，跳过
+    const values = Object.entries(translations)
+      .flat()
+      .filter((value) => !/\?.*:/.test(value))
+    for (const locale of ['zh-CN', 'en-US'] as const) {
+      i18n.global.locale.value = locale
+      const unstable = values.filter((value) => {
+        const once = translateLegacy(value)
+        return translateLegacy(once) !== once
+      })
+      expect(unstable, locale).toEqual([])
+    }
+  })
+
+  it('replaces English words only as whole words in Chinese mode', () => {
+    i18n.global.locale.value = 'zh-CN'
+    expect(translateLegacy('isExpanded')).not.toContain('和')
+    expect(translateLegacy('瑞典 (Sweden)')).toBe('瑞典 (Sweden)')
   })
 })

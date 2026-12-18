@@ -27,12 +27,21 @@ function preserveWhitespace(original: string, translated: string): string {
   return `${leading}${translated.trim()}${trailing}`
 }
 
+// 记录翻译器自己写入的值：再次看到同一值时不再翻译，
+// 即使某条翻译结果再翻译一次还会变化，也不会形成“写入 → 变更 → 再翻译”的死循环
+const writtenText = new WeakMap<Text, string>()
+const writtenAttributes = new WeakMap<Element, Map<string, string>>()
+
 function translateElementAttributes(el: Element, names: readonly string[] = TRANSLATED_ATTRIBUTES) {
   for (const name of names) {
     const value = el.getAttribute(name)
-    if (!value) continue
+    if (!value || writtenAttributes.get(el)?.get(name) === value) continue
     const translated = translateLegacy(value)
-    if (translated !== value) el.setAttribute(name, translated)
+    if (translated === value) continue
+    let written = writtenAttributes.get(el)
+    if (!written) writtenAttributes.set(el, (written = new Map()))
+    written.set(name, translated)
+    el.setAttribute(name, translated)
   }
 }
 
@@ -46,9 +55,12 @@ function translateTextNode(node: Text) {
   if (!parent || parent.closest(SKIP_SELECTOR)) return
   const original = node.nodeValue || ''
   // 与原实现一致：只处理含中文的文本节点
-  if (!/[\u4e00-\u9fff]/.test(original)) return
+  if (!/[\u4e00-\u9fff]/.test(original) || writtenText.get(node) === original) return
   const translated = translateLegacy(original.trim())
-  if (translated !== original.trim()) node.nodeValue = preserveWhitespace(original, translated)
+  if (translated === original.trim()) return
+  const next = preserveWhitespace(original, translated)
+  writtenText.set(node, next)
+  node.nodeValue = next
 }
 
 function translateTextNodes(root: Node) {

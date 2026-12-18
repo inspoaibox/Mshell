@@ -68,6 +68,23 @@ describe('DOM translator', () => {
     expect(spy.mock.calls.length).toBeLessThan(40)
   })
 
+  it('never loops when a translation keeps changing its own output', async () => {
+    root.innerHTML = '<span title="提示">文本</span>'
+    const spy = vi.spyOn(legacy, 'translateLegacy').mockImplementation((value) => `${value}!`)
+    uninstall = installDomTranslator(root)
+    for (let i = 0; i < 10; i++) await flush()
+    expect(root.textContent).toBe('文本!')
+    expect(root.querySelector('span')!.getAttribute('title')).toBe('提示!')
+    expect(spy.mock.calls.length).toBeLessThan(10)
+  })
+
+  it('keeps country names stable in the session form region list', async () => {
+    root.innerHTML = '<li>瑞典 (Sweden)</li><li>爱尔兰 (Ireland)</li><li>日本 (Japan)</li>'
+    uninstall = installDomTranslator(root)
+    for (let i = 0; i < 5; i++) await flush()
+    expect(root.textContent).toBe('瑞典 (Sweden)爱尔兰 (Ireland)日本 (Japan)')
+  })
+
   it('re-translates everything when the language changes', async () => {
     root.innerHTML = '<span>设置</span>'
     uninstall = installDomTranslator(root)
