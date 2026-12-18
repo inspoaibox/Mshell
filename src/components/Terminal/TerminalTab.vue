@@ -472,6 +472,16 @@
                 >
                   <div class="snippet-header">
                     <div class="snippet-name">{{ snippet.name }}</div>
+                    <el-tooltip content="复制命令" placement="top" :show-after="300">
+                      <el-button
+                        link
+                        size="small"
+                        :icon="CopyDocument"
+                        class="snippet-copy-btn"
+                        aria-label="复制命令"
+                        @click.stop="copySnippetCommand(snippet)"
+                      />
+                    </el-tooltip>
                     <span class="usage-count">{{ snippet.usageCount }}次</span>
                   </div>
                   <div class="snippet-command">{{ snippet.command }}</div>
@@ -1313,6 +1323,17 @@ const displayName = computed(() => {
 })
 
 const connectionHost = computed(() => props.session.host?.trim() || '')
+
+// 只复制命令文本，不发送到终端，也不计入使用次数
+const copySnippetCommand = async (snippet: CommandSnippet) => {
+  try {
+    await navigator.clipboard.writeText(snippet.command)
+    ElMessage.success('命令已复制')
+  } catch (error) {
+    console.error('Failed to copy snippet command:', error)
+    ElMessage.error('复制命令失败')
+  }
+}
 
 const copyConnectionHost = async () => {
   if (!connectionHost.value) return
@@ -3058,6 +3079,17 @@ defineExpose({
   font-size: var(--text-xs);
   color: var(--text-tertiary);
   flex-shrink: 0;
+}
+
+.snippet-copy-btn {
+  flex-shrink: 0;
+  height: 18px;
+  padding: 0 2px;
+  color: var(--text-tertiary);
+}
+
+.snippet-copy-btn:hover {
+  color: var(--primary-color);
 }
 
 .snippet-command {

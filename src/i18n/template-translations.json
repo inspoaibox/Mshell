@@ -2266,6 +2266,7 @@
   "分组 \"\" 中有  个会话，删除后会话将移至未分组。确定删除吗？": "Group \"\" contains  sessions. Deleting it moves the sessions to Ungrouped. Delete it?",
   "乌克兰 (Ukraine)": "Ukraine",
   "命令已复制": "Command copied",
+  "复制命令失败": "Failed to copy command",
   "下载选中文件到本地": "Download selected files locally",
   "从模板 \"\" 创建": "Create from template \"\"",
   "传输失败": "Transfer failed",
