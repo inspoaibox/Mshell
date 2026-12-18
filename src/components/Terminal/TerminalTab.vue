@@ -935,11 +935,16 @@ const pageVisible = ref(typeof document === 'undefined' ? true : !document.hidde
 const onToolbarVisibilityChange = () => {
   pageVisible.value = !document.hidden
 }
-const { badges: toolBadges, refresh: refreshToolBadge } = useTerminalToolBadges({
+const {
+  badges: toolBadges,
+  refresh: refreshToolBadge,
+  acknowledge: acknowledgeToolBadge
+} = useTerminalToolBadges({
   connectionId: computed(() => props.connectionId),
   enabled: badgesEnabled,
   visibleTools: visibleToolbarTools,
-  hostKey: computed(() => monitorHostKey.value)
+  hostKey: computed(() => monitorHostKey.value),
+  isToolOpen: (tool) => isDockPanel(tool) && isToolDockPanelOpen(tool)
 })
 const formatBadgeCount = (count?: number) => (!count ? '' : count > 99 ? '99+' : String(count))
 
@@ -968,12 +973,13 @@ const activateTool = (tool: ToolbarToolId) => {
   else toggleToolDockPanel(tool)
 }
 
-// 面板关闭后立即刷新对应角标（面板里可能刚做了修改）
+// 打开面板即视为已查看，角标隐藏到出现新情况为止；关闭后立即重新检测（面板里可能刚做了修改）
 for (const panel of ['monitor', 'docker', 'fail2ban'] as const) {
   watch(
     () => isToolDockPanelOpen(panel),
     (open, wasOpen) => {
-      if (wasOpen && !open) refreshToolBadge(panel)
+      if (open) acknowledgeToolBadge(panel)
+      else if (wasOpen) refreshToolBadge(panel)
     }
   )
 }

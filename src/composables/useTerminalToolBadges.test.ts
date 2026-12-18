@@ -3,6 +3,7 @@ import { createApp, defineComponent, nextTick, ref, type App } from 'vue'
 import {
   BADGE_INTERVALS,
   dockerBadge,
+  isBadgeAcknowledged,
   fail2banBadge,
   securityBadge,
   useTerminalToolBadges
@@ -42,7 +43,8 @@ describe('tool badge rules', () => {
       type: 'danger',
       count: 1,
       reason: 'untrustedIps',
-      value: 1
+      value: 1,
+      items: ['198.51.100.7']
     })
     expect(securityBadge(summary(), ['198.51.100.0/24'])).toBeUndefined()
     expect(securityBadge(summary({ failedLastHour: 25 }), ['198.51.100.7'])).toMatchObject({
@@ -73,6 +75,25 @@ describe('tool badge rules', () => {
     ).toBe('sshdOff')
     expect(fail2banBadge(f2b({ totalCurrentlyBanned: 4 }))).toMatchObject({ type: 'info', count: 4 })
     expect(fail2banBadge(f2b())).toBeUndefined()
+  })
+})
+
+describe('badge acknowledgement', () => {
+  it('stays hidden until something new happens', () => {
+    const ips = { type: 'danger' as const, reason: 'untrustedIps' as const, value: 1, items: ['1.1.1.1'] }
+    expect(isBadgeAcknowledged(ips, undefined)).toBe(false)
+    expect(isBadgeAcknowledged(ips, { reason: 'untrustedIps', items: ['1.1.1.1'] })).toBe(true)
+    expect(
+      isBadgeAcknowledged({ ...ips, items: ['1.1.1.1', '2.2.2.2'] }, { reason: 'untrustedIps', items: ['1.1.1.1'] })
+    ).toBe(false)
+
+    const banned = { type: 'info' as const, reason: 'banned' as const, value: 3, count: 3 }
+    expect(isBadgeAcknowledged(banned, { reason: 'banned', value: 3 })).toBe(true)
+    expect(isBadgeAcknowledged({ ...banned, value: 2 }, { reason: 'banned', value: 3 })).toBe(true)
+    expect(isBadgeAcknowledged({ ...banned, value: 5 }, { reason: 'banned', value: 3 })).toBe(false)
+
+    expect(isBadgeAcknowledged({ type: 'warning', reason: 'sshdOff' }, { reason: 'sshdOff' })).toBe(true)
+    expect(isBadgeAcknowledged({ type: 'warning', reason: 'sshdOff' }, { reason: 'banned', value: 1 })).toBe(false)
   })
 })
 
@@ -169,6 +190,63 @@ describe('useTerminalToolBadges', () => {
     tools.value = ['file']
     await nextTick()
     expect(result.badges.monitor).toBeUndefined()
+  })
+
+  it('hides an acknowledged badge until a new untrusted IP appears, across restarts', async () => {
+    const { result } = mount()
+    await vi.advanceTimersByTimeAsync(5_000)
+    expect(result.badges.monitor?.count).toBe(1)
+
+    result.acknowledge('monitor')
+    expect(result.badges.monitor).toBeUndefined()
+
+    // 重新挂载（模拟重启）后仍保持已查看
+    app!.unmount()
+    const remounted = mount()
+    await vi.advanceTimersByTimeAsync(5_000)
+    expect(remounted.result.badges.monitor).toBeUndefined()
+
+    getSecurity.mockResolvedValue({
+      success: true,
+      data: summary({
+        connections: [
+          { ip: '203.0.113.9', port: 1, localPort: 22 },
+          { ip: '198.51.100.7', port: 2, localPort: 22 },
+          { ip: '192.0.2.99', port: 3, localPort: 22 }
+        ]
+      })
+    })
+    remounted.result.refresh('monitor')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(remounted.result.badges.monitor?.count).toBe(2)
+  })
+
+  it('treats updates while the panel is open as seen and never hides transfers', async () => {
+    let open = true
+    const enabled = ref(true)
+    let result!: ReturnType<typeof useTerminalToolBadges>
+    app = createApp(
+      defineComponent({
+        setup() {
+          result = useTerminalToolBadges({
+            connectionId: ref('conn-1'),
+            enabled,
+            visibleTools: ref<ToolbarToolId[]>(['monitor', 'file']),
+            hostKey: ref('web:22'),
+            isToolOpen: (tool) => open && tool === 'monitor'
+          })
+          return () => null
+        }
+      })
+    )
+    app.mount(document.createElement('div'))
+    await vi.advanceTimersByTimeAsync(5_000)
+    expect(result.badges.monitor).toBeUndefined()
+    open = false
+
+    listeners.started('t1', { connectionId: 'conn-1' })
+    result.acknowledge('file')
+    expect(result.badges.file?.count).toBe(1)
   })
 
   it('clears a badge when the check fails instead of showing stale data', async () => {
