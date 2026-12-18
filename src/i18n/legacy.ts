@@ -76,12 +76,33 @@ const runtimeReverseOverrides = Object.fromEntries(
   Object.entries(runtimeOverrides).map(([zh, en]) => [en, zh])
 )
 
-function replaceKnownSegments(value: string, entries: Array<[string, string]>): string {
-  if (!value) return value
+interface SegmentMatcher {
+  pattern: RegExp | null
+  lookup: Map<string, string>
+}
+
+// 分段替换的正则由数千个词条拼成，构造代价很高：只在模块加载时编译一次，
+// 匹配到的词条用 Map 查找（与原来 find 取第一个同名词条的语义一致）。
+function createSegmentMatcher(entries: Array<[string, string]>): SegmentMatcher {
   const usable = entries.filter(([key]) => key.length >= 2)
-  if (!usable.length) return value
-  const pattern = new RegExp(usable.map(([key]) => key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g')
-  return value.replace(pattern, (match) => usable.find(([key]) => key === match)?.[1] || match)
+  const lookup = new Map<string, string>()
+  for (const [key, target] of usable) if (!lookup.has(key)) lookup.set(key, target)
+  return {
+    pattern: usable.length
+      ? new RegExp(usable.map(([key]) => key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g')
+      : null,
+    lookup
+  }
+}
+
+const forwardSegments = createSegmentMatcher(Object.entries(runtimeOverrides).concat(translationEntries))
+const reverseSegments = createSegmentMatcher(
+  Object.entries(runtimeReverseOverrides).concat(reverseEntries)
+)
+
+function replaceKnownSegments(value: string, matcher: SegmentMatcher): string {
+  if (!value || !matcher.pattern) return value
+  return value.replace(matcher.pattern, (match) => matcher.lookup.get(match) || match)
 }
 
 function replaceRuntimeUnits(value: string, locale: 'zh-CN' | 'en-US'): string {
@@ -120,7 +141,7 @@ function translateTemplate(value: string, entries: Array<[string, string]>): str
     targetTokens.forEach((token, index) => {
       const captured = match[index + 1] || ''
       const translatedCapture = /[\u4e00-\u9fff]/.test(captured)
-        ? replaceKnownSegments(captured, Object.entries(runtimeOverrides).concat(translationEntries))
+        ? replaceKnownSegments(captured, forwardSegments)
         : captured
       translated = translated.replace(token, translatedCapture)
     })
@@ -147,22 +168,43 @@ function translateSpacedTemplate(value: string): string | undefined {
   return undefined
 }
 
+const CJK = /[\u4e00-\u9fff]/
+const LATIN = /[A-Za-z]/
+const CACHE_LIMIT = 20000
+const translationCache: Record<string, Map<string, string>> = {}
+
+/**
+ * 界面文案翻译（DOM 翻译器对每个文本节点都会调用）。
+ * 结果只取决于语言和输入文本，按语言缓存；没有可翻译字符的文本直接返回。
+ */
 export function translateLegacy(value: string): string {
   // `legacy: false` exposes the global locale as a WritableComputedRef.
   // Reading the ref object itself makes every locale comparison fail and
   // prevents legacy template text from following the selected language.
   const locale = i18n.global.locale.value
+  // 中文界面只需要把英文片段译回中文；英文界面只需要翻译含中文的文本
+  if (locale === 'zh-CN' ? !LATIN.test(value) : !CJK.test(value)) return value
+  const cache = (translationCache[locale] ||= new Map())
+  const cached = cache.get(value)
+  if (cached !== undefined) return cached
+  const translated = translateUncached(value, locale)
+  if (cache.size >= CACHE_LIMIT) cache.clear()
+  cache.set(value, translated)
+  return translated
+}
+
+function translateUncached(value: string, locale: string): string {
   if (locale === 'zh-CN') {
     if (runtimeReverseOverrides[value]) return runtimeReverseOverrides[value]
     if (reverseTranslations[value]) return reverseTranslations[value]
     const entry = reverseEntries.find(([en]) => value.startsWith(en))
     if (entry) {
       return replaceRuntimeUnits(
-        replaceKnownSegments(joinTranslatedPrefix(entry[1], value.slice(entry[0].length)), Object.entries(runtimeOverrides).concat(translationEntries)),
+        replaceKnownSegments(joinTranslatedPrefix(entry[1], value.slice(entry[0].length)), forwardSegments),
         'en-US'
       )
     }
-    return replaceKnownSegments(value, Object.entries(runtimeReverseOverrides).concat(reverseEntries))
+    return replaceKnownSegments(value, reverseSegments)
   }
   const runtimeValue = runtimeOverrides[value]
   if (runtimeValue) return runtimeValue
@@ -174,7 +216,7 @@ export function translateLegacy(value: string): string {
   if (runtimeEntry) {
     const remainder = value.slice(runtimeEntry[0].length)
     return replaceRuntimeUnits(
-      replaceKnownSegments(joinTranslatedPrefix(runtimeEntry[1], remainder), Object.entries(runtimeOverrides).concat(translationEntries)),
+      replaceKnownSegments(joinTranslatedPrefix(runtimeEntry[1], remainder), forwardSegments),
       'en-US'
     )
   }
@@ -186,9 +228,9 @@ export function translateLegacy(value: string): string {
   const entry = translationEntries.find(([zh]) => value.startsWith(zh))
   if (entry) {
     return replaceRuntimeUnits(
-      replaceKnownSegments(joinTranslatedPrefix(entry[1], value.slice(entry[0].length)), Object.entries(runtimeOverrides).concat(translationEntries)),
+      replaceKnownSegments(joinTranslatedPrefix(entry[1], value.slice(entry[0].length)), forwardSegments),
       'en-US'
     )
   }
-  return replaceRuntimeUnits(replaceKnownSegments(value, Object.entries(runtimeOverrides).concat(translationEntries)), 'en-US')
+  return replaceRuntimeUnits(replaceKnownSegments(value, forwardSegments), 'en-US')
 }

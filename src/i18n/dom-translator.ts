@@ -3,67 +3,147 @@ import { translateLegacy } from './legacy'
 const SKIP_SELECTOR =
   'input, textarea, [contenteditable="true"], pre, code, .xterm, .terminal-view, .terminal-panel'
 
+const TRANSLATED_ATTRIBUTES = [
+  'title',
+  'content',
+  'label',
+  'placeholder',
+  'aria-label',
+  'start-placeholder',
+  'end-placeholder',
+  'range-separator',
+  'confirm-button-text',
+  'cancel-button-text',
+  'empty-text',
+  'loading-text',
+  'no-match-text',
+  'no-data-text'
+]
+const ATTRIBUTE_SELECTOR = TRANSLATED_ATTRIBUTES.map((name) => `[${name}]`).join(',')
+
 function preserveWhitespace(original: string, translated: string): string {
   const leading = original.match(/^\s*/)?.[0] || ''
   const trailing = original.match(/\s*$/)?.[0] || ''
   return `${leading}${translated.trim()}${trailing}`
 }
 
-function translateAttributes(root: HTMLElement) {
-  const attributes = [
-    'title',
-    'content',
-    'label',
-    'placeholder',
-    'aria-label',
-    'start-placeholder',
-    'end-placeholder',
-    'range-separator',
-    'confirm-button-text',
-    'cancel-button-text',
-    'empty-text',
-    'loading-text',
-    'no-match-text',
-    'no-data-text'
-  ]
-  root.querySelectorAll<HTMLElement>(attributes.map((name) => `[${name}]`).join(',')).forEach((el) => {
-    for (const name of attributes) {
-      const value = el.getAttribute(name)
-      if (!value) continue
-      const translated = translateLegacy(value)
-      if (translated !== value) el.setAttribute(name, translated)
-    }
-  })
+function translateElementAttributes(el: Element, names: readonly string[] = TRANSLATED_ATTRIBUTES) {
+  for (const name of names) {
+    const value = el.getAttribute(name)
+    if (!value) continue
+    const translated = translateLegacy(value)
+    if (translated !== value) el.setAttribute(name, translated)
+  }
 }
 
-function translateTextNodes(root: HTMLElement) {
+function translateAttributes(root: Element) {
+  if (root.matches(ATTRIBUTE_SELECTOR)) translateElementAttributes(root)
+  root.querySelectorAll(ATTRIBUTE_SELECTOR).forEach((el) => translateElementAttributes(el))
+}
+
+function translateTextNode(node: Text) {
+  const parent = node.parentElement
+  if (!parent || parent.closest(SKIP_SELECTOR)) return
+  const original = node.nodeValue || ''
+  // 与原实现一致：只处理含中文的文本节点
+  if (!/[\u4e00-\u9fff]/.test(original)) return
+  const translated = translateLegacy(original.trim())
+  if (translated !== original.trim()) node.nodeValue = preserveWhitespace(original, translated)
+}
+
+function translateTextNodes(root: Node) {
+  if (root.nodeType === Node.TEXT_NODE) {
+    translateTextNode(root as Text)
+    return
+  }
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-  const nodes: Text[] = []
-  let current: Node | null = walker.nextNode()
+  let current = walker.nextNode()
   while (current) {
-    const parent = current.parentElement
-    if (parent && !parent.closest(SKIP_SELECTOR) && /[\u4e00-\u9fff]/.test(current.nodeValue || '')) {
-      nodes.push(current as Text)
-    }
+    translateTextNode(current as Text)
     current = walker.nextNode()
   }
-  for (const node of nodes) {
-    const original = node.nodeValue || ''
-    const translated = translateLegacy(original.trim())
-    if (translated !== original.trim()) node.nodeValue = preserveWhitespace(original, translated)
-  }
 }
 
+function translateSubtree(node: Node) {
+  if (!node.isConnected) return
+  translateTextNodes(node)
+  if (node.nodeType === Node.ELEMENT_NODE) translateAttributes(node as Element)
+}
+
+/**
+ * 把旧组件里写死的中文界面文案翻译为当前语言。
+ * 只处理发生变化的节点：整页扫描在面板常驻挂载时代价很高，
+ * 而计时器等每秒更新的文本会不断触发变更。
+ */
 export function installDomTranslator(root: HTMLElement) {
-  const run = () => {
-    translateAttributes(root)
-    translateTextNodes(root)
+  const pendingNodes = new Set<Node>()
+  const pendingAttributes = new Map<Element, Set<string>>()
+  let scheduled = false
+  let fullRun = false
+
+  const flush = () => {
+    scheduled = false
+    if (fullRun) {
+      fullRun = false
+      pendingNodes.clear()
+      pendingAttributes.clear()
+      translateSubtree(root)
+      return
+    }
+    const nodes = new Set(pendingNodes)
+    pendingNodes.clear()
+    for (const node of nodes) {
+      // 祖先节点也在本轮待处理时，随祖先子树一起处理
+      let ancestor = node.parentNode
+      while (ancestor && ancestor !== root && !nodes.has(ancestor)) ancestor = ancestor.parentNode
+      if (!ancestor || ancestor === root) translateSubtree(node)
+    }
+    const attributes = [...pendingAttributes]
+    pendingAttributes.clear()
+    for (const [el, names] of attributes) {
+      if (el.isConnected) translateElementAttributes(el, [...names])
+    }
   }
-  const observer = new MutationObserver(() => queueMicrotask(run))
-  observer.observe(root, { childList: true, subtree: true, characterData: true })
-  const localeListener = () => queueMicrotask(run)
+
+  const schedule = () => {
+    if (scheduled) return
+    scheduled = true
+    queueMicrotask(flush)
+  }
+
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      if (record.type === 'childList') {
+        record.addedNodes.forEach((node) => {
+          if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) {
+            pendingNodes.add(node)
+          }
+        })
+      } else if (record.type === 'characterData') {
+        pendingNodes.add(record.target)
+      } else if (record.type === 'attributes' && record.attributeName) {
+        const el = record.target as Element
+        const names = pendingAttributes.get(el) || new Set<string>()
+        names.add(record.attributeName)
+        pendingAttributes.set(el, names)
+      }
+    }
+    schedule()
+  })
+  observer.observe(root, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: TRANSLATED_ATTRIBUTES
+  })
+
+  const localeListener = () => {
+    fullRun = true
+    schedule()
+  }
   window.addEventListener('mshell-locale-changed', localeListener)
-  run()
+  translateSubtree(root)
   return () => {
     observer.disconnect()
     window.removeEventListener('mshell-locale-changed', localeListener)
