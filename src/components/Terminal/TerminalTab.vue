@@ -20,315 +20,183 @@
           </el-tooltip>
         </div>
       </div>
-      <div class="header-actions">
+      <div class="header-actions" role="toolbar" :aria-label="t('toolbar.title')">
         <!-- 工具栏设置 -->
-        <el-popover
-          placement="bottom-start"
-          :width="200"
-          trigger="click"
-          popper-class="toolbar-settings-popover"
-        >
-          <template #reference>
-            <el-button type="primary" link :icon="Setting" class="action-btn" />
-          </template>
-          <div class="toolbar-settings">
-            <div class="settings-title">显示工具</div>
-            <div class="settings-list">
-              <el-checkbox v-model="toolbarConfig.font" size="small">字体</el-checkbox>
-              <el-checkbox v-model="toolbarConfig.theme" size="small">主题</el-checkbox>
-              <el-checkbox v-model="toolbarConfig.background" size="small">背景</el-checkbox>
-              <el-checkbox v-model="toolbarConfig.snippet" size="small">Snippets</el-checkbox>
-              <el-checkbox v-model="toolbarConfig.search" size="small">搜索</el-checkbox>
-              <el-checkbox v-model="toolbarConfig.history" size="small">命令历史</el-checkbox>
-              <el-checkbox v-model="toolbarConfig.monitor" size="small">监控</el-checkbox>
-              <el-checkbox v-model="toolbarConfig.docker" size="small">Docker</el-checkbox>
-              <el-checkbox v-model="toolbarConfig.firewall" size="small">防火墙</el-checkbox>
-              <el-checkbox v-model="toolbarConfig.fail2ban" size="small">Fail2Ban</el-checkbox>
-              <el-checkbox v-model="toolbarConfig.ports" size="small">端口管理</el-checkbox>
-              <el-checkbox v-model="toolbarConfig.file" size="small">文件管理</el-checkbox>
-              <el-checkbox v-model="toolbarConfig.ai" size="small">AI 助手</el-checkbox>
-              <el-checkbox v-model="toolbarConfig.quickCommand" size="small">快捷命令</el-checkbox>
-            </div>
-          </div>
-        </el-popover>
-
-        <!-- 字体 -->
-        <el-tooltip v-if="toolbarConfig.font" content="字体" placement="bottom">
-          <el-dropdown @command="handleFontChange" trigger="click">
-            <el-button type="primary" link class="action-btn font-btn">
-              <span style="font-size: var(--text-sm); font-weight: 500">A</span>
-            </el-button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item
-                  v-for="font in fontOptions"
-                  :key="font.value"
-                  :command="font.value"
-                  :class="{ 'is-active': currentFont === font.value }"
-                >
-                  {{ font.label }}
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-        </el-tooltip>
-
-        <!-- 主题 -->
-        <el-tooltip v-if="toolbarConfig.theme" content="主题" placement="bottom">
-          <el-dropdown @command="handleThemeChange" trigger="click">
-            <el-button type="primary" link :icon="Brush" class="action-btn" />
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item
-                  v-for="(theme, key) in availableThemes"
-                  :key="key"
-                  :command="key"
-                  :class="{ 'is-active': currentTheme === key }"
-                >
-                  {{ theme.name }}
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-        </el-tooltip>
-
-        <el-popover
-          v-if="toolbarConfig.background"
-          placement="bottom"
-          :width="360"
-          trigger="click"
-          popper-class="terminal-background-popover"
-          @show="syncTerminalBackgroundDraft"
-        >
-          <template #reference>
-            <el-button
-              type="primary"
-              link
-              :icon="Picture"
-              class="action-btn"
-              :class="{ 'is-active': hasTerminalBackgroundOverride }"
-            />
-          </template>
-          <div class="terminal-background-settings">
-            <div class="terminal-background-title">当前终端背景</div>
-            <div class="terminal-background-row">
-              <span>单独配置</span>
-              <el-switch v-model="terminalBackgroundDraft.enabled" />
-            </div>
-            <el-radio-group
-              v-model="terminalBackgroundDraft.source"
-              size="small"
-              class="background-source-tabs"
-              @change="handleTerminalBackgroundSourceChange"
+        <el-tooltip :content="t('toolbar.settings')" placement="bottom" :disabled="openToolMenu === 'settings'">
+          <span class="tool-wrap">
+            <el-popover
+              placement="bottom-start"
+              :width="300"
+              trigger="click"
+              popper-class="toolbar-settings-popover"
+              @show="openToolMenu = 'settings'"
+              @hide="closeToolMenu('settings')"
             >
-              <el-radio-button label="local">上传图片</el-radio-button>
-              <el-radio-button label="url">远程链接</el-radio-button>
-            </el-radio-group>
-            <div v-if="terminalBackgroundDraft.source === 'local'" class="background-local-row">
-              <el-button size="small" @click="selectTerminalBackgroundImage">选择图片</el-button>
-              <span class="background-file-name" :title="terminalBackgroundDraft.fileName || ''">
-                {{ terminalBackgroundDraft.fileName || '未选择图片' }}
-              </span>
-            </div>
-            <el-input
-              v-else
-              v-model="terminalBackgroundDraft.image"
-              size="small"
-              clearable
-              placeholder="https://example.com/background.jpg"
-              @input="handleTerminalBackgroundUrlInput"
-            />
-            <div class="terminal-background-control">
-              <span>图片透明度</span>
-              <el-slider
-                v-model="terminalBackgroundDraft.opacity"
-                :min="0"
-                :max="100"
-                :step="1"
-                show-input
-                size="small"
+              <template #reference>
+                <el-button
+                  type="primary"
+                  link
+                  :icon="Setting"
+                  class="action-btn"
+                  :class="{ 'is-active': openToolMenu === 'settings' }"
+                  :aria-label="t('toolbar.settings')"
+                />
+              </template>
+              <TerminalToolbarSettings />
+            </el-popover>
+          </span>
+        </el-tooltip>
+
+        <template v-for="tool in visibleToolbarTools" :key="tool">
+          <el-tooltip :content="toolTooltip(tool)" placement="bottom" :disabled="openToolMenu === tool">
+            <span class="tool-wrap">
+              <!-- 字体 -->
+              <el-dropdown
+                v-if="tool === 'font'"
+                trigger="click"
+                @command="handleFontChange"
+                @visible-change="(visible: boolean) => (visible ? (openToolMenu = 'font') : closeToolMenu('font'))"
+              >
+                <el-button type="primary" link class="action-btn font-btn" :aria-label="toolLabel('font')">
+                  <span style="font-size: var(--text-sm); font-weight: 500">A</span>
+                </el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item
+                      v-for="font in fontOptions"
+                      :key="font.value"
+                      :command="font.value"
+                      :class="{ 'is-active': currentFont === font.value }"
+                    >
+                      {{ font.label }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+
+              <!-- 主题 -->
+              <el-dropdown
+                v-else-if="tool === 'theme'"
+                trigger="click"
+                @command="handleThemeChange"
+                @visible-change="(visible: boolean) => (visible ? (openToolMenu = 'theme') : closeToolMenu('theme'))"
+              >
+                <el-button type="primary" link :icon="Brush" class="action-btn" :aria-label="toolLabel('theme')" />
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item
+                      v-for="(theme, key) in availableThemes"
+                      :key="key"
+                      :command="key"
+                      :class="{ 'is-active': currentTheme === key }"
+                    >
+                      {{ theme.name }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+
+              <!-- 终端背景 -->
+              <el-popover
+                v-else-if="tool === 'background'"
+                placement="bottom"
+                :width="360"
+                trigger="click"
+                popper-class="terminal-background-popover"
+                @show="handleBackgroundPopoverShow"
+                @hide="closeToolMenu('background')"
+              >
+                <template #reference>
+                  <el-button
+                    type="primary"
+                    link
+                    :icon="Picture"
+                    class="action-btn"
+                    :class="{ 'is-active': hasTerminalBackgroundOverride }"
+                    :aria-label="toolLabel('background')"
+                  />
+                </template>
+                <div class="terminal-background-settings">
+                  <div class="terminal-background-title">当前终端背景</div>
+                  <div class="terminal-background-row">
+                    <span>单独配置</span>
+                    <el-switch v-model="terminalBackgroundDraft.enabled" />
+                  </div>
+                  <el-radio-group
+                    v-model="terminalBackgroundDraft.source"
+                    size="small"
+                    class="background-source-tabs"
+                    @change="handleTerminalBackgroundSourceChange"
+                  >
+                    <el-radio-button value="local">上传图片</el-radio-button>
+                    <el-radio-button value="url">远程链接</el-radio-button>
+                  </el-radio-group>
+                  <div v-if="terminalBackgroundDraft.source === 'local'" class="background-local-row">
+                    <el-button size="small" @click="selectTerminalBackgroundImage">选择图片</el-button>
+                    <span class="background-file-name" :title="terminalBackgroundDraft.fileName || ''">
+                      {{ terminalBackgroundDraft.fileName || '未选择图片' }}
+                    </span>
+                  </div>
+                  <el-input
+                    v-else
+                    v-model="terminalBackgroundDraft.image"
+                    size="small"
+                    clearable
+                    placeholder="https://example.com/background.jpg"
+                    @input="handleTerminalBackgroundUrlInput"
+                  />
+                  <div class="terminal-background-control">
+                    <span>图片透明度</span>
+                    <el-slider
+                      v-model="terminalBackgroundDraft.opacity"
+                      :min="0"
+                      :max="100"
+                      :step="1"
+                      show-input
+                      size="small"
+                    />
+                  </div>
+                  <div class="terminal-background-control">
+                    <span>填充方式</span>
+                    <el-select v-model="terminalBackgroundDraft.fit" size="small">
+                      <el-option label="覆盖" value="cover" />
+                      <el-option label="完整显示" value="contain" />
+                      <el-option label="拉伸" value="stretch" />
+                    </el-select>
+                  </div>
+                  <div class="terminal-background-actions">
+                    <el-button size="small" @click="removeTerminalBackground">移除背景</el-button>
+                    <el-button size="small" @click="clearTerminalBackgroundOverride">继承全局</el-button>
+                    <el-button size="small" type="primary" @click="applyTerminalBackgroundOverride">
+                      应用
+                    </el-button>
+                  </div>
+                </div>
+              </el-popover>
+
+              <!-- 搜索与面板类工具 -->
+              <el-button
+                v-else
+                type="primary"
+                link
+                :icon="toolIcons[tool]"
+                class="action-btn"
+                :class="{ 'is-active': isToolOpen(tool), 'is-unavailable': isToolDisabled(tool) }"
+                :aria-label="toolTooltip(tool)"
+                :aria-pressed="isToolOpen(tool)"
+                :aria-disabled="isToolDisabled(tool)"
+                @click="activateTool(tool)"
               />
-            </div>
-            <div class="terminal-background-control">
-              <span>填充方式</span>
-              <el-select v-model="terminalBackgroundDraft.fit" size="small">
-                <el-option label="覆盖" value="cover" />
-                <el-option label="完整显示" value="contain" />
-                <el-option label="拉伸" value="stretch" />
-              </el-select>
-            </div>
-            <div class="terminal-background-actions">
-              <el-button size="small" @click="removeTerminalBackground">移除背景</el-button>
-              <el-button size="small" @click="clearTerminalBackgroundOverride">继承全局</el-button>
-              <el-button size="small" type="primary" @click="applyTerminalBackgroundOverride">
-                应用
-              </el-button>
-            </div>
-          </div>
-        </el-popover>
-
-        <!-- Snippets -->
-        <el-tooltip v-if="toolbarConfig.snippet" content="Snippets" placement="bottom">
-          <el-button
-            type="primary"
-            link
-            :icon="Document"
-            @click="toggleToolDockPanel('snippet')"
-            class="action-btn"
-            :class="{ 'is-active': showSnippetDialog }"
-          />
-        </el-tooltip>
-
-        <!-- Search -->
-        <el-tooltip v-if="toolbarConfig.search" content="Search" placement="bottom">
-          <el-button
-            type="primary"
-            link
-            :icon="Search"
-            @click="showSearch = !showSearch"
-            class="action-btn"
-          />
-        </el-tooltip>
-
-        <!-- 命令历史 -->
-        <el-tooltip v-if="toolbarConfig.history" content="命令历史" placement="bottom">
-          <el-button
-            type="primary"
-            link
-            :icon="Clock"
-            @click="toggleToolDockPanel('history')"
-            class="action-btn"
-            :class="{ 'is-active': showCommandHistory }"
-          />
-        </el-tooltip>
-
-        <!-- 监控 -->
-        <el-tooltip
-          v-if="toolbarConfig.monitor"
-          :content="showMonitor ? '隐藏监控' : '显示监控'"
-          placement="bottom"
-        >
-          <el-button
-            type="primary"
-            link
-            :icon="Monitor"
-            @click="toggleToolDockPanel('monitor')"
-            class="action-btn"
-            :class="{ 'is-active': showMonitor }"
-          />
-        </el-tooltip>
-
-        <!-- Docker -->
-        <el-tooltip
-          v-if="toolbarConfig.docker"
-          :content="showDockerPanel ? '关闭 Docker' : 'Docker 管理'"
-          placement="bottom"
-        >
-          <el-button
-            type="primary"
-            link
-            :icon="Box"
-            @click="toggleToolDockPanel('docker')"
-            class="action-btn"
-            :class="{ 'is-active': showDockerPanel }"
-          />
-        </el-tooltip>
-
-        <!-- 文件管理 -->
-        <el-tooltip
-          v-if="toolbarConfig.file"
-          :content="showFilePanel ? '关闭文件' : '文件管理'"
-          placement="bottom"
-        >
-          <el-button
-            type="primary"
-            link
-            :icon="FolderOpened"
-            @click="toggleFilePanel"
-            class="action-btn"
-            :class="{ 'is-active': showFilePanel }"
-          />
-        </el-tooltip>
-
-        <!-- AI 助手 -->
-        <el-tooltip
-          v-if="toolbarConfig.ai"
-          :content="showTerminalAI ? '关闭 AI 助手' : 'AI 助手'"
-          placement="bottom"
-        >
-          <el-button
-            type="primary"
-            link
-            :icon="ChatDotRound"
-            @click="toggleToolDockPanel('ai')"
-            class="action-btn"
-            :class="{ 'is-active': showTerminalAI }"
-          />
-        </el-tooltip>
-
-        <!-- 快捷命令 -->
-        <el-tooltip
-          v-if="toolbarConfig.quickCommand"
-          :content="showQuickCommand ? '关闭快捷命令' : '快捷命令'"
-          placement="bottom"
-        >
-          <el-button
-            type="primary"
-            link
-            :icon="Promotion"
-            @click="toggleToolDockPanel('quickCommand')"
-            class="action-btn"
-            :class="{ 'is-active': showQuickCommand }"
-          />
-        </el-tooltip>
-
-        <!-- 防火墙管理 -->
-        <el-tooltip
-          v-if="toolbarConfig.firewall"
-          :content="showFirewallPanel ? '关闭防火墙面板' : '防火墙管理'"
-          placement="bottom"
-        >
-          <el-button
-            type="primary"
-            link
-            :icon="Lock"
-            @click="toggleToolDockPanel('firewall')"
-            class="action-btn"
-            :class="{ 'is-active': showFirewallPanel }"
-          />
-        </el-tooltip>
-
-        <!-- Fail2Ban -->
-        <el-tooltip
-          v-if="toolbarConfig.fail2ban"
-          :content="showFail2BanPanel ? '关闭 Fail2Ban 面板' : 'Fail2Ban 管理'"
-          placement="bottom"
-        >
-          <el-button
-            type="primary"
-            link
-            :icon="Aim"
-            @click="toggleToolDockPanel('fail2ban')"
-            class="action-btn"
-            :class="{ 'is-active': showFail2BanPanel }"
-          />
-        </el-tooltip>
-
-        <!-- 端口管理 -->
-        <el-tooltip
-          v-if="toolbarConfig.ports"
-          :content="showPortPanel ? '关闭端口管理' : '端口管理'"
-          placement="bottom"
-        >
-          <el-button
-            type="primary"
-            link
-            :icon="Connection"
-            @click="toggleToolDockPanel('ports')"
-            class="action-btn"
-            :class="{ 'is-active': showPortPanel }"
-          />
-        </el-tooltip>
+              <span
+                v-if="toolBadges[tool]"
+                class="tool-badge"
+                :class="[toolBadges[tool]!.type, { 'is-dot': !toolBadges[tool]!.count }]"
+                aria-hidden="true"
+                >{{ formatBadgeCount(toolBadges[tool]!.count) }}</span
+              >
+            </span>
+          </el-tooltip>
+        </template>
       </div>
     </div>
 
@@ -476,24 +344,24 @@
     </div>
 
     <Teleport to="#app-tool-dock-host">
-      <div v-if="isActiveTab && hasExternalToolPanels" class="terminal-external-dock">
+      <div v-show="isActiveTab && hasExternalToolPanels" class="terminal-external-dock">
         <!-- 命令历史面板 -->
-        <div v-if="showCommandHistory" class="history-sidebar">
+        <div v-if="mountedPanels.history" v-show="showCommandHistory" class="history-sidebar">
           <CommandHistoryPanel @select="handleCommandSelect" @close="showCommandHistory = false" />
         </div>
 
         <!-- 服务器监控面板 -->
-        <div v-if="showMonitor" class="monitor-sidebar">
-          <ServerMonitorPanel :session-id="connectionId" :host-key="monitorHostKey" :active="appStore.activeView === 'sessions'" @close="showMonitor = false" />
+        <div v-if="mountedPanels.monitor" v-show="showMonitor" class="monitor-sidebar">
+          <ServerMonitorPanel :session-id="connectionId" :host-key="monitorHostKey" :active="panelActive(showMonitor)" @close="showMonitor = false" />
         </div>
 
         <!-- Docker 管理面板 -->
-        <div v-if="showDockerPanel" class="docker-sidebar">
-          <DockerPanel :connection-id="connectionId" :active="appStore.activeView === 'sessions'" @close="showDockerPanel = false" />
+        <div v-if="mountedPanels.docker" v-show="showDockerPanel" class="docker-sidebar">
+          <DockerPanel :connection-id="connectionId" :active="panelActive(showDockerPanel)" @close="showDockerPanel = false" />
         </div>
 
         <!-- 终端 AI 助手面板 -->
-        <div v-if="showTerminalAI" class="ai-sidebar">
+        <div v-if="mountedPanels.ai" v-show="showTerminalAI" class="ai-sidebar">
           <TerminalAIChatPanel
             ref="terminalAIRef"
             :connection-id="connectionId"
@@ -505,7 +373,7 @@
         </div>
 
         <!-- 文件管理面板 -->
-        <div v-if="showFilePanel" class="file-sidebar">
+        <div v-if="mountedPanels.file" v-show="showFilePanel" class="file-sidebar">
           <TerminalFilePanel
             :connection-id="connectionId"
             :session-name="session?.name"
@@ -517,27 +385,27 @@
         </div>
 
         <!-- 快捷命令面板 -->
-        <div v-if="showQuickCommand" class="quick-command-sidebar">
+        <div v-if="mountedPanels.quickCommand" v-show="showQuickCommand" class="quick-command-sidebar">
           <QuickCommandPanel :connection-id="connectionId" @close="showQuickCommand = false" />
         </div>
 
         <!-- 防火墙管理面板 -->
-        <div v-if="showFirewallPanel" class="firewall-sidebar">
-          <FirewallPanel :connection-id="connectionId" :active="appStore.activeView === 'sessions'" @close="showFirewallPanel = false" />
+        <div v-if="mountedPanels.firewall" v-show="showFirewallPanel" class="firewall-sidebar">
+          <FirewallPanel :connection-id="connectionId" :active="panelActive(showFirewallPanel)" @close="showFirewallPanel = false" />
         </div>
 
         <!-- Fail2Ban 管理面板 -->
-        <div v-if="showFail2BanPanel" class="fail2ban-sidebar">
-          <Fail2BanPanel :connection-id="connectionId" :active="appStore.activeView === 'sessions'" @close="showFail2BanPanel = false" />
+        <div v-if="mountedPanels.fail2ban" v-show="showFail2BanPanel" class="fail2ban-sidebar">
+          <Fail2BanPanel :connection-id="connectionId" :active="panelActive(showFail2BanPanel)" @close="showFail2BanPanel = false" />
         </div>
 
         <!-- 端口管理面板 -->
-        <div v-if="showPortPanel" class="ports-sidebar">
-          <PortPanel :connection-id="connectionId" :active="appStore.activeView === 'sessions'" @close="showPortPanel = false" />
+        <div v-if="mountedPanels.ports" v-show="showPortPanel" class="ports-sidebar">
+          <PortPanel :connection-id="connectionId" :active="panelActive(showPortPanel)" @close="showPortPanel = false" />
         </div>
 
         <!-- 命令片段面板 -->
-        <div v-if="showSnippetDialog" class="snippet-sidebar">
+        <div v-if="mountedPanels.snippet" v-show="showSnippetDialog" class="snippet-sidebar">
           <div class="sidebar-header">
             <h3>命令片段</h3>
             <el-button :icon="Close" link @click="showSnippetDialog = false" />
@@ -654,7 +522,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, watchEffect, nextTick, reactive } from 'vue'
 import {
   Close,
   Loading,
@@ -666,14 +534,15 @@ import {
   ChatDotRound,
   CircleClose,
   FolderOpened,
-  Promotion,
   Setting,
   CopyDocument,
   Picture,
   Box,
   Aim,
   Lock,
-  Connection
+  Connection,
+  Notebook,
+  Lightning
 } from '@element-plus/icons-vue'
 import { ElMessage, ElNotification, ElMessageBox } from 'element-plus'
 import TerminalView from './TerminalView.vue'
@@ -685,6 +554,17 @@ import DockerPanel from '../Docker/DockerPanel.vue'
 import FirewallPanel from '../Firewall/FirewallPanel.vue'
 import Fail2BanPanel from '../Fail2Ban/Fail2BanPanel.vue'
 import PortPanel from '../Ports/PortPanel.vue'
+import TerminalToolbarSettings from './TerminalToolbarSettings.vue'
+import {
+  TOOLBAR_TOOLS,
+  formatToolShortcut,
+  matchToolShortcut,
+  toolbarConfig,
+  type ToolbarPanelId,
+  type ToolbarToolId
+} from '@/utils/terminal-toolbar'
+import { useTerminalToolBadges } from '@/composables/useTerminalToolBadges'
+import { useLocale } from '@/composables/useLocale'
 import TerminalAIChatPanel from '../AI/TerminalAIChatPanel.vue'
 import TerminalFilePanel from './TerminalFilePanel.vue'
 import QuickCommandPanel from './QuickCommandPanel.vue'
@@ -813,48 +693,6 @@ const hasExternalToolPanels = computed(
     showSnippetDialog.value
 )
 
-// 工具栏配置（控制显示/隐藏）
-const toolbarConfig = ref({
-  font: true,
-  theme: true,
-  background: true,
-  snippet: true,
-  search: true,
-  history: true,
-  monitor: true,
-  docker: true,
-  file: true,
-  ai: true,
-  quickCommand: true,
-  firewall: true,
-  fail2ban: true,
-  ports: true
-})
-
-// 加载工具栏配置
-const loadToolbarConfig = () => {
-  try {
-    const saved = localStorage.getItem('terminal-toolbar-config')
-    if (saved) {
-      const config = JSON.parse(saved)
-      toolbarConfig.value = { ...toolbarConfig.value, ...config }
-    }
-  } catch (error) {
-    console.error('Failed to load toolbar config:', error)
-  }
-}
-
-// 保存工具栏配置
-const saveToolbarConfig = () => {
-  try {
-    localStorage.setItem('terminal-toolbar-config', JSON.stringify(toolbarConfig.value))
-  } catch (error) {
-    console.error('Failed to save toolbar config:', error)
-  }
-}
-
-// 监听配置变化并保存
-watch(toolbarConfig, saveToolbarConfig, { deep: true })
 
 const snippetSearch = ref('')
 const filterCategory = ref('')
@@ -996,6 +834,148 @@ const toggleToolDockPanel = (panel: ToolDockPanel) => {
   const shouldOpen = !isToolDockPanelOpen(panel)
   closeToolDockPanels()
   if (shouldOpen) openToolDockPanel(panel)
+}
+
+// ---------- 工具栏 ----------
+const { t } = useLocale()
+const TOOL_DOCK_PANELS: ToolDockPanel[] = [
+  'snippet',
+  'history',
+  'monitor',
+  'docker',
+  'firewall',
+  'fail2ban',
+  'ports',
+  'file',
+  'ai',
+  'quickCommand'
+]
+const isDockPanel = (tool: ToolbarToolId): tool is ToolDockPanel =>
+  (TOOL_DOCK_PANELS as string[]).includes(tool)
+
+const toolIcons: Partial<Record<ToolbarToolId, any>> = {
+  snippet: Notebook,
+  search: Search,
+  history: Clock,
+  monitor: Monitor,
+  docker: Box,
+  file: FolderOpened,
+  ai: ChatDotRound,
+  quickCommand: Lightning,
+  firewall: Lock,
+  fail2ban: Aim,
+  ports: Connection
+}
+
+const visibleToolbarTools = computed(() =>
+  toolbarConfig.order.filter((tool) => !toolbarConfig.hidden.includes(tool))
+)
+
+// 已打开过的面板保持挂载（v-show 切换），切换面板时保留目录、筛选等状态
+const mountedPanels = reactive<Record<ToolDockPanel, boolean>>({
+  snippet: false,
+  history: false,
+  monitor: false,
+  docker: false,
+  firewall: false,
+  fail2ban: false,
+  ports: false,
+  file: false,
+  ai: false,
+  quickCommand: false
+})
+watchEffect(() => {
+  for (const panel of TOOL_DOCK_PANELS) {
+    if (isToolDockPanelOpen(panel)) mountedPanels[panel] = true
+  }
+})
+// 隐藏的面板停止轮询
+const panelActive = (open: boolean) =>
+  open && isActiveTab.value && appStore.activeView === 'sessions'
+
+const toolConnected = computed(() => connectionStatus.value === 'connected')
+
+const isToolOpen = (tool: ToolbarToolId) =>
+  tool === 'search' ? showSearch.value : isDockPanel(tool) && isToolDockPanelOpen(tool)
+
+// 断开时禁用需要 SSH 的工具；已打开的面板仍可关闭
+const isToolDisabled = (tool: ToolbarToolId) =>
+  !!TOOLBAR_TOOLS[tool].requiresConnection && !toolConnected.value && !isToolOpen(tool)
+
+const toolLabel = (tool: ToolbarToolId) => t(TOOLBAR_TOOLS[tool].labelKey)
+
+const openToolMenu = ref<ToolbarToolId | 'settings' | ''>('')
+const closeToolMenu = (menu: ToolbarToolId | 'settings') => {
+  if (openToolMenu.value === menu) openToolMenu.value = ''
+}
+const handleBackgroundPopoverShow = () => {
+  openToolMenu.value = 'background'
+  syncTerminalBackgroundDraft()
+}
+
+const badgesEnabled = computed(
+  () =>
+    toolbarConfig.badges &&
+    toolConnected.value &&
+    isActiveTab.value &&
+    appStore.activeView === 'sessions' &&
+    pageVisible.value
+)
+const pageVisible = ref(typeof document === 'undefined' ? true : !document.hidden)
+const onToolbarVisibilityChange = () => {
+  pageVisible.value = !document.hidden
+}
+const { badges: toolBadges, refresh: refreshToolBadge } = useTerminalToolBadges({
+  connectionId: computed(() => props.connectionId),
+  enabled: badgesEnabled,
+  visibleTools: visibleToolbarTools,
+  hostKey: computed(() => monitorHostKey.value)
+})
+const formatBadgeCount = (count?: number) => (!count ? '' : count > 99 ? '99+' : String(count))
+
+const toolTooltip = (tool: ToolbarToolId) => {
+  const name = toolLabel(tool)
+  let text = isToolOpen(tool) && tool !== 'search' ? t('toolbar.closeTool', { name }) : name
+  const shortcut = toolbarConfig.shortcuts ? formatToolShortcut(tool) : ''
+  if (shortcut) text += `（${shortcut}）`
+  if (isToolDisabled(tool)) text += ' · ' + t('toolbar.needsConnection')
+  const badge = toolBadges[tool]
+  if (badge) text += ' · ' + t(`toolbar.badges.${badge.reason}`, { count: badge.value ?? 0 })
+  return text
+}
+
+const activateTool = (tool: ToolbarToolId) => {
+  if (tool === 'search') {
+    showSearch.value = !showSearch.value
+    return
+  }
+  if (!isDockPanel(tool)) return
+  if (isToolDisabled(tool)) {
+    ElMessage.warning(t('toolbar.needsConnection'))
+    return
+  }
+  if (tool === 'file') toggleFilePanel()
+  else toggleToolDockPanel(tool)
+}
+
+// 面板关闭后立即刷新对应角标（面板里可能刚做了修改）
+for (const panel of ['monitor', 'docker', 'fail2ban'] as const) {
+  watch(
+    () => isToolDockPanelOpen(panel),
+    (open, wasOpen) => {
+      if (wasOpen && !open) refreshToolBadge(panel)
+    }
+  )
+}
+
+const handleToolShortcut = (event: KeyboardEvent) => {
+  if (!toolbarConfig.shortcuts) return
+  if (appStore.activeTab !== props.connectionId || appStore.activeView !== 'sessions') return
+  const tool = matchToolShortcut(event)
+  if (!tool) return
+  event.preventDefault()
+  event.stopPropagation()
+  activateTool(tool as ToolbarPanelId)
 }
 
 // 切换文件面板（打开时更新当前目录）
@@ -1609,7 +1589,6 @@ onMounted(async () => {
   loadSnippets()
 
   // 加载工具栏配置
-  loadToolbarConfig()
 
   // 先注册重连监听，避免在检查已有连接或重连完成的窗口期里错过事件
   setupReconnectListeners()
@@ -1786,10 +1765,14 @@ onMounted(async () => {
 
   // 使用 capture 模式确保优先捕获事件
   window.addEventListener('keydown', handleKeyDown, true)
+  window.addEventListener('keydown', handleToolShortcut, true)
+  document.addEventListener('visibilitychange', onToolbarVisibilityChange)
 
   // 保存 cleanup 函数供 onUnmounted 使用
   cleanupKeyboard = () => {
     window.removeEventListener('keydown', handleKeyDown, true)
+    window.removeEventListener('keydown', handleToolShortcut, true)
+    document.removeEventListener('visibilitychange', onToolbarVisibilityChange)
   }
 
   cleanupSettingsChange = window.electronAPI.settings.onChange((settings: any) => {
@@ -2484,36 +2467,6 @@ defineExpose({
   align-items: center;
 }
 
-/* 工具栏设置弹窗样式 */
-.toolbar-settings {
-  padding: 4px 0;
-}
-
-.toolbar-settings .settings-title {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--text-secondary);
-  padding: 0 4px 8px;
-  border-bottom: 1px solid var(--border-light);
-  margin-bottom: 8px;
-}
-
-.toolbar-settings .settings-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.toolbar-settings .settings-list :deep(.el-checkbox) {
-  height: 24px;
-  margin-right: 0;
-}
-
-.toolbar-settings .settings-list :deep(.el-checkbox__label) {
-  font-size: var(--text-xs);
-  padding-left: 6px;
-}
-
 /* 确保下拉菜单和按钮宽度一致 */
 .header-actions :deep(.el-dropdown) {
   display: inline-flex;
@@ -2550,6 +2503,61 @@ defineExpose({
 .action-btn.is-active {
   background-color: rgba(14, 165, 233, 0.15);
   color: var(--primary-color) !important;
+}
+
+.tool-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.action-btn.is-unavailable {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.action-btn.is-unavailable:hover {
+  background-color: transparent;
+  color: var(--text-secondary) !important;
+}
+
+.tool-badge {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--bg-secondary);
+  border-radius: 7px;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 11px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.tool-badge.is-dot {
+  top: -2px;
+  right: -2px;
+  min-width: 9px;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+}
+
+.tool-badge.danger {
+  background: var(--danger-color, #dc2626);
+}
+
+.tool-badge.warning {
+  background: var(--warning-color, #d97706);
+}
+
+.tool-badge.info {
+  background: var(--primary-color);
 }
 
 .font-btn {

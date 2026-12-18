@@ -509,6 +509,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   width: 100%;
+  container-type: inline-size;
   height: 100%;
   background: var(--bg-main);
   color: var(--text-primary);
@@ -832,7 +833,7 @@ onUnmounted(() => {
   word-break: break-all;
 }
 
-@media (max-width: 520px) {
+@container (max-width: 520px) {
   .port-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

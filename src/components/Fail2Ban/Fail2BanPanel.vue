@@ -3,7 +3,7 @@
     <div class="fail2ban-header">
       <div class="header-title-group">
         <div class="title-line">
-          <span class="title-mark"><el-icon><Unlock /></el-icon></span>
+          <span class="title-mark"><el-icon><Aim /></el-icon></span>
           <div>
             <h3>{{ t('fail2ban.title') }}</h3>
             <p>{{ subtitle }}</p>
@@ -121,6 +121,27 @@
           </el-button>
         </div>
 
+        <div
+          v-if="overview.installed && overview.running"
+          class="protect-card"
+          :class="{ active: overview.sshd.active }"
+        >
+          <span class="protect-icon"><el-icon><Lock /></el-icon></span>
+          <div class="protect-copy">
+            <strong>{{ overview.sshd.active ? t('fail2ban.sshProtectOn') : t('fail2ban.sshProtectOff') }}</strong>
+            <p>{{ overview.sshd.active ? sshdSummary : t('fail2ban.sshProtectOffHint') }}</p>
+          </div>
+          <el-button
+            size="small"
+            :type="overview.sshd.active ? 'default' : 'primary'"
+            :icon="overview.sshd.active ? Setting : Lock"
+            :disabled="!canOperate"
+            @click="openSshdDialog"
+          >
+            {{ overview.sshd.active ? t('fail2ban.sshProtectSettings') : t('fail2ban.enableSshProtect') }}
+          </el-button>
+        </div>
+
         <div class="jail-toolbar">
           <div>
             <span class="eyebrow">{{ t('fail2ban.protectionRules') }}</span>
@@ -194,6 +215,64 @@
 
       <el-empty v-else-if="!loading" :image-size="72" :description="t('fail2ban.waiting')" />
     </div>
+    <el-dialog
+      v-model="sshdDialogVisible"
+      :title="overview?.sshd.active ? t('fail2ban.sshProtectSettings') : t('fail2ban.enableSshProtect')"
+      width="460px"
+      append-to-body
+      :close-on-click-modal="!savingSshd"
+    >
+      <el-form label-position="top" size="small" class="sshd-form" @submit.prevent>
+        <div class="sshd-form-row">
+          <el-form-item :label="t('fail2ban.maxRetry')">
+            <el-input-number v-model="sshdForm.maxRetry" :min="1" :max="100" controls-position="right" />
+          </el-form-item>
+          <el-form-item :label="t('fail2ban.findTime')">
+            <el-input-number v-model="sshdForm.findTimeMinutes" :min="1" :max="10080" controls-position="right" />
+          </el-form-item>
+        </div>
+        <el-form-item :label="t('fail2ban.banTime')">
+          <el-select v-model="sshdForm.banTimeMinutes">
+            <el-option v-for="option in banTimeOptions" :key="option.value" :label="option.label" :value="option.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item :label="t('fail2ban.whitelist')">
+          <el-input
+            v-model="sshdForm.ignoreText"
+            type="textarea"
+            :rows="4"
+            :placeholder="t('fail2ban.whitelistPlaceholder')"
+          />
+          <div class="form-hint">{{ t('fail2ban.whitelistHint') }}</div>
+          <el-button
+            v-if="overview?.clientIp && !selfWhitelisted"
+            link
+            type="primary"
+            size="small"
+            @click="addClientIp"
+          >
+            {{ t('fail2ban.addMyIp', { ip: overview.clientIp }) }}
+          </el-button>
+        </el-form-item>
+        <p class="sshd-preview">{{ formSummary }}</p>
+        <p class="form-hint">{{ t('fail2ban.sshPortsHint', { ports: overview?.sshd.sshPorts || '22' }) }}</p>
+      </el-form>
+      <template #footer>
+        <el-button
+          v-if="overview?.sshd.active"
+          type="danger"
+          plain
+          :disabled="savingSshd"
+          @click="disableSshd"
+        >
+          {{ t('fail2ban.disableSshProtect') }}
+        </el-button>
+        <el-button :disabled="savingSshd" @click="sshdDialogVisible = false">{{ t('common.cancel') }}</el-button>
+        <el-button type="primary" :loading="savingSshd" @click="saveSshd">
+          {{ overview?.sshd.active ? t('fail2ban.saveAndReload') : t('fail2ban.enableSshProtect') }}
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -201,19 +280,22 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
+  Aim,
   CircleCheckFilled,
   Clock,
   Close,
   Connection,
   Download,
+  Lock,
   Monitor,
   Refresh,
   Search,
-  Unlock,
+  Setting,
   WarningFilled
 } from '@element-plus/icons-vue'
 import type { Fail2BanJail, Fail2BanOverview } from '@/types/fail2ban'
 import { useLocale } from '@/composables/useLocale'
+import { ipMatchesRule } from '@/utils/security-trust'
 
 const { t } = useLocale()
 
@@ -340,6 +422,173 @@ async function unbanIp(jail: string, ip: string) {
   }
 }
 
+// SSH 防护（sshd Jail）
+const sshdDialogVisible = ref(false)
+const savingSshd = ref(false)
+const sshdForm = ref({ maxRetry: 5, findTimeMinutes: 10, banTimeMinutes: 60, ignoreText: '' })
+const DEFAULT_IGNORE = new Set(['127.0.0.1/8', '127.0.0.1', '::1'])
+const canOperate = computed(
+  () =>
+    connected.value &&
+    !installing.value &&
+    !actionLoading.value &&
+    !!overview.value &&
+    (overview.value.environment.canSudo || !overview.value.environment.needsPrivilege)
+)
+
+function formatDuration(seconds: number | undefined) {
+  if (seconds === undefined) return '-'
+  if (seconds < 0) return t('fail2ban.permanent')
+  if (seconds % 86400 === 0) return t('fail2ban.days', { count: seconds / 86400 })
+  if (seconds % 3600 === 0) return t('fail2ban.hours', { count: seconds / 3600 })
+  return t('fail2ban.minutes', { count: Math.round(seconds / 60) })
+}
+
+const sshdSummary = computed(() => {
+  const sshd = overview.value?.sshd
+  if (!sshd) return ''
+  return t('fail2ban.sshdRule', {
+    retry: sshd.maxRetry ?? '-',
+    window: formatDuration(sshd.findTime),
+    ban: formatDuration(sshd.banTime),
+    ports: sshd.sshPorts || '22'
+  })
+})
+
+const banTimeOptions = computed(() => {
+  const options = [10, 60, 360, 1440, 10080, 43200, -1].map((value) => ({
+    value,
+    label: formatDuration(value < 0 ? -1 : value * 60)
+  }))
+  const current = sshdForm.value.banTimeMinutes
+  if (!options.some((option) => option.value === current)) {
+    options.unshift({ value: current, label: formatDuration(current < 0 ? -1 : current * 60) })
+  }
+  return options
+})
+
+const parseIgnoreIps = (text: string) =>
+  [...new Set(text.split(/[\s,，;；]+/).map((item) => item.trim()).filter(Boolean))]
+
+const selfWhitelisted = computed(() => {
+  const ip = overview.value?.clientIp
+  if (!ip) return true
+  return parseIgnoreIps(sshdForm.value.ignoreText).some((rule) => ipMatchesRule(ip, rule))
+})
+
+const formSummary = computed(() =>
+  t('fail2ban.sshdRulePreview', {
+    retry: sshdForm.value.maxRetry,
+    window: formatDuration(sshdForm.value.findTimeMinutes * 60),
+    ban: formatDuration(sshdForm.value.banTimeMinutes < 0 ? -1 : sshdForm.value.banTimeMinutes * 60)
+  })
+)
+
+function openSshdDialog() {
+  const sshd = overview.value?.sshd
+  const existing = (sshd?.ignoreIps || []).filter((ip) => !DEFAULT_IGNORE.has(ip))
+  const clientIp = overview.value?.clientIp
+  if (sshd?.active) {
+    sshdForm.value = {
+      maxRetry: sshd.maxRetry && sshd.maxRetry > 0 ? sshd.maxRetry : 5,
+      findTimeMinutes: sshd.findTime && sshd.findTime > 0 ? Math.max(1, Math.round(sshd.findTime / 60)) : 10,
+      banTimeMinutes:
+        sshd.banTime === undefined ? 60 : sshd.banTime < 0 ? -1 : Math.max(1, Math.round(sshd.banTime / 60)),
+      ignoreText: existing.join('\n')
+    }
+  } else {
+    sshdForm.value = {
+      maxRetry: 5,
+      findTimeMinutes: 10,
+      banTimeMinutes: 60,
+      ignoreText: [...new Set([...existing, ...(clientIp ? [clientIp] : [])])].join('\n')
+    }
+  }
+  sshdDialogVisible.value = true
+}
+
+function addClientIp() {
+  const ip = overview.value?.clientIp
+  if (!ip) return
+  const current = sshdForm.value.ignoreText.trim()
+  sshdForm.value.ignoreText = current ? `${current}\n${ip}` : ip
+}
+
+async function saveSshd() {
+  if (!overview.value || savingSshd.value) return
+  const ignoreIps = parseIgnoreIps(sshdForm.value.ignoreText)
+  const clientIp = overview.value.clientIp
+  if (clientIp && !ignoreIps.some((rule) => ipMatchesRule(clientIp, rule))) {
+    try {
+      await ElMessageBox.confirm(t('fail2ban.selfNotWhitelisted', { ip: clientIp }), t('fail2ban.enableSshProtect'), {
+        type: 'warning',
+        confirmButtonText: t('fail2ban.continue'),
+        cancelButtonText: t('common.cancel')
+      })
+    } catch {
+      return
+    }
+  }
+  savingSshd.value = true
+  actionLoading.value = true
+  errorMessage.value = ''
+  try {
+    const result = await window.electronAPI.fail2ban.enableSshd(props.connectionId, {
+      maxRetry: sshdForm.value.maxRetry,
+      findTimeMinutes: sshdForm.value.findTimeMinutes,
+      banTimeMinutes: sshdForm.value.banTimeMinutes,
+      ignoreIps,
+      sshPorts: overview.value.sshd.sshPorts
+    })
+    if (!result.success || !result.data) throw new Error(result.error || t('fail2ban.sshProtectFailed'))
+    if (result.data.overview) acceptOverview(result.data.overview)
+    selectedJailName.value = 'sshd'
+    sshdDialogVisible.value = false
+    ElMessage.success(t('fail2ban.sshProtectEnabled'))
+    if (result.data.warnings?.length) {
+      await ElMessageBox.alert(result.data.warnings.join('\n'), t('fail2ban.attention'), { type: 'warning' }).catch(
+        () => undefined
+      )
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : t('fail2ban.sshProtectFailed')
+    errorMessage.value = message
+    ElMessage.error({ message, duration: 8000 })
+  } finally {
+    savingSshd.value = false
+    actionLoading.value = false
+  }
+}
+
+async function disableSshd() {
+  try {
+    await ElMessageBox.confirm(t('fail2ban.disableSshConfirm'), t('fail2ban.disableSshProtect'), {
+      type: 'warning',
+      confirmButtonText: t('fail2ban.disableSshProtect'),
+      cancelButtonText: t('common.cancel')
+    })
+  } catch {
+    return
+  }
+  savingSshd.value = true
+  actionLoading.value = true
+  errorMessage.value = ''
+  try {
+    const result = await window.electronAPI.fail2ban.disableSshd(props.connectionId)
+    if (!result.success || !result.data) throw new Error(result.error || t('fail2ban.sshProtectFailed'))
+    if (result.data.overview) acceptOverview(result.data.overview)
+    sshdDialogVisible.value = false
+    ElMessage.success(t('fail2ban.sshProtectDisabled'))
+  } catch (error) {
+    const message = error instanceof Error ? error.message : t('fail2ban.sshProtectFailed')
+    errorMessage.value = message
+    ElMessage.error(message)
+  } finally {
+    savingSshd.value = false
+    actionLoading.value = false
+  }
+}
+
 function selectFirstJail() {
   selectedJailName.value = overview.value?.jails[0]?.name || ''
 }
@@ -375,6 +624,7 @@ onUnmounted(() => {
 .fail2ban-panel {
   height: 100%;
   min-width: 0;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   color: var(--text-primary);
@@ -510,7 +760,7 @@ onUnmounted(() => {
 .beginner-note { display: flex; align-items: flex-start; gap: 7px; color: var(--text-secondary); font-size: 11px; line-height: 1.5; }
 .beginner-note .el-icon { flex: 0 0 auto; margin-top: 1px; color: var(--success-color); }
 
-@media (max-width: 640px) {
+@container (max-width: 640px) {
   .summary-grid, .environment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .jail-layout { grid-template-columns: 1fr; }
   .jail-detail { margin-top: 0; }
@@ -519,6 +769,32 @@ onUnmounted(() => {
   .install-card .el-button { margin-left: 45px; }
 }
 
+.protect-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid color-mix(in srgb, var(--warning-color) 45%, var(--border-color));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--warning-color) 7%, var(--bg-secondary));
+}
+.protect-card.active {
+  border-color: color-mix(in srgb, var(--success-color) 40%, var(--border-color));
+  background: color-mix(in srgb, var(--success-color) 6%, var(--bg-secondary));
+}
+.protect-icon { flex: 0 0 auto; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 8px; color: var(--warning-color); background: color-mix(in srgb, var(--warning-color) 14%, transparent); }
+.protect-card.active .protect-icon { color: var(--success-color); background: color-mix(in srgb, var(--success-color) 14%, transparent); }
+.protect-copy { flex: 1; min-width: 0; }
+.protect-copy strong { display: block; font-size: 12px; }
+.protect-copy p { margin: 2px 0 0; color: var(--text-secondary); font-size: 11px; line-height: 1.45; }
+.sshd-form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sshd-form :deep(.el-input-number), .sshd-form :deep(.el-select) { width: 100%; }
+.form-hint { margin: 4px 0 0; color: var(--text-tertiary); font-size: 11px; line-height: 1.45; }
+.sshd-preview { margin: 0; padding: 8px 10px; border-radius: 8px; color: var(--text-primary); background: var(--bg-main); font-size: 12px; }
+@container (max-width: 420px) {
+  .protect-card { flex-wrap: wrap; }
+  .protect-card .el-button { margin-left: 37px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .summary-card, .jail-item { transition: none; }
 }

@@ -4,6 +4,36 @@ export const FAIL2BAN_DETECT_START = '__MSHELL_FAIL2BAN_V1__'
 export const FAIL2BAN_DETECT_END = '__MSHELL_FAIL2BAN_END__'
 export const FAIL2BAN_OPERATION_DONE = '__MSHELL_FAIL2BAN_OPERATION_DONE__'
 
+export const MANAGED_SSHD_CONFIG = '/etc/fail2ban/jail.d/99-mshell-sshd.local'
+
+// 当前连接来源、sshd 实际端口、MShell 配置文件状态以及运行中 sshd Jail 的参数
+const SSHD_DETECT = String.raw`
+self_ip=$(printf '%s' "${'$'}{SSH_CONNECTION:-}" | awk '{print $1}')
+self_port=$(printf '%s' "${'$'}{SSH_CONNECTION:-}" | awk '{print $4}')
+priv=''
+if [ "$uid" != 0 ] && command -v sudo >/dev/null 2>&1 && sudo -n true >/dev/null 2>&1; then priv='sudo -n'; fi
+sshd_bin=$(command -v sshd 2>/dev/null || printf '/usr/sbin/sshd')
+ssh_ports=''
+if [ -x "$sshd_bin" ]; then
+  ssh_ports=$($priv "$sshd_bin" -T 2>/dev/null | awk '$1 == "port" {print $2}' | sort -un | tr '\n' ',' | sed 's/,$//')
+fi
+[ -n "$ssh_ports" ] || ssh_ports="$self_port"
+cfg_file='/etc/fail2ban/jail.d/99-mshell-sshd.local'
+cfg_exists='no'; cfg_enabled=''
+if [ -f "$cfg_file" ]; then
+  cfg_exists='yes'
+  cfg_enabled=$( (cat "$cfg_file" 2>/dev/null || $priv cat "$cfg_file" 2>/dev/null) | sed -n 's/^[[:space:]]*enabled[[:space:]]*=[[:space:]]*//p' | tail -n 1)
+fi
+printf 'SSHD|%s|%s|%s|%s\n' "$(clean_field "$self_ip")" "$cfg_exists" "$(clean_field "$cfg_enabled")" "$(clean_field "$ssh_ports")"
+if [ "$installed" = yes ] && $client status sshd >/dev/null 2>&1; then
+  maxretry=$($client get sshd maxretry 2>/dev/null | head -n 1)
+  findtime=$($client get sshd findtime 2>/dev/null | head -n 1)
+  bantime=$($client get sshd bantime 2>/dev/null | head -n 1)
+  ignore=$($client get sshd ignoreip 2>/dev/null | sed -n 's/^[[:space:]]*[|\`]-[[:space:]]*//p' | tr '\n' ',' | sed 's/,$//')
+  printf 'SSHDCFG|%s|%s|%s|%s\n' "$(clean_field "$maxretry")" "$(clean_field "$findtime")" "$(clean_field "$bantime")" "$(clean_field "$ignore")"
+fi
+`
+
 export const buildFail2BanDetectCommand = () => `
 set +e
 export LC_ALL=C
@@ -76,6 +106,7 @@ if [ "\$installed" = yes ]; then
 \$jail_list
 EOF
 fi
+${SSHD_DETECT}
 printf '%s\\n' ${shellQuote(FAIL2BAN_DETECT_END)}
 `
 
@@ -234,3 +265,251 @@ fail2ban-client set ${shellQuote(jail)} unbanip ${shellQuote(ip)}
 printf '%s\\n' ${shellQuote(FAIL2BAN_OPERATION_DONE)}
 `)
 }
+
+const IP_RULE = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}(?:\/(?:3[0-2]|[12]?\d))?|[0-9a-fA-F:]*:[0-9a-fA-F:.]*(?:\/(?:12[0-8]|1[01]\d|[1-9]?\d))?)$/
+
+export const isValidIgnoreIp = (value: string) => IP_RULE.test(value.trim())
+
+const DEFAULT_IGNORE_IPS = ['127.0.0.1/8', '::1']
+
+export interface NormalizedSshdConfig {
+  maxRetry: number
+  findTime: number
+  banTime: number
+  ignoreIps: string[]
+  sshPorts: string
+}
+
+/** 校验并换算为 Fail2Ban 使用的秒数；白名单始终包含本机回环地址 */
+export const normalizeSshdConfig = (config: {
+  maxRetry: number
+  findTimeMinutes: number
+  banTimeMinutes: number
+  ignoreIps: string[]
+  sshPorts?: string
+}): NormalizedSshdConfig => {
+  if (!config || typeof config !== 'object') throw new Error('参数无效')
+  const { maxRetry, findTimeMinutes, banTimeMinutes } = config
+  if (!Number.isInteger(maxRetry) || maxRetry < 1 || maxRetry > 100) {
+    throw new Error('失败次数需为 1-100 的整数')
+  }
+  if (!Number.isInteger(findTimeMinutes) || findTimeMinutes < 1 || findTimeMinutes > 10080) {
+    throw new Error('统计时间需为 1-10080 分钟')
+  }
+  if (
+    !Number.isInteger(banTimeMinutes) ||
+    (banTimeMinutes !== -1 && (banTimeMinutes < 1 || banTimeMinutes > 525600))
+  ) {
+    throw new Error('封禁时长需为 1-525600 分钟，或 -1 表示永久')
+  }
+  const ips = Array.isArray(config.ignoreIps) ? config.ignoreIps.map((ip) => String(ip).trim()) : []
+  const invalid = ips.filter((ip) => ip && !isValidIgnoreIp(ip))
+  if (invalid.length) throw new Error('白名单中有无效的 IP：' + invalid.join(', '))
+  const ignoreIps = [...new Set([...DEFAULT_IGNORE_IPS, ...ips.filter(Boolean)])]
+  if (ignoreIps.length > 64) throw new Error('白名单最多 64 条')
+  const sshPorts = String(config.sshPorts || '').trim()
+  if (sshPorts && !/^\d{1,5}(?:,\d{1,5})*$/.test(sshPorts)) throw new Error('SSH 端口无效')
+  return {
+    maxRetry,
+    findTime: findTimeMinutes * 60,
+    banTime: banTimeMinutes === -1 ? -1 : banTimeMinutes * 60,
+    ignoreIps,
+    sshPorts
+  }
+}
+
+export const FAIL2BAN_WARNING_PREFIX = 'MSHELL_F2B_WARN|'
+
+// 写入 99-mshell-sshd.local；失败时恢复原文件并重新加载，不留下半成品配置
+const SSHD_ENABLE_BODY = String.raw`
+command -v fail2ban-client >/dev/null 2>&1 || { echo 'Fail2Ban 未安装' >&2; exit 2; }
+config_dir='/etc/fail2ban/jail.d'
+config_file="$config_dir/99-mshell-sshd.local"
+mkdir -p "$config_dir"
+backup=''
+if [ -f "$config_file" ]; then
+  backup="$config_file.mshell-bak"
+  cp -p "$config_file" "$backup"
+fi
+restore() {
+  if [ -n "$backup" ]; then mv -f "$backup" "$config_file"; else rm -f "$config_file"; fi
+  fail2ban-client reload >/dev/null 2>&1 || true
+}
+warn() { printf '%s%s\n' "$WARN_PREFIX" "$1"; }
+
+# SSH 端口以 sshd 实际配置为准，避免改过端口后封禁只作用于 22
+ports=''
+sshd_bin=$(command -v sshd 2>/dev/null || printf '/usr/sbin/sshd')
+if [ -x "$sshd_bin" ]; then
+  ports=$("$sshd_bin" -T 2>/dev/null | awk '$1 == "port" {print $2}' | sort -un | tr '\n' ',' | sed 's/,$//')
+fi
+[ -n "$ports" ] || ports="$FALLBACK_PORTS"
+[ -n "$ports" ] || ports='ssh'
+
+# 优先使用 journald（Debian 12+/较新系统通常没有 /var/log/auth.log）
+python_ok() {
+  server=$(command -v fail2ban-server 2>/dev/null || true)
+  py=''
+  if [ -n "$server" ]; then
+    shebang=$(head -n 1 "$server" | sed 's/^#![[:space:]]*//')
+    case "$shebang" in
+      */env\ *) py=${'$'}{shebang#* } ;;
+      *) py=${'$'}{shebang%% *} ;;
+    esac
+  fi
+  for candidate in "$py" python3 python; do
+    [ -n "$candidate" ] || continue
+    command -v "$candidate" >/dev/null 2>&1 || [ -x "$candidate" ] || continue
+    "$candidate" -c 'import systemd.journal' >/dev/null 2>&1 && return 0
+  done
+  return 1
+}
+install_python_systemd() {
+  if command -v apt-get >/dev/null 2>&1; then
+    DEBIAN_FRONTEND=noninteractive apt-get install -y python3-systemd >/dev/null 2>&1 ||
+      { apt-get update >/dev/null 2>&1 && DEBIAN_FRONTEND=noninteractive apt-get install -y python3-systemd >/dev/null 2>&1; }
+  elif command -v dnf >/dev/null 2>&1; then dnf install -y python3-systemd >/dev/null 2>&1
+  elif command -v yum >/dev/null 2>&1; then yum install -y python3-systemd >/dev/null 2>&1
+  elif command -v zypper >/dev/null 2>&1; then zypper --non-interactive install python3-systemd >/dev/null 2>&1
+  elif command -v pacman >/dev/null 2>&1; then pacman -S --needed --noconfirm python-systemd >/dev/null 2>&1
+  else return 1
+  fi
+}
+
+backend=''
+journal_match=''
+log_file=''
+if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ] && command -v journalctl >/dev/null 2>&1; then
+  if ! python_ok; then
+    echo '正在安装 python3-systemd（读取 journald 日志所需）'
+    install_python_systemd || true
+  fi
+  if python_ok; then
+    backend='systemd'
+    ssh_unit=''
+    for unit in ssh.service sshd.service; do
+      if systemctl cat "$unit" >/dev/null 2>&1; then ssh_unit="$unit"; break; fi
+    done
+    if [ -n "$ssh_unit" ]; then journal_match="_SYSTEMD_UNIT=$ssh_unit"; else journal_match='_COMM=sshd'; fi
+  fi
+fi
+if [ -z "$backend" ]; then
+  for candidate in /var/log/auth.log /var/log/secure; do
+    if [ -s "$candidate" ]; then log_file="$candidate"; break; fi
+  done
+  [ -n "$log_file" ] && backend='file'
+fi
+if [ -z "$backend" ]; then
+  echo '没有可用的 SSH 日志来源：journald 需要 python3-systemd，且未找到 /var/log/auth.log 或 /var/log/secure' >&2
+  restore
+  exit 3
+fi
+
+{
+  echo '# 由 MShell 生成：SSH 暴力破解防护'
+  echo '[sshd]'
+  echo 'enabled = true'
+  echo "port = $ports"
+  echo "maxretry = $MAXRETRY"
+  echo "findtime = $FINDTIME"
+  echo "bantime = $BANTIME"
+  echo "ignoreip = $IGNOREIP"
+  if [ "$backend" = systemd ]; then
+    echo 'backend = systemd'
+    echo "journalmatch = $journal_match"
+  else
+    echo 'backend = auto'
+    echo "logpath = $log_file"
+  fi
+} > "$config_file"
+chmod 644 "$config_file"
+
+if ! check_output=$(fail2ban-client -t 2>&1); then
+  printf '配置校验失败，已恢复原配置：\n%s\n' "$check_output" >&2
+  restore
+  exit 1
+fi
+
+if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+  systemctl enable fail2ban >/dev/null 2>&1 || true
+fi
+if fail2ban-client ping >/dev/null 2>&1; then
+  if ! reload_output=$(fail2ban-client reload 2>&1); then
+    printf 'Fail2Ban 重新加载失败，已恢复原配置：\n%s\n' "$reload_output" >&2
+    restore
+    exit 1
+  fi
+elif command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+  systemctl restart fail2ban || { restore; exit 1; }
+else
+  service fail2ban restart 2>/dev/null || service fail2ban start || { restore; exit 1; }
+fi
+
+i=0
+until fail2ban-client status sshd >/dev/null 2>&1; do
+  i=$((i + 1))
+  if [ "$i" -ge 10 ]; then
+    echo 'sshd Jail 未能启动，已恢复原配置' >&2
+    journalctl -u fail2ban -n 20 --no-pager >&2 2>/dev/null || true
+    restore
+    exit 1
+  fi
+  sleep 1
+done
+rm -f "$backup"
+
+# OpenSSH 9.8+ 把认证日志记在 sshd-session 进程下，旧版过滤规则可能识别不到
+if [ -x /usr/lib/openssh/sshd-session ] || [ -x /usr/libexec/openssh/sshd-session ] || [ -x /usr/libexec/sshd-session ]; then
+  if command -v fail2ban-regex >/dev/null 2>&1; then
+    sample="$(date '+%b %d %H:%M:%S') $(hostname) sshd-session[1234]: Invalid user mshelltest from 192.0.2.1 port 22"
+    if ! fail2ban-regex "$sample" sshd 2>/dev/null | grep -Eq '^Lines:.* 1 matched'; then
+      warn '当前 Fail2Ban 的 sshd 规则识别不到 OpenSSH 9.8+ 的 sshd-session 日志，SSH 防护可能不会触发；请升级 fail2ban 软件包'
+    fi
+  fi
+fi
+
+if [ "$backend" = systemd ]; then source_label="journald（$journal_match）"; else source_label="$log_file"; fi
+echo "SSH 防护已启用：端口 $ports，日志来源 $source_label"
+`
+
+const SSHD_DISABLE_BODY = String.raw`
+command -v fail2ban-client >/dev/null 2>&1 || { echo 'Fail2Ban 未安装' >&2; exit 2; }
+config_dir='/etc/fail2ban/jail.d'
+config_file="$config_dir/99-mshell-sshd.local"
+mkdir -p "$config_dir"
+backup=''
+if [ -f "$config_file" ]; then
+  backup="$config_file.mshell-bak"
+  cp -p "$config_file" "$backup"
+fi
+printf '# 由 MShell 生成：已停用 SSH 防护\n[sshd]\nenabled = false\n' > "$config_file"
+chmod 644 "$config_file"
+if ! check_output=$(fail2ban-client -t 2>&1); then
+  printf '配置校验失败，已恢复原配置：\n%s\n' "$check_output" >&2
+  if [ -n "$backup" ]; then mv -f "$backup" "$config_file"; else rm -f "$config_file"; fi
+  exit 1
+fi
+if fail2ban-client ping >/dev/null 2>&1; then fail2ban-client reload >/dev/null; fi
+rm -f "$backup"
+echo 'SSH 防护已停用'
+`
+
+const doneLine = () => `printf '%s\\n' ${shellQuote(FAIL2BAN_OPERATION_DONE)}`
+
+export const buildFail2BanEnableSshdCommand = (config: NormalizedSshdConfig) =>
+  privilegedScript(
+    [
+      'set -e',
+      `MAXRETRY=${config.maxRetry}`,
+      `FINDTIME=${config.findTime}`,
+      `BANTIME=${config.banTime}`,
+      `IGNOREIP=${shellQuote(config.ignoreIps.join(' '))}`,
+      `FALLBACK_PORTS=${shellQuote(config.sshPorts)}`,
+      `WARN_PREFIX=${shellQuote(FAIL2BAN_WARNING_PREFIX)}`,
+      SSHD_ENABLE_BODY,
+      doneLine()
+    ].join('\n')
+  )
+
+export const buildFail2BanDisableSshdCommand = () =>
+  privilegedScript(['set -e', SSHD_DISABLE_BODY, doneLine()].join('\n'))

@@ -1395,10 +1395,15 @@ export class BackupManager {
           await lazyScriptManager.initialize()
           const currentScripts = lazyScriptManager.getAll()
 
+          const fileKey = (value: unknown) => String(value || '').trim().toLowerCase()
           for (const script of backupData.lazyScripts) {
-            const existing = currentScripts.find(
-              (item) => item.id === script.id || item.name === script.name
-            )
+            // 优先按 id，其次按文件名（同步与重名检查都以文件名为准），最后按名称匹配
+            const existing =
+              currentScripts.find((item) => item.id === script.id) ||
+              currentScripts.find(
+                (item) => fileKey(item.fileName) === fileKey(script.fileName || script.name)
+              ) ||
+              currentScripts.find((item) => item.name === script.name)
             const scriptData = {
               name: script.name,
               fileName: script.fileName || script.name,
@@ -1412,21 +1417,35 @@ export class BackupManager {
               runMode: script.runMode || 'paste'
             }
 
-            if (existing) {
-              await lazyScriptManager.update(existing.id, {
-                ...scriptData,
-                usageCount: Number(script.usageCount || 0)
-              })
-            } else {
-              const created = await lazyScriptManager.create({
-                id: script.id,
-                ...scriptData
-              })
-              if (Number(script.usageCount || 0) > 0) {
-                await lazyScriptManager.update(created.id, {
-                  usageCount: Number(script.usageCount || 0)
+            try {
+              if (existing) {
+                try {
+                  await lazyScriptManager.update(existing.id, {
+                    ...scriptData,
+                    usageCount: Number(script.usageCount || 0)
+                  })
+                } catch {
+                  // 文件名已被其它脚本占用时保留当前文件名
+                  const { fileName: _fileName, ...rest } = scriptData
+                  await lazyScriptManager.update(existing.id, {
+                    ...rest,
+                    usageCount: Number(script.usageCount || 0)
+                  })
+                }
+              } else {
+                const created = await lazyScriptManager.create({
+                  id: script.id,
+                  ...scriptData
                 })
+                currentScripts.push(created)
+                if (Number(script.usageCount || 0) > 0) {
+                  await lazyScriptManager.update(created.id, {
+                    usageCount: Number(script.usageCount || 0)
+                  })
+                }
               }
+            } catch (error) {
+              logger.logError('system', `Failed to restore lazy script ${script.name}`, error as Error)
             }
           }
 

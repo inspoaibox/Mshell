@@ -426,8 +426,49 @@ export default {
       'app.start': '应用启动', 'app.stop': '应用关闭', 'portforward.create': '创建端口转发', 'portforward.start': '启动端口转发', 'portforward.stop': '停止端口转发', 'portforward.delete': '删除端口转发'
     }
   },
+  toolbar: {
+    title: '终端工具',
+    settings: '工具栏设置',
+    settingsTitle: '显示工具',
+    dragHint: '拖动或用箭头调整顺序',
+    moveUp: '上移',
+    moveDown: '下移',
+    badgesSwitch: '状态角标',
+    badgesHint: '在图标上提示非信任 IP、异常容器、封禁和传输等状态；仅在当前标签可见时后台低频检测。',
+    shortcutsSwitch: '面板快捷键',
+    showAll: '全部显示',
+    reset: '恢复默认',
+    closeTool: '关闭{name}',
+    needsConnection: 'SSH 未连接，重连后可用',
+    tools: {
+      font: '字体',
+      theme: '主题',
+      background: '终端背景',
+      snippet: '命令片段',
+      search: '搜索',
+      history: '命令历史',
+      monitor: '监控',
+      docker: 'Docker 管理',
+      file: '文件管理',
+      ai: 'AI 助手',
+      quickCommand: '快捷命令',
+      firewall: '防火墙管理',
+      fail2ban: 'Fail2Ban 管理',
+      ports: '端口管理'
+    },
+    badges: {
+      untrustedIps: '发现 {count} 个非信任 IP',
+      authFailures: '1 小时内认证失败 {count} 次',
+      abnormalContainers: '{count} 个容器异常退出或反复重启',
+      fail2banStopped: 'Fail2Ban 服务未运行',
+      sshdOff: 'SSH 防护未启用',
+      banned: '当前封禁 {count} 个 IP',
+      transfers: '{count} 个文件正在传输'
+    }
+  },
+
   fail2ban: {
-    title: 'Fail2Ban 管理', close: '关闭 Fail2Ban 面板', connected: 'SSH 已连接', disconnected: 'SSH 未连接', serviceStatus: '服务状态', autostart: '开机启动', autostartOff: '未设置自启', protectedJails: '保护 Jail', viewRules: '点击查看规则', currentBans: '当前封禁', totalBans: '{count} 次累计封禁', totalFailures: '累计失败', fromAllJails: '来自所有 Jail', serverEnvironment: '服务器环境', installed: '已安装 {version}', notInstalled: '未安装', system: '系统', packageManager: '软件包管理器', privilege: '权限', service: '服务', lastStartError: '最近一次启动错误', serviceNotRunning: 'Fail2Ban 服务未运行', serverNotInstalled: '当前服务器未安装 Fail2Ban', startHint: '可以尝试启动服务并设置为开机自动启动。', installHint: 'MShell 会根据当前系统自动选择 apt、dnf、yum、zypper、pacman 或 apk。', startAndFix: '启动并修复', install: '一键安装', protectionRules: '防护规则', jailList: 'Jail 列表', searchPlaceholder: '搜索 Jail 或封禁 IP', bannedIpCount: '{count} 个封禁 IP', currentJail: '当前 Jail', banCount: '{count} 个封禁', noCurrentBans: '当前无封禁', currentFailures: '当前失败', totalBansLabel: '累计封禁', bannedIps: '封禁 IP', count: '{count} 个', unban: '解封', noBannedIps: '当前 Jail 没有封禁 IP', noMatches: '没有匹配的 Jail 或封禁 IP', installToView: '安装 Fail2Ban 后，这里会显示防护规则', note: 'Fail2Ban 只负责根据日志自动封禁异常来源，不会替代防火墙、SSH 密钥或云安全组。', waiting: '等待读取服务器环境', detecting: '正在检测', running: '运行中', notRunning: '未运行', sudoAvailable: '可用 sudo', insufficientPrivilege: '权限不足', subtitle: '检测服务器环境与封禁状态', notChecked: '尚未检测', justUpdated: '刚刚更新', secondsAgo: '{count} 秒前更新', detectFailed: 'Fail2Ban 检测失败', startConfirm: '将尝试启动 Fail2Ban 并设置为开机启动。确认继续吗？', installConfirm: '将在 {os} 上使用 {manager} 自动安装 Fail2Ban。确认继续吗？', startTitle: '启动 Fail2Ban', installTitle: '一键安装 Fail2Ban', continue: '继续', installFailed: 'Fail2Ban 安装失败', ready: 'Fail2Ban 已就绪', stillNotRunning: 'Fail2Ban 仍未运行，请查看服务错误并重试', unbanConfirm: '确定从 {jail} 解封 {ip} 吗？', unbanTitle: '确认解封', unbanFailed: '解封失败', unbanned: '{ip} 已解封'
+    title: 'Fail2Ban 管理', close: '关闭 Fail2Ban 面板', connected: 'SSH 已连接', disconnected: 'SSH 未连接', serviceStatus: '服务状态', autostart: '开机启动', autostartOff: '未设置自启', protectedJails: '保护 Jail', viewRules: '点击查看规则', currentBans: '当前封禁', totalBans: '{count} 次累计封禁', totalFailures: '累计失败', fromAllJails: '来自所有 Jail', serverEnvironment: '服务器环境', installed: '已安装 {version}', notInstalled: '未安装', system: '系统', packageManager: '软件包管理器', privilege: '权限', service: '服务', lastStartError: '最近一次启动错误', serviceNotRunning: 'Fail2Ban 服务未运行', serverNotInstalled: '当前服务器未安装 Fail2Ban', startHint: '可以尝试启动服务并设置为开机自动启动。', installHint: 'MShell 会根据当前系统自动选择 apt、dnf、yum、zypper、pacman 或 apk。', startAndFix: '启动并修复', install: '一键安装', protectionRules: '防护规则', jailList: 'Jail 列表', searchPlaceholder: '搜索 Jail 或封禁 IP', bannedIpCount: '{count} 个封禁 IP', currentJail: '当前 Jail', banCount: '{count} 个封禁', noCurrentBans: '当前无封禁', currentFailures: '当前失败', totalBansLabel: '累计封禁', bannedIps: '封禁 IP', count: '{count} 个', unban: '解封', noBannedIps: '当前 Jail 没有封禁 IP', noMatches: '没有匹配的 Jail 或封禁 IP', installToView: '安装 Fail2Ban 后，这里会显示防护规则', note: 'Fail2Ban 只负责根据日志自动封禁异常来源，不会替代防火墙、SSH 密钥或云安全组。', waiting: '等待读取服务器环境', detecting: '正在检测', running: '运行中', notRunning: '未运行', sudoAvailable: '可用 sudo', insufficientPrivilege: '权限不足', subtitle: '检测服务器环境与封禁状态', notChecked: '尚未检测', justUpdated: '刚刚更新', secondsAgo: '{count} 秒前更新', detectFailed: 'Fail2Ban 检测失败', startConfirm: '将尝试启动 Fail2Ban 并设置为开机启动。确认继续吗？', installConfirm: '将在 {os} 上使用 {manager} 自动安装 Fail2Ban。确认继续吗？', startTitle: '启动 Fail2Ban', installTitle: '一键安装 Fail2Ban', continue: '继续', installFailed: 'Fail2Ban 安装失败', ready: 'Fail2Ban 已就绪', stillNotRunning: 'Fail2Ban 仍未运行，请查看服务错误并重试', unbanConfirm: '确定从 {jail} 解封 {ip} 吗？', unbanTitle: '确认解封', unbanFailed: '解封失败', unbanned: '{ip} 已解封', sshProtectOn: 'SSH 防护已启用', sshProtectOff: 'SSH 防护未启用', sshProtectOffHint: '多次输错密码的来源 IP 不会被自动封禁。启用后会根据 SSH 登录日志自动封禁暴力破解来源。', enableSshProtect: '启用 SSH 防护', sshProtectSettings: 'SSH 防护设置', disableSshProtect: '停用 SSH 防护', saveAndReload: '保存并重新加载', maxRetry: '失败次数', findTime: '统计时间（分钟）', banTime: '封禁时长', whitelist: '白名单 IP', whitelistPlaceholder: '每行一个 IP 或网段，如 203.0.113.9 或 10.0.0.0/8', whitelistHint: '白名单中的来源永远不会被封禁；127.0.0.1 和 ::1 会自动加入。', addMyIp: '添加我当前的 IP（{ip}）', sshPortsHint: '封禁作用于 SSH 端口：{ports}（以 sshd 实际配置为准）', sshdRule: '{window}内失败 {retry} 次 → 封禁 {ban} · 端口 {ports}', sshdRulePreview: '同一 IP 在 {window}内登录失败 {retry} 次，将被封禁 {ban}', permanent: '永久', days: '{count} 天', hours: '{count} 小时', minutes: '{count} 分钟', selfNotWhitelisted: '你当前的 IP {ip} 不在白名单中。如果之后连续输错密码，可能会把自己封禁在服务器之外。确认继续吗？', sshProtectEnabled: 'SSH 防护已启用', sshProtectDisabled: 'SSH 防护已停用', sshProtectFailed: 'SSH 防护配置失败', attention: '请注意', disableSshConfirm: '停用后将不再自动封禁 SSH 暴力破解来源，已封禁的 IP 会被解封。确认停用吗？'
   },
   
   ports: {

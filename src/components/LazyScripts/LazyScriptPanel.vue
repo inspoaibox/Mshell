@@ -1767,6 +1767,16 @@ const saveScript = async () => {
     ElMessage.warning('请输入脚本文件名')
     return
   }
+  const fileNameKey = normalizeScriptFileName(scriptForm.fileName).toLowerCase()
+  const fileNameOwner = scripts.value.find(
+    (script) =>
+      script.id !== editingScriptId.value &&
+      normalizeScriptFileName(script.fileName || script.name).toLowerCase() === fileNameKey
+  )
+  if (fileNameOwner) {
+    ElMessage.warning(`文件名已被脚本「${fileNameOwner.name}」使用，请换一个文件名`)
+    return
+  }
   if (!scriptForm.content.trim()) {
     ElMessage.warning('请输入脚本内容')
     return

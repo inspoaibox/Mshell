@@ -736,6 +736,7 @@ const trendPoints = (key: 'cpu' | 'memory') =>
   flex-direction: column;
   height: 100%;
   background: var(--bg-primary);
+  container: monitor-panel / inline-size;
 }
 
 .server-monitor-panel.compact {
@@ -1292,7 +1293,7 @@ const trendPoints = (key: 'cpu' | 'memory') =>
   background: rgba(22, 163, 74, 0.12);
 }
 
-@media (max-width: 420px) {
+@container monitor-panel (max-width: 460px) {
   .security-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -50,6 +50,48 @@ describe('lazy script library persistence', () => {
     await reopened.initialize()
     expect(reopened.getAll()).toEqual([])
   })
+  it('renames duplicate file names on load and rejects new duplicates', async () => {
+    const path = join(storage.directory, 'lazy-scripts.json')
+    const script = (id: string, name: string, createdAt: string) => ({
+      id,
+      name,
+      fileName: 'system-info.sh',
+      content: 'echo ' + id,
+      variables: [],
+      createdAt,
+      updatedAt: createdAt
+    })
+    writeFileSync(
+      path,
+      JSON.stringify([
+        script('custom', '快速查看机器配置', '2026-08-31T00:00:00.000Z'),
+        script('builtin', '查看系统基础信息', '2026-07-03T00:00:00.000Z'),
+        script('third', '第三个', '2026-09-01T00:00:00.000Z')
+      ])
+    )
+    const manager = new LazyScriptManager()
+    await manager.initialize()
+    expect(manager.get('builtin')?.fileName).toBe('system-info.sh')
+    expect(manager.get('custom')?.fileName).toBe('system-info-2.sh')
+    expect(manager.get('third')?.fileName).toBe('system-info-3.sh')
+    const saved = JSON.parse(readFileSync(path, 'utf8'))
+    expect(saved.map((item: any) => item.fileName).sort()).toEqual([
+      'system-info-2.sh',
+      'system-info-3.sh',
+      'system-info.sh'
+    ])
+
+    await expect(
+      manager.create({ name: 'dup', fileName: 'SYSTEM-INFO.sh', content: 'echo' })
+    ).rejects.toThrow('查看系统基础信息')
+    await expect(manager.update('custom', { fileName: 'system-info.sh' })).rejects.toThrow(
+      '已被脚本'
+    )
+    await manager.update('custom', { name: '改个名字' })
+    expect(manager.get('custom')?.fileName).toBe('system-info-2.sh')
+    await manager.update('custom', { fileName: 'quick-machine-config.sh' })
+    expect(manager.get('custom')?.fileName).toBe('quick-machine-config.sh')
+  })
   it('does not overwrite a corrupt library with defaults', async () => {
     const path = join(storage.directory, 'lazy-scripts.json')
     writeFileSync(path, 'broken {')

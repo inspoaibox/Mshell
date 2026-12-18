@@ -2910,8 +2910,54 @@ export class LazyScriptManager extends BaseManager<LazyScript> {
 
     // Existing libraries belong to the user. Never infer template ownership from a filename,
     // rewrite customized templates, or resurrect deleted templates during startup.
-    if (this.removedPasswordDefaults) await this.save()
+    const renamedDuplicates = this.resolveDuplicateFileNames()
+    if (this.removedPasswordDefaults || renamedDuplicates) await this.save()
     this.initialized = true
+  }
+
+  /**
+   * 云同步按文件名区分懒人脚本，重名会导致同步时互相覆盖或丢失。
+   * 启动时保留最早创建的脚本的文件名，其余重名脚本依次改为 name-2.sh、name-3.sh。
+   */
+  private resolveDuplicateFileNames(): number {
+    const scripts = this.getAll().sort(
+      (a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id)
+    )
+    const used = new Set<string>()
+    let renamed = 0
+    for (const script of scripts) {
+      const key = script.fileName.toLowerCase()
+      if (!used.has(key)) {
+        used.add(key)
+        continue
+      }
+      const fileName = this.uniqueFileName(script.fileName, used)
+      used.add(fileName.toLowerCase())
+      this.data.set(script.id, { ...script, fileName })
+      renamed++
+    }
+    return renamed
+  }
+
+  private uniqueFileName(fileName: string, used: Set<string>): string {
+    const match = fileName.match(/^(.*?)(\.[a-zA-Z0-9]{1,8})?$/)!
+    const base = match[1] || 'script'
+    const ext = match[2] || '.sh'
+    for (let index = 2; ; index++) {
+      const candidate = `${base}-${index}${ext}`
+      if (!used.has(candidate.toLowerCase())) return candidate
+    }
+  }
+
+  /** 文件名已被其它脚本使用时抛错（不区分大小写） */
+  private assertFileNameAvailable(fileName: string, exceptId?: string): void {
+    const key = fileName.toLowerCase()
+    const owner = this.getAll().find(
+      (script) => script.id !== exceptId && script.fileName.toLowerCase() === key
+    )
+    if (owner) {
+      throw new Error(`文件名 ${fileName} 已被脚本「${owner.name}」使用，请换一个文件名`)
+    }
   }
 
   async create(data: {
@@ -2952,6 +2998,7 @@ export class LazyScriptManager extends BaseManager<LazyScript> {
       updatedAt: now
     }
 
+    this.assertFileNameAvailable(script.fileName, script.id)
     return super.create(script)
   }
 
@@ -2974,8 +3021,12 @@ export class LazyScriptManager extends BaseManager<LazyScript> {
       }
       updates.name = data.name.trim()
     }
-    if (data.fileName !== undefined || data.name !== undefined) {
+    if (data.fileName !== undefined) {
       updates.fileName = this.normalizeFileName(data.fileName || updates.name || script.name)
+      this.assertFileNameAvailable(updates.fileName, script.id)
+    } else if (data.name !== undefined) {
+      // 只改名称时保留原文件名，避免与其它脚本撞名
+      updates.fileName = script.fileName
     }
     if (data.content !== undefined && !data.content.trim()) {
       throw new Error('脚本内容不能为空')

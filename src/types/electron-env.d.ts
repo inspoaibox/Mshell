@@ -160,6 +160,11 @@ export interface ElectronAPI {
   fail2ban: {
     getOverview: (connectionId: string) => Promise<ApiResult<import('./fail2ban').Fail2BanOverview>>
     install: (connectionId: string) => Promise<ApiResult<import('./fail2ban').Fail2BanOperationResult>>
+    enableSshd: (
+      connectionId: string,
+      config: import('./fail2ban').Fail2BanSshdConfig
+    ) => Promise<ApiResult<import('./fail2ban').Fail2BanOperationResult>>
+    disableSshd: (connectionId: string) => Promise<ApiResult<import('./fail2ban').Fail2BanOperationResult>>
     unban: (
       connectionId: string,
       jail: string,

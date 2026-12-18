@@ -312,6 +312,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   fail2ban: {
     getOverview: (connectionId: string) => ipcRenderer.invoke('fail2ban:getOverview', connectionId),
     install: (connectionId: string) => ipcRenderer.invoke('fail2ban:install', connectionId),
+    enableSshd: (connectionId: string, config: unknown) =>
+      ipcRenderer.invoke('fail2ban:enableSshd', connectionId, config),
+    disableSshd: (connectionId: string) => ipcRenderer.invoke('fail2ban:disableSshd', connectionId),
     unban: (connectionId: string, jail: string, ip: string) =>
       ipcRenderer.invoke('fail2ban:unban', connectionId, jail, ip)
   },

@@ -426,8 +426,49 @@ export default {
       'app.start': 'Application Started', 'app.stop': 'Application Stopped', 'portforward.create': 'Create Port Forward', 'portforward.start': 'Start Port Forward', 'portforward.stop': 'Stop Port Forward', 'portforward.delete': 'Delete Port Forward'
     }
   },
+  toolbar: {
+    title: 'Terminal tools',
+    settings: 'Toolbar settings',
+    settingsTitle: 'Visible tools',
+    dragHint: 'Drag or use the arrows to reorder',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
+    badgesSwitch: 'Status badges',
+    badgesHint: 'Show untrusted IPs, abnormal containers, bans and transfers on the icons; checked in the background only while this tab is visible.',
+    shortcutsSwitch: 'Panel shortcuts',
+    showAll: 'Show all',
+    reset: 'Reset',
+    closeTool: 'Close {name}',
+    needsConnection: 'SSH is disconnected; available after reconnecting',
+    tools: {
+      font: 'Font',
+      theme: 'Theme',
+      background: 'Terminal background',
+      snippet: 'Snippets',
+      search: 'Search',
+      history: 'Command history',
+      monitor: 'Monitor',
+      docker: 'Docker',
+      file: 'Files',
+      ai: 'AI assistant',
+      quickCommand: 'Quick commands',
+      firewall: 'Firewall',
+      fail2ban: 'Fail2Ban',
+      ports: 'Ports'
+    },
+    badges: {
+      untrustedIps: '{count} untrusted IPs',
+      authFailures: '{count} authentication failures in the last hour',
+      abnormalContainers: '{count} containers exited abnormally or keep restarting',
+      fail2banStopped: 'Fail2Ban service is not running',
+      sshdOff: 'SSH protection is off',
+      banned: '{count} IPs currently banned',
+      transfers: '{count} files transferring'
+    }
+  },
+
   fail2ban: {
-    title: 'Fail2Ban Management', close: 'Close Fail2Ban panel', connected: 'SSH Connected', disconnected: 'SSH Disconnected', serviceStatus: 'Service Status', autostart: 'Starts on boot', autostartOff: 'Autostart not set', protectedJails: 'Protected Jails', viewRules: 'Click to view rules', currentBans: 'Current Bans', totalBans: '{count} total bans', totalFailures: 'Total Failures', fromAllJails: 'From all Jails', serverEnvironment: 'Server Environment', installed: 'Installed {version}', notInstalled: 'Not Installed', system: 'System', packageManager: 'Package Manager', privilege: 'Privilege', service: 'Service', lastStartError: 'Last startup error', serviceNotRunning: 'Fail2Ban service is not running', serverNotInstalled: 'Fail2Ban is not installed on this server', startHint: 'You can try starting the service and enabling it at boot.', installHint: 'MShell will select apt, dnf, yum, zypper, pacman, or apk for this system.', startAndFix: 'Start and Fix', install: 'Install', protectionRules: 'Protection Rules', jailList: 'Jail List', searchPlaceholder: 'Search Jails or banned IPs', bannedIpCount: '{count} banned IPs', currentJail: 'Current Jail', banCount: '{count} bans', noCurrentBans: 'No current bans', currentFailures: 'Current Failures', totalBansLabel: 'Total Bans', bannedIps: 'Banned IPs', count: '{count}', unban: 'Unban', noBannedIps: 'This Jail has no banned IPs', noMatches: 'No matching Jails or banned IPs', installToView: 'Install Fail2Ban to view protection rules', note: 'Fail2Ban automatically bans suspicious sources from logs; it does not replace firewalls, SSH keys, or cloud security groups.', waiting: 'Waiting to read server environment', detecting: 'Detecting', running: 'Running', notRunning: 'Not Running', sudoAvailable: 'sudo available', insufficientPrivilege: 'Insufficient privilege', subtitle: 'Detecting server environment and ban status', notChecked: 'Not checked yet', justUpdated: 'Updated just now', secondsAgo: '{count} seconds ago', detectFailed: 'Fail2Ban detection failed', startConfirm: 'Fail2Ban will be started and enabled at boot. Continue?', installConfirm: 'Fail2Ban will be installed on {os} using {manager}. Continue?', startTitle: 'Start Fail2Ban', installTitle: 'Install Fail2Ban', continue: 'Continue', installFailed: 'Fail2Ban installation failed', ready: 'Fail2Ban is ready', stillNotRunning: 'Fail2Ban is still not running. Check the service error and retry.', unbanConfirm: 'Unban {ip} from {jail}?', unbanTitle: 'Confirm Unban', unbanFailed: 'Unban failed', unbanned: '{ip} has been unbanned'
+    title: 'Fail2Ban Management', close: 'Close Fail2Ban panel', connected: 'SSH Connected', disconnected: 'SSH Disconnected', serviceStatus: 'Service Status', autostart: 'Starts on boot', autostartOff: 'Autostart not set', protectedJails: 'Protected Jails', viewRules: 'Click to view rules', currentBans: 'Current Bans', totalBans: '{count} total bans', totalFailures: 'Total Failures', fromAllJails: 'From all Jails', serverEnvironment: 'Server Environment', installed: 'Installed {version}', notInstalled: 'Not Installed', system: 'System', packageManager: 'Package Manager', privilege: 'Privilege', service: 'Service', lastStartError: 'Last startup error', serviceNotRunning: 'Fail2Ban service is not running', serverNotInstalled: 'Fail2Ban is not installed on this server', startHint: 'You can try starting the service and enabling it at boot.', installHint: 'MShell will select apt, dnf, yum, zypper, pacman, or apk for this system.', startAndFix: 'Start and Fix', install: 'Install', protectionRules: 'Protection Rules', jailList: 'Jail List', searchPlaceholder: 'Search Jails or banned IPs', bannedIpCount: '{count} banned IPs', currentJail: 'Current Jail', banCount: '{count} bans', noCurrentBans: 'No current bans', currentFailures: 'Current Failures', totalBansLabel: 'Total Bans', bannedIps: 'Banned IPs', count: '{count}', unban: 'Unban', noBannedIps: 'This Jail has no banned IPs', noMatches: 'No matching Jails or banned IPs', installToView: 'Install Fail2Ban to view protection rules', note: 'Fail2Ban automatically bans suspicious sources from logs; it does not replace firewalls, SSH keys, or cloud security groups.', waiting: 'Waiting to read server environment', detecting: 'Detecting', running: 'Running', notRunning: 'Not Running', sudoAvailable: 'sudo available', insufficientPrivilege: 'Insufficient privilege', subtitle: 'Detecting server environment and ban status', notChecked: 'Not checked yet', justUpdated: 'Updated just now', secondsAgo: '{count} seconds ago', detectFailed: 'Fail2Ban detection failed', startConfirm: 'Fail2Ban will be started and enabled at boot. Continue?', installConfirm: 'Fail2Ban will be installed on {os} using {manager}. Continue?', startTitle: 'Start Fail2Ban', installTitle: 'Install Fail2Ban', continue: 'Continue', installFailed: 'Fail2Ban installation failed', ready: 'Fail2Ban is ready', stillNotRunning: 'Fail2Ban is still not running. Check the service error and retry.', unbanConfirm: 'Unban {ip} from {jail}?', unbanTitle: 'Confirm Unban', unbanFailed: 'Unban failed', unbanned: '{ip} has been unbanned', sshProtectOn: 'SSH protection is on', sshProtectOff: 'SSH protection is off', sshProtectOffHint: 'Sources that repeatedly fail to log in are not banned. Enable it to ban brute-force sources based on SSH login logs.', enableSshProtect: 'Enable SSH Protection', sshProtectSettings: 'SSH Protection Settings', disableSshProtect: 'Disable SSH Protection', saveAndReload: 'Save and Reload', maxRetry: 'Max retries', findTime: 'Find time (minutes)', banTime: 'Ban time', whitelist: 'Whitelisted IPs', whitelistPlaceholder: 'One IP or network per line, e.g. 203.0.113.9 or 10.0.0.0/8', whitelistHint: 'Whitelisted sources are never banned; 127.0.0.1 and ::1 are added automatically.', addMyIp: 'Add my current IP ({ip})', sshPortsHint: 'Bans apply to SSH port(s): {ports} (from the actual sshd configuration)', sshdRule: '{retry} failures within {window} → banned for {ban} · port {ports}', sshdRulePreview: 'An IP that fails to log in {retry} times within {window} will be banned for {ban}', permanent: 'permanent', days: '{count} days', hours: '{count} hours', minutes: '{count} minutes', selfNotWhitelisted: 'Your current IP {ip} is not whitelisted. If you mistype your password repeatedly you may lock yourself out. Continue?', sshProtectEnabled: 'SSH protection enabled', sshProtectDisabled: 'SSH protection disabled', sshProtectFailed: 'Failed to configure SSH protection', attention: 'Attention', disableSshConfirm: 'SSH brute-force sources will no longer be banned automatically and currently banned IPs will be released. Disable?'
   },
   
   ports: {
