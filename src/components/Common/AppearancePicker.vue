@@ -13,9 +13,9 @@
     <div class="styles" role="radiogroup" :aria-label="t('appearance.title')">
       <label v-for="style in styles" :key="style.id" class="style-choice">
         <input v-model="appearance" type="radio" name="shell-appearance" :value="style.id" />
-        <svg class="sample" :class="style.id" viewBox="0 0 200 88" aria-hidden="true">
-          <rect width="200" height="88" fill="var(--surface)" />
-          <rect :width="style.nav" height="88" fill="var(--rail)" />
+        <svg class="sample appearance-preview" :class="`appearance-preview-${style.id}`" viewBox="0 0 200 88" aria-hidden="true">
+          <rect width="200" height="88" fill="var(--preview-surface)" />
+          <rect :width="style.nav" height="88" fill="var(--preview-rail)" />
           <rect x="6" y="6" width="8" height="8" rx="2" fill="currentColor" />
           <g v-for="n in 5" :key="n" :transform="`translate(0 ${n * 11 + 12})`">
             <rect x="7" width="6" height="6" rx="1" fill="currentColor" :opacity="n === 1 ? 1 : .35" />
@@ -26,15 +26,15 @@
             <g v-for="n in style.rows" :key="n" :transform="`translate(5 ${19 + (n-1)*style.step})`">
               <rect v-if="n === 2" width="37" :height="style.step-2" :rx="style.round" fill="currentColor" opacity=".2" />
               <circle cx="5" :cy="style.step/2-1" r="2" fill="currentColor" />
-              <rect x="11" :y="style.step/2-3" :width="n%2 ? 18 : 22" height="4" rx="1" fill="var(--ink)" opacity=".6" />
+              <rect x="11" :y="style.step/2-3" :width="n%2 ? 18 : 22" height="4" rx="1" fill="var(--preview-ink)" opacity=".6" />
             </g>
           </g>
           <g :transform="`translate(${style.nav + 48} 0)`">
             <rect y="4" width="34" height="10" :rx="style.round" fill="currentColor" opacity=".45" />
-            <rect x="37" y="4" width="29" height="10" :rx="style.round" fill="var(--ink)" opacity=".15" />
-            <rect y="17" :width="147 - style.nav" height="66" :rx="style.round" fill="#101624" />
-            <path d="M8 26l3 3-3 3m6 0h5m-11 9h28m4 0h17M8 49h43M8 63l3 3-3 3m6 0h5" stroke="#a5b6d0" stroke-width="2" fill="none" />
-            <path d="M24 29h33m-2 20h10" stroke="#71dabe" stroke-width="3" />
+            <rect x="37" y="4" width="29" height="10" :rx="style.round" fill="var(--preview-ink)" opacity=".15" />
+            <rect y="17" :width="147 - style.nav" height="66" :rx="style.round" fill="var(--preview-terminal-bg)" />
+            <path d="M8 26l3 3-3 3m6 0h5m-11 9h28m4 0h17M8 49h43M8 63l3 3-3 3m6 0h5" stroke="var(--preview-terminal-text)" stroke-width="2" fill="none" />
+            <path d="M24 29h33m-2 20h10" stroke="var(--preview-terminal-accent)" stroke-width="3" />
           </g>
         </svg>
         <span class="style-name">{{ t(`appearance.${style.id}`) }}
@@ -89,16 +89,8 @@ label:has(:focus-visible) { outline: 2px solid var(--primary-color); outline-off
 .style-detail, p { font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
 .style-detail { margin-inline: 2px; }
 p { margin-top: 12px; }
-.sample { width: 100%; border-radius: var(--radius-sm); --ink: #b9c4d4; }
-.modern { --surface: #25334a; --rail: #18243a; color: #38bdf8; }
-.terminal { --surface: #132724; --rail: #071614; color: #48e6b1; }
-.minimal { --surface: #382f24; --rail: #231e18; color: #e5ae6c; }
-.aurora { --surface: #303457; --rail: #222442; color: #aaaaff; }
-html.light-theme .sample { --ink: #42506b; }
-html.light-theme .modern { --surface: #e5eef9; --rail: #cddff4; color: #0369a1; }
-html.light-theme .terminal { --surface: #e5f3ea; --rail: #cee6d9; color: #047857; }
-html.light-theme .minimal { --surface: #eee5d1; --rail: #e1d3b6; color: #765735; }
-html.light-theme .aurora { --surface: #ececff; --rail: #d6d8ff; color: #6258e8; }
+/* 预览色板（--preview-*）在 styles/variables.css 的"外观选择器预览色板"中按外观 × 模式定义 */
+.sample { width: 100%; border-radius: var(--radius-sm); color: var(--preview-accent); }
 @media (hover: hover) and (pointer: fine) {
   .style-choice:hover { border-color: var(--primary-color); }
   .mode:hover { color: var(--text-primary); }

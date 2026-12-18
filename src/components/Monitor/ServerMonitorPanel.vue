@@ -1021,28 +1021,18 @@ const trendPoints = (key: 'cpu' | 'memory') =>
 }
 
 :global(:root.app-appearance-terminal .server-monitor-panel) {
-  --monitor-card-bg: #020404;
-  --monitor-card-bg-soft: #07100f;
-  --monitor-card-border: var(--terminal-line);
-  --monitor-text: #d7f7ec;
-  --monitor-muted: #91b9ad;
-  --monitor-dim: #6f9288;
-  --monitor-strong: #b9fbe3;
-  --monitor-track: rgba(215, 247, 236, 0.16);
+  /* 深色/浅色取值见 variables.css 的 --terminal-console-* */
+  --monitor-card-bg: var(--terminal-console-bg);
+  --monitor-card-bg-soft: var(--terminal-console-bg-soft);
+  --monitor-card-border: var(--terminal-console-border);
+  --monitor-text: var(--terminal-console-text);
+  --monitor-muted: var(--terminal-console-muted);
+  --monitor-dim: var(--terminal-console-dim);
+  --monitor-strong: var(--terminal-console-strong);
+  --monitor-track: var(--terminal-console-track);
 
   background: var(--bg-main);
   color: var(--text-primary);
-}
-
-:global(:root.light-theme.app-appearance-terminal .server-monitor-panel) {
-  --monitor-card-bg: #03110d;
-  --monitor-card-bg-soft: #071a14;
-  --monitor-card-border: rgba(var(--primary-color-rgb), 0.34);
-  --monitor-text: #d9fff0;
-  --monitor-muted: #9ccfbc;
-  --monitor-dim: #76a493;
-  --monitor-strong: #bfffe9;
-  --monitor-track: rgba(217, 255, 240, 0.18);
 }
 
 :global(:root.app-appearance-terminal .server-monitor-panel .monitor-header) {

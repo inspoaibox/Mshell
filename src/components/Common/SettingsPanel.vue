@@ -3527,7 +3527,8 @@ const testShortcuts = () => {
 }
 
 html.light-theme.app-appearance-modern .settings-panel .settings-heading .el-button--primary {
-  background: #0369a1 !important;
+  /* 现代浅色的 --primary-hover（#0369a1），白字对比度高于 --primary-color */
+  background: var(--primary-hover) !important;
 }
 
 /* 内容区域 */

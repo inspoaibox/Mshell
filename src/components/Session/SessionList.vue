@@ -1361,7 +1361,7 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
   border-radius: 0 !important;
   box-shadow:
     0 0 0 1px var(--border-color) inset,
-    inset 2px 2px 0 rgba(0, 0, 0, 0.16) !important;
+    inset 2px 2px 0 rgba(var(--minimal-bevel-shade-rgb), 0.16) !important;
   font-family: var(--font-mono);
 }
 

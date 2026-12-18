@@ -1181,7 +1181,7 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-terminal .no-variables,
 :root.app-appearance-terminal .cron-explain,
 :root.app-appearance-terminal .examples {
-  background: var(--terminal-sunken-bg) !important;
+  background: var(--surface-sunken) !important;
   border-color: var(--border-medium) !important;
 }
 
@@ -1324,37 +1324,24 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-terminal .el-popper,
 :root.app-appearance-terminal .el-select__popper,
 :root.app-appearance-terminal .el-dropdown__popper {
-  background: var(--bg-secondary) !important;
+  background: var(--surface-overlay) !important;
   border: 1px solid var(--border-strong) !important;
   color: var(--text-primary) !important;
   box-shadow: 0 0 0 1px rgba(var(--primary-color-rgb), 0.05) !important;
 }
 
 :root.app-appearance-terminal .el-popper.is-dark {
-  --el-popper-bg-color-dark: #020404;
-  --el-fill-color-blank: #020404;
-  background: #020404 !important;
-  border-color: var(--terminal-line) !important;
-  color: #b9fbe3 !important;
+  --el-popper-bg-color-dark: var(--terminal-tooltip-bg);
+  --el-fill-color-blank: var(--terminal-tooltip-bg);
+  background: var(--terminal-tooltip-bg) !important;
+  border-color: var(--terminal-tooltip-border) !important;
+  color: var(--terminal-tooltip-text) !important;
   font-family: var(--font-mono);
 }
 
-:root.light-theme.app-appearance-terminal .el-popper.is-dark {
-  --el-popper-bg-color-dark: #07140f;
-  --el-fill-color-blank: #07140f;
-  background: #07140f !important;
-  border-color: rgba(var(--primary-color-rgb), 0.42) !important;
-  color: #d7ffef !important;
-}
-
 :root.app-appearance-terminal .el-popper.is-dark > .el-popper__arrow::before {
-  background: #020404 !important;
-  border-color: var(--terminal-line) !important;
-}
-
-:root.light-theme.app-appearance-terminal .el-popper.is-dark > .el-popper__arrow::before {
-  background: #07140f !important;
-  border-color: rgba(var(--primary-color-rgb), 0.42) !important;
+  background: var(--terminal-tooltip-bg) !important;
+  border-color: var(--terminal-tooltip-border) !important;
 }
 
 :root.app-appearance-terminal .el-select-dropdown__item,
@@ -1369,8 +1356,9 @@ h5, h6 { font-size: var(--text-sm); }
   color: var(--primary-color) !important;
 }
 
-:root.light-theme.app-appearance-terminal .terminal-panel {
-  background: var(--terminal-shell-bg) !important;
+/* 终端外框：深色为 --bg-main，浅色为 --terminal-shell-bg（见 variables.css --surface-terminal-frame） */
+:root.app-appearance-terminal .terminal-panel {
+  background: var(--surface-terminal-frame) !important;
 }
 
 /* 复古外观 */
@@ -1414,12 +1402,12 @@ h5, h6 { font-size: var(--text-sm); }
 
 :root.app-appearance-minimal .app-header {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent),
+    linear-gradient(180deg, rgba(var(--minimal-bevel-highlight-rgb), 0.035), transparent),
     var(--minimal-shell-header) !important;
   border-bottom: 1px solid var(--border-strong) !important;
   box-shadow:
     inset 0 -1px 0 rgba(var(--primary-color-rgb), 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+    inset 0 1px 0 rgba(var(--minimal-bevel-highlight-rgb), 0.04) !important;
 }
 
 :root.app-appearance-minimal .sidebar {
@@ -1695,8 +1683,8 @@ h5, h6 { font-size: var(--text-sm); }
   min-height: 28px;
   border-radius: 0 !important;
   box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.05),
-    inset -1px -1px 0 rgba(0, 0, 0, 0.22) !important;
+    inset 1px 1px 0 rgba(var(--minimal-bevel-highlight-rgb), 0.05),
+    inset -1px -1px 0 rgba(var(--minimal-bevel-shade-rgb), 0.22) !important;
   font-family: var(--font-mono);
   font-weight: 500;
   /* 默认按钮通过变量生效（基础规则带 !important，直接写属性会被压住） */
@@ -1742,7 +1730,7 @@ h5, h6 { font-size: var(--text-sm); }
   border-radius: 0 !important;
   box-shadow:
     0 0 0 1px var(--border-color) inset,
-    inset 2px 2px 0 rgba(0, 0, 0, 0.16) !important;
+    inset 2px 2px 0 rgba(var(--minimal-bevel-shade-rgb), 0.16) !important;
   background: var(--bg-secondary) !important;
   font-family: var(--font-mono);
 }
@@ -1760,10 +1748,10 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-minimal .el-dropdown__popper {
   border-radius: 0 !important;
   border: 1px solid var(--border-strong) !important;
-  background: var(--minimal-shell-panel) !important;
+  background: var(--surface-overlay) !important;
   box-shadow:
     inset 0 0 0 1px rgba(var(--primary-color-rgb), 0.04),
-    0 10px 24px rgba(0, 0, 0, 0.22) !important;
+    0 10px 24px rgba(var(--minimal-bevel-shade-rgb), 0.22) !important;
 }
 
 :root.app-appearance-minimal .el-dialog__header,
@@ -2021,7 +2009,7 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-aurora body {
   background:
     radial-gradient(circle at 12% 0%, rgba(var(--primary-color-rgb), 0.12), transparent 28%),
-    radial-gradient(circle at 88% 16%, rgba(255, 114, 200, 0.08), transparent 24%),
+    radial-gradient(circle at 88% 16%, rgba(var(--aurora-ambient-pink-rgb), 0.08), transparent 24%),
     var(--bg-main);
 }
 
@@ -2047,21 +2035,11 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-aurora .sidebar {
-  background:
-    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.16), transparent 170px),
-    linear-gradient(160deg, rgba(var(--accent-color-rgb), 0.04), transparent 42%),
-    rgba(10, 13, 27, 0.88) !important;
+  background: var(--aurora-sidebar-glow), var(--aurora-sidebar-bg) !important;
   border-right: 1px solid var(--glass-border) !important;
-  box-shadow: 14px 0 44px rgba(3, 5, 15, 0.2), inset -1px 0 0 rgba(255, 255, 255, 0.035) !important;
+  box-shadow: var(--aurora-sidebar-shadow) !important;
   backdrop-filter: blur(24px) !important;
   -webkit-backdrop-filter: blur(24px) !important;
-}
-
-:root.light-theme.app-appearance-aurora .sidebar {
-  background:
-    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.12), transparent 180px),
-    rgba(251, 251, 255, 0.86) !important;
-  box-shadow: 10px 0 32px rgba(54, 63, 125, 0.08) !important;
 }
 
 :root.app-appearance-aurora .sidebar-header {
@@ -2069,7 +2047,7 @@ h5, h6 { font-size: var(--text-sm); }
   justify-content: flex-start !important;
   gap: 11px !important;
   border-bottom: 1px solid var(--glass-border) !important;
-  background: rgba(255, 255, 255, 0.025) !important;
+  background: rgba(var(--aurora-highlight-rgb), 0.025) !important;
 }
 
 :root.app-appearance-aurora .sidebar-brand,
@@ -2107,7 +2085,7 @@ h5, h6 { font-size: var(--text-sm); }
   border-radius: 12px !important;
   background: linear-gradient(145deg, rgba(var(--primary-color-rgb), 0.24), rgba(var(--accent-color-rgb), 0.12)) !important;
   border: 1px solid var(--glass-border-hover);
-  box-shadow: 0 8px 24px rgba(var(--primary-color-rgb), 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: 0 8px 24px rgba(var(--primary-color-rgb), 0.16), inset 0 0 0 1px rgba(var(--aurora-highlight-rgb), 0.06);
 }
 
 :root.app-appearance-aurora .logo-image {
@@ -2200,7 +2178,7 @@ h5, h6 { font-size: var(--text-sm); }
 
 :root.app-appearance-aurora .about-button {
   color: var(--text-tertiary) !important;
-  background: rgba(255, 255, 255, 0.025) !important;
+  background: rgba(var(--aurora-highlight-rgb), 0.025) !important;
 }
 
 :root.app-appearance-aurora .app-main,
@@ -2214,15 +2192,11 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-aurora .app-header {
   position: relative;
   padding: 0 22px !important;
-  background: rgba(8, 10, 20, 0.68) !important;
+  background: var(--aurora-header-bg) !important;
   border-bottom: 1px solid var(--glass-border) !important;
-  box-shadow: 0 10px 30px rgba(3, 5, 15, 0.14) !important;
+  box-shadow: 0 10px 30px rgba(var(--aurora-deep-shadow-rgb), 0.14) !important;
   backdrop-filter: blur(22px) !important;
   -webkit-backdrop-filter: blur(22px) !important;
-}
-
-:root.light-theme.app-appearance-aurora .app-header {
-  background: rgba(251, 251, 255, 0.72) !important;
 }
 
 :root.app-appearance-aurora .app-header::after {
@@ -2250,7 +2224,7 @@ h5, h6 { font-size: var(--text-sm); }
   border-left: none !important;
   border-radius: 0 10px 10px 0 !important;
   background: var(--bg-tertiary) !important;
-  box-shadow: 8px 0 20px rgba(3, 5, 15, 0.18);
+  box-shadow: 8px 0 20px rgba(var(--aurora-deep-shadow-rgb), 0.18);
 }
 
 :root.app-appearance-aurora .session-panel-toggle.collapsed {
@@ -2260,15 +2234,18 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-aurora .sessions-panel {
-  background: linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.075), transparent 220px), rgba(14, 17, 32, 0.72) !important;
+  background: linear-gradient(180deg, rgba(var(--primary-color-rgb), var(--aurora-sessions-tint)), transparent 220px), var(--aurora-sessions-bg) !important;
   border-right: 1px solid var(--glass-border) !important;
-  box-shadow: 12px 0 40px rgba(3, 5, 15, 0.14) !important;
+  box-shadow: 12px 0 40px rgba(var(--aurora-deep-shadow-rgb), 0.14) !important;
   backdrop-filter: blur(22px) !important;
   -webkit-backdrop-filter: blur(22px) !important;
 }
 
+/* 会话面板元素同时带 .glass-panel，后面的玻璃面板规则优先级相同、位置更后，
+   深色模式下上面的背景、阴影、模糊实际都被它覆盖；浅色模式靠这条更高优先级的规则保留带色调的底色。
+   两种模式效果不一致是现状，第 3 阶段用 @layer 理顺优先级时再统一，这里只做变量化。 */
 :root.light-theme.app-appearance-aurora .sessions-panel {
-  background: linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.07), transparent 220px), rgba(251, 251, 255, 0.76) !important;
+  background: linear-gradient(180deg, rgba(var(--primary-color-rgb), var(--aurora-sessions-tint)), transparent 220px), var(--aurora-sessions-bg) !important;
 }
 
 :root.app-appearance-aurora .panel-header,
@@ -2276,17 +2253,9 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-aurora .browser-header,
 :root.app-appearance-aurora .session-list-header,
 :root.app-appearance-aurora .premium-tabs .el-tabs__header {
-  background: linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.1), transparent 60%), rgba(14, 17, 32, 0.52) !important;
+  background: linear-gradient(90deg, rgba(var(--primary-color-rgb), var(--aurora-panel-header-tint)), transparent 60%), var(--aurora-panel-header-bg) !important;
   border-bottom: 1px solid var(--glass-border) !important;
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.025) !important;
-}
-
-:root.light-theme.app-appearance-aurora .panel-header,
-:root.light-theme.app-appearance-aurora .terminal-header,
-:root.light-theme.app-appearance-aurora .browser-header,
-:root.light-theme.app-appearance-aurora .session-list-header,
-:root.light-theme.app-appearance-aurora .premium-tabs .el-tabs__header {
-  background: linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.09), transparent 60%), rgba(251, 251, 255, 0.7) !important;
+  box-shadow: inset 0 -1px 0 rgba(var(--aurora-highlight-rgb), 0.025) !important;
 }
 
 :root.app-appearance-aurora .glass,
@@ -2389,26 +2358,8 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-aurora .restore-options {
   border-color: var(--glass-border) !important;
   border-radius: 14px !important;
-  background: rgba(20, 25, 42, 0.56) !important;
-  box-shadow: 0 8px 22px rgba(3, 5, 15, 0.1) !important;
-}
-
-:root.light-theme.app-appearance-aurora .group-item,
-:root.light-theme.app-appearance-aurora .session-card,
-:root.light-theme.app-appearance-aurora .file-browser,
-:root.light-theme.app-appearance-aurora .shortcut-item,
-:root.light-theme.app-appearance-aurora .theme-item,
-:root.light-theme.app-appearance-aurora .snippet-item,
-:root.light-theme.app-appearance-aurora .stat-card,
-:root.light-theme.app-appearance-aurora .metric-card,
-:root.light-theme.app-appearance-aurora .status-card,
-:root.light-theme.app-appearance-aurora .command-block,
-:root.light-theme.app-appearance-aurora .command-preview,
-:root.light-theme.app-appearance-aurora .variables-form,
-:root.light-theme.app-appearance-aurora .final-command,
-:root.light-theme.app-appearance-aurora .restore-options {
-  background: rgba(255, 255, 255, 0.7) !important;
-  box-shadow: 0 8px 22px rgba(54, 63, 125, 0.07) !important;
+  background: var(--aurora-card-bg) !important;
+  box-shadow: var(--aurora-card-shadow) !important;
 }
 
 :root.app-appearance-aurora .session-card {
@@ -2421,7 +2372,7 @@ h5, h6 { font-size: var(--text-sm); }
   transform: translateY(-1px) !important;
   border-color: rgba(var(--primary-color-rgb), 0.42) !important;
   background: linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.13), rgba(var(--accent-color-rgb), 0.04)) !important;
-  box-shadow: 0 10px 24px rgba(3, 5, 15, 0.22) !important;
+  box-shadow: 0 10px 24px rgba(var(--aurora-deep-shadow-rgb), 0.22) !important;
 }
 
 :root.app-appearance-aurora .session-card:active {
@@ -2468,15 +2419,8 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-aurora .el-input-number .el-input__wrapper {
   border-radius: 10px !important;
   border: 1px solid var(--input-border) !important;
-  background: rgba(20, 25, 42, 0.64) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
-}
-
-:root.light-theme.app-appearance-aurora .el-input__wrapper,
-:root.light-theme.app-appearance-aurora .el-select__wrapper,
-:root.light-theme.app-appearance-aurora .el-textarea__inner,
-:root.light-theme.app-appearance-aurora .el-input-number .el-input__wrapper {
-  background: rgba(255, 255, 255, 0.78) !important;
+  background: var(--aurora-input-bg) !important;
+  box-shadow: inset 0 1px 0 rgba(var(--aurora-highlight-rgb), 0.035) !important;
 }
 
 :root.app-appearance-aurora .el-input__wrapper.is-focus,
@@ -2493,18 +2437,10 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-aurora .el-dropdown__popper {
   border: 1px solid var(--glass-border-hover) !important;
   border-radius: 16px !important;
-  background: rgba(14, 17, 32, 0.92) !important;
+  background: var(--surface-overlay) !important;
   box-shadow: var(--shadow-xl) !important;
   backdrop-filter: blur(24px) !important;
   -webkit-backdrop-filter: blur(24px) !important;
-}
-
-:root.light-theme.app-appearance-aurora .el-dialog,
-:root.light-theme.app-appearance-aurora .el-message-box,
-:root.light-theme.app-appearance-aurora .el-popper:not(.is-dark),
-:root.light-theme.app-appearance-aurora .el-select__popper,
-:root.light-theme.app-appearance-aurora .el-dropdown__popper {
-  background: rgba(255, 255, 255, 0.94) !important;
 }
 
 /* 深色 tooltip（.el-popper.is-dark）：Element Plus 用 --el-bg-color 作文字色，
@@ -2564,19 +2500,11 @@ h5, h6 { font-size: var(--text-sm); }
   min-width: 26px !important;
   min-height: 26px !important;
   padding: 0 !important;
-  border: 1px solid rgba(var(--primary-color-rgb), 0.28) !important;
+  border: 1px solid var(--aurora-tool-border) !important;
   border-radius: 9px !important;
-  background: linear-gradient(145deg, rgba(var(--primary-color-rgb), 0.2), rgba(var(--accent-color-rgb), 0.09)) !important;
-  color: var(--text-primary) !important;
-  box-shadow: 0 3px 10px rgba(3, 5, 15, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-}
-
-:root.light-theme.app-appearance-aurora .terminal-header .action-btn,
-:root.light-theme.app-appearance-aurora .terminal-header .header-actions .el-dropdown .el-button {
-  border-color: rgba(var(--primary-color-rgb), 0.24) !important;
-  background: linear-gradient(145deg, rgba(var(--primary-color-rgb), 0.12), rgba(var(--accent-color-rgb), 0.08)) !important;
-  color: #363b68 !important;
-  box-shadow: 0 3px 10px rgba(54, 63, 125, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+  background: linear-gradient(145deg, rgba(var(--primary-color-rgb), var(--aurora-tool-tint)), rgba(var(--accent-color-rgb), var(--aurora-tool-accent-tint))) !important;
+  color: var(--aurora-tool-color) !important;
+  box-shadow: var(--aurora-tool-shadow) !important;
 }
 
 :root.app-appearance-aurora .terminal-header .action-btn:hover,
@@ -2592,14 +2520,14 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-aurora .terminal-header .action-btn.is-active {
   border-color: var(--accent-color) !important;
   background: linear-gradient(145deg, var(--primary-color), var(--accent-color)) !important;
-  color: #0b1020 !important;
+  color: var(--aurora-tool-active-color) !important;
   box-shadow: 0 0 0 2px rgba(var(--accent-color-rgb), 0.16), 0 7px 18px rgba(var(--primary-color-rgb), 0.3) !important;
 }
 
 :root.app-appearance-aurora .terminal-header .action-btn .el-icon,
 :root.app-appearance-aurora .terminal-header .header-actions .el-dropdown .el-icon {
   color: currentColor !important;
-  filter: drop-shadow(0 1px 2px rgba(3, 5, 15, 0.22));
+  filter: drop-shadow(0 1px 2px rgba(var(--aurora-deep-shadow-rgb), 0.22));
 }
 
 :root.app-appearance-aurora .terminal-header .copy-host-btn {

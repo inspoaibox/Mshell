@@ -69,7 +69,7 @@
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
-  --shadow-glow: 0 0 20px rgba(14, 165, 233, 0.3);
+  --shadow-glow: 0 0 20px rgba(var(--accent-glow-rgb), 0.3);
 
   /* 间距系统 - 8px基准 */
   --spacing-xs: 4px;
@@ -114,6 +114,31 @@
   /* 主色上的文字色（主按钮等），各外观 × 模式单独取值 */
   --on-primary: #ffffff;
   --accent-color-rgb: 99, 102, 241;
+
+  /* ===== 语义变量 =====
+     8 个"外观 × 模式"组合（本块 = 现代 · 深色）都在各自的块里完整赋值，不依赖其它块的层叠。
+     外观规则和组件优先使用这些名字；旧名字（--bg-*、--border-*、--glass-*）继续可用，
+     语义变量是它们的别名。完整性和对比度由 src/styles/__tests__/appearance-contrast.test.ts 校验。
+       --surface-app            应用底色（主内容区）
+       --surface-panel          侧栏、会话列表等面板
+       --surface-raised         卡片、悬浮元素
+       --surface-sunken         凹陷区域（输入区、提示块）
+       --surface-overlay        弹层、下拉菜单、对话框
+       --surface-terminal-frame 终端外框（终端内部跟随终端配色方案）
+       --line-subtle / -default / -strong  细线 / 常规边框 / 强调边框
+       --focus-ring             键盘焦点轮廓色
+       --accent-glow-rgb        发光阴影的 RGB 三元组 */
+  --surface-app: var(--bg-main);
+  --surface-panel: var(--bg-secondary);
+  --surface-raised: var(--bg-elevated);
+  --surface-sunken: var(--bg-main);
+  --surface-overlay: var(--bg-elevated);
+  --surface-terminal-frame: var(--bg-main);
+  --line-subtle: var(--border-light);
+  --line-default: var(--border-color);
+  --line-strong: var(--border-strong);
+  --focus-ring: var(--primary-color);
+  --accent-glow-rgb: 14, 165, 233;
 
   /* 默认按钮配色 --app-button-bg / -border / -color / -hover-bg / -hover-border / -hover-color
      不在这里定义：main.css 的基础规则带回退值（--bg-tertiary 等），
@@ -189,6 +214,22 @@
   --accent-hover: #4338ca;
   --on-primary: #ffffff;
 
+  /* 语义变量（现代 · 浅色），含义见 :root */
+  --surface-app: var(--bg-main);
+  --surface-panel: var(--bg-secondary);
+  --surface-raised: var(--bg-elevated);
+  --surface-sunken: var(--bg-tertiary);
+  --surface-overlay: var(--bg-elevated);
+  --surface-terminal-frame: var(--bg-main);
+  --line-subtle: var(--border-light);
+  --line-default: var(--border-color);
+  /* --border-strong（黑 12%）对底色只有约 1.3:1，强调边框用 Slate 400，
+     暂未被现有规则使用，第 3 阶段迁移时生效 */
+  --line-strong: #94a3b8;
+  --focus-ring: var(--primary-color);
+  /* 浅色发光沿用深色品牌蓝（现状如此） */
+  --accent-glow-rgb: 14, 165, 233;
+
   /* 背景色 - 浅色 */
   --bg-main: #f8fafc;
   --bg-primary: var(--bg-main);
@@ -230,7 +271,9 @@
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  --shadow-glow: 0 0 15px rgba(14, 165, 233, 0.2);
+  /* 以前没有在浅色块赋值，实际沿用的是深色值；这里显式写出，保持现状 */
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 0 15px rgba(var(--accent-glow-rgb), 0.2);
 
   /* Element Plus 覆盖 */
   --el-color-primary: var(--primary-color);
@@ -275,6 +318,32 @@
   --terminal-card-bg: #060909;
   --terminal-table-header-bg: #0a0f10;
   --terminal-chip-text: #b9fbe3;
+  /* 深色提示框（.el-popper.is-dark）：两种模式都是深底浅字 */
+  --terminal-tooltip-bg: #020404;
+  --terminal-tooltip-text: #b9fbe3;
+  --terminal-tooltip-border: var(--terminal-line);
+  /* 服务器监控卡片的"控制台"配色：两种模式都是深底浅字（ServerMonitorPanel.vue 的 --monitor-*） */
+  --terminal-console-bg: #020404;
+  --terminal-console-bg-soft: #07100f;
+  --terminal-console-border: var(--terminal-line);
+  --terminal-console-text: #d7f7ec;
+  --terminal-console-muted: #91b9ad;
+  --terminal-console-dim: #6f9288;
+  --terminal-console-strong: #b9fbe3;
+  --terminal-console-track: rgba(215, 247, 236, 0.16);
+
+  /* 语义变量（简洁 · 深色），含义见 :root */
+  --surface-app: var(--terminal-shell-bg);
+  --surface-panel: var(--bg-main);
+  --surface-raised: var(--bg-elevated);
+  --surface-sunken: var(--terminal-sunken-bg);
+  --surface-overlay: var(--bg-secondary);
+  --surface-terminal-frame: var(--bg-main);
+  --line-subtle: var(--border-light);
+  --line-default: var(--border-color);
+  --line-strong: var(--border-strong);
+  --focus-ring: var(--primary-color);
+  --accent-glow-rgb: var(--primary-color-rgb);
 
   --bg-main: #050708;
   --bg-primary: var(--bg-main);
@@ -355,7 +424,31 @@
   --terminal-card-bg: #fbfdfb;
   --terminal-table-header-bg: #e3ebe6;
   --terminal-chip-text: #065f46;
+  --terminal-tooltip-bg: #07140f;
+  --terminal-tooltip-text: #d7ffef;
+  --terminal-tooltip-border: rgba(var(--primary-color-rgb), 0.42);
+  --terminal-console-bg: #03110d;
+  --terminal-console-bg-soft: #071a14;
+  --terminal-console-border: rgba(var(--primary-color-rgb), 0.34);
+  --terminal-console-text: #d9fff0;
+  --terminal-console-muted: #9ccfbc;
+  --terminal-console-dim: #76a493;
+  --terminal-console-strong: #bfffe9;
+  --terminal-console-track: rgba(217, 255, 240, 0.18);
   --input-border: var(--border-color);
+
+  /* 语义变量（简洁 · 浅色），含义见 :root */
+  --surface-app: var(--terminal-shell-bg);
+  --surface-panel: var(--bg-main);
+  --surface-raised: var(--bg-elevated);
+  --surface-sunken: var(--terminal-sunken-bg);
+  --surface-overlay: var(--bg-secondary);
+  --surface-terminal-frame: var(--terminal-shell-bg);
+  --line-subtle: var(--border-light);
+  --line-default: var(--border-color);
+  --line-strong: var(--border-strong);
+  --focus-ring: var(--primary-color);
+  --accent-glow-rgb: var(--primary-color-rgb);
 
   --bg-main: #eef3ef;
   --bg-primary: var(--bg-main);
@@ -432,6 +525,22 @@
   --minimal-shell-panel-hover: #262319;
   --minimal-shell-active: #282014;
   --minimal-terminal-bg: #0a0b09;
+  /* 单像素斜面（凸起按钮、凹陷输入框、标题栏高光）：两种模式相同 */
+  --minimal-bevel-highlight-rgb: 255, 255, 255;
+  --minimal-bevel-shade-rgb: 0, 0, 0;
+
+  /* 语义变量（复古 · 深色），含义见 :root */
+  --surface-app: var(--bg-main);
+  --surface-panel: var(--minimal-shell-panel);
+  --surface-raised: var(--bg-elevated);
+  --surface-sunken: var(--minimal-shell-bg);
+  --surface-overlay: var(--minimal-shell-panel);
+  --surface-terminal-frame: var(--minimal-shell-panel);
+  --line-subtle: var(--border-light);
+  --line-default: var(--border-color);
+  --line-strong: var(--border-strong);
+  --focus-ring: var(--primary-color);
+  --accent-glow-rgb: var(--primary-color-rgb);
 
   --glass-bg: var(--bg-secondary);
   --glass-bg-light: var(--bg-tertiary);
@@ -513,6 +622,21 @@
   --minimal-shell-panel-hover: #d2c4ab;
   --minimal-shell-active: #e6d7b8;
   --minimal-terminal-bg: #faf4e7;
+  --minimal-bevel-highlight-rgb: 255, 255, 255;
+  --minimal-bevel-shade-rgb: 0, 0, 0;
+
+  /* 语义变量（复古 · 浅色），含义见 :root */
+  --surface-app: var(--bg-main);
+  --surface-panel: var(--minimal-shell-panel);
+  --surface-raised: var(--bg-elevated);
+  --surface-sunken: var(--minimal-shell-bg);
+  --surface-overlay: var(--minimal-shell-panel);
+  --surface-terminal-frame: var(--minimal-shell-panel);
+  --line-subtle: var(--border-light);
+  --line-default: var(--border-color);
+  --line-strong: var(--border-strong);
+  --focus-ring: var(--primary-color);
+  --accent-glow-rgb: var(--primary-color-rgb);
 
   --glass-bg: var(--bg-secondary);
   --glass-bg-light: var(--bg-tertiary);
@@ -530,6 +654,12 @@
   --border-medium: #9e8d70;
   --border-strong: #7f6e53;
   --input-border: var(--border-color);
+
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-glow: none;
 }
 
 /* 极光外观：深色玻璃面板、靛青/薄荷渐变和柔和的环境光，偏现代 SaaS 工作台 */
@@ -556,7 +686,45 @@
   --aurora-pane-bg: rgba(14, 17, 32, 0.66);
   --aurora-pane-header-bg: rgba(27, 33, 64, 0.56);
   --aurora-toolbar-hover-color: #ffffff;
+  /* 玻璃面板底色：深色/浅色各一个值，main.css 不再为浅色单独写覆盖规则 */
+  --aurora-sidebar-bg: rgba(10, 13, 27, 0.88);
+  --aurora-sidebar-glow:
+    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.16), transparent 170px),
+    linear-gradient(160deg, rgba(var(--accent-color-rgb), 0.04), transparent 42%);
+  --aurora-sidebar-shadow: 14px 0 44px rgba(3, 5, 15, 0.2), inset -1px 0 0 rgba(255, 255, 255, 0.035);
+  --aurora-header-bg: rgba(8, 10, 20, 0.68);
+  --aurora-sessions-bg: rgba(14, 17, 32, 0.72);
+  --aurora-sessions-tint: 0.075;
+  --aurora-panel-header-bg: rgba(14, 17, 32, 0.52);
+  --aurora-panel-header-tint: 0.1;
+  --aurora-card-bg: rgba(20, 25, 42, 0.56);
+  --aurora-card-shadow: 0 8px 22px rgba(3, 5, 15, 0.1);
+  --aurora-input-bg: rgba(20, 25, 42, 0.64);
+  /* 终端工具栏按钮 */
+  --aurora-tool-border: rgba(var(--primary-color-rgb), 0.28);
+  --aurora-tool-tint: 0.2;
+  --aurora-tool-accent-tint: 0.09;
+  --aurora-tool-color: var(--text-primary);
+  --aurora-tool-shadow: 0 3px 10px rgba(3, 5, 15, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  /* 以下几项两种模式相同（现状如此）：激活按钮文字、高光、深色阴影、背景里的粉色环境光 */
+  --aurora-tool-active-color: #0b1020;
+  --aurora-highlight-rgb: 255, 255, 255;
+  --aurora-deep-shadow-rgb: 3, 5, 15;
+  --aurora-ambient-pink-rgb: 255, 114, 200;
   --input-border: var(--glass-border);
+
+  /* 语义变量（极光 · 深色），含义见 :root */
+  --surface-app: var(--bg-main);
+  --surface-panel: var(--glass-bg);
+  --surface-raised: var(--bg-elevated);
+  --surface-sunken: var(--aurora-input-bg);
+  --surface-overlay: rgba(14, 17, 32, 0.92);
+  --surface-terminal-frame: var(--bg-main);
+  --line-subtle: var(--border-light);
+  --line-default: var(--border-color);
+  --line-strong: var(--border-strong);
+  --focus-ring: var(--primary-color);
+  --accent-glow-rgb: var(--primary-color-rgb);
 
   --bg-main: #080a14;
   --bg-primary: var(--bg-main);
@@ -586,7 +754,7 @@
   --shadow-md: 0 10px 26px rgba(3, 5, 15, 0.3);
   --shadow-lg: 0 18px 46px rgba(3, 5, 15, 0.42);
   --shadow-xl: 0 28px 72px rgba(3, 5, 15, 0.54);
-  --shadow-glow: 0 0 28px rgba(139, 140, 255, 0.24);
+  --shadow-glow: 0 0 28px rgba(var(--accent-glow-rgb), 0.24);
 
   --radius-xs: 6px;
   --radius-sm: 8px;
@@ -626,6 +794,41 @@
   --aurora-pane-bg: rgba(255, 255, 255, 0.74);
   --aurora-pane-header-bg: rgba(238, 240, 255, 0.86);
   --aurora-toolbar-hover-color: #1b1f4a;
+  --aurora-sidebar-bg: rgba(251, 251, 255, 0.86);
+  --aurora-sidebar-glow: linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.12), transparent 180px);
+  --aurora-sidebar-shadow: 10px 0 32px rgba(54, 63, 125, 0.08);
+  --aurora-header-bg: rgba(251, 251, 255, 0.72);
+  --aurora-sessions-bg: rgba(251, 251, 255, 0.76);
+  --aurora-sessions-tint: 0.07;
+  --aurora-panel-header-bg: rgba(251, 251, 255, 0.7);
+  --aurora-panel-header-tint: 0.09;
+  --aurora-card-bg: rgba(255, 255, 255, 0.7);
+  --aurora-card-shadow: 0 8px 22px rgba(54, 63, 125, 0.07);
+  --aurora-input-bg: rgba(255, 255, 255, 0.78);
+  --aurora-tool-border: rgba(var(--primary-color-rgb), 0.24);
+  --aurora-tool-tint: 0.12;
+  --aurora-tool-accent-tint: 0.08;
+  --aurora-tool-color: #363b68;
+  --aurora-tool-shadow: 0 3px 10px rgba(54, 63, 125, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --aurora-tool-active-color: #0b1020;
+  --aurora-highlight-rgb: 255, 255, 255;
+  --aurora-deep-shadow-rgb: 3, 5, 15;
+  --aurora-ambient-pink-rgb: 255, 114, 200;
+
+  /* 语义变量（极光 · 浅色），含义见 :root */
+  --surface-app: var(--bg-main);
+  --surface-panel: var(--glass-bg);
+  --surface-raised: var(--bg-elevated);
+  --surface-sunken: var(--aurora-input-bg);
+  --surface-overlay: rgba(255, 255, 255, 0.94);
+  --surface-terminal-frame: var(--bg-main);
+  --line-subtle: var(--border-light);
+  --line-default: var(--border-color);
+  /* --border-strong（24%）对底色约 1.48:1，强调边框取 30%（与深色块的比例一致），
+     暂未被现有规则使用，第 3 阶段迁移时生效 */
+  --line-strong: rgba(62, 69, 143, 0.3);
+  --focus-ring: var(--primary-color);
+  --accent-glow-rgb: var(--primary-color-rgb);
 
   --bg-main: #f3f5ff;
   --bg-primary: var(--bg-main);
@@ -656,7 +859,7 @@
   --shadow-md: 0 10px 24px rgba(54, 63, 125, 0.12);
   --shadow-lg: 0 18px 42px rgba(54, 63, 125, 0.16);
   --shadow-xl: 0 26px 62px rgba(54, 63, 125, 0.2);
-  --shadow-glow: 0 0 28px rgba(98, 88, 232, 0.18);
+  --shadow-glow: 0 0 28px rgba(var(--accent-glow-rgb), 0.18);
 
   --el-bg-color: var(--bg-main);
   --el-bg-color-overlay: var(--bg-elevated);
@@ -669,4 +872,71 @@
   --el-fill-color: var(--bg-tertiary);
   --el-border-radius-base: var(--radius-md);
   --el-border-radius-small: var(--radius-sm);
+}
+
+/* 外观选择器预览色板（AppearancePicker.vue）
+   选择器同时展示 4 种外观的缩略图，不能读取 <html> 上"当前外观"的变量，
+   所以每种外观的预览色在这里按"外观 × 模式"单独定义，和上面各外观的变量块放在同一个文件里维护：
+   调整某个外观的主色或底色时，同时更新这里对应的预览色。
+   --preview-accent 取自各外观的品牌色（如简洁深色 #48e6b1 = --primary-color，
+   浅色 #0369a1 / #047857 / #765735 / #6258e8 与各浅色块的主色一致或相近）。
+   对比度由 src/styles/__tests__/appearance-contrast.test.ts 校验。 */
+.appearance-preview {
+  --preview-ink: #b9c4d4;
+  /* 缩略图里的终端区域：所有外观、两种模式相同 */
+  --preview-terminal-bg: #101624;
+  --preview-terminal-text: #a5b6d0;
+  --preview-terminal-accent: #71dabe;
+}
+
+.appearance-preview-modern {
+  --preview-surface: #25334a;
+  --preview-rail: #18243a;
+  --preview-accent: #38bdf8;
+}
+
+.appearance-preview-terminal {
+  --preview-surface: #132724;
+  --preview-rail: #071614;
+  --preview-accent: #48e6b1;
+}
+
+.appearance-preview-minimal {
+  --preview-surface: #382f24;
+  --preview-rail: #231e18;
+  --preview-accent: #e5ae6c;
+}
+
+.appearance-preview-aurora {
+  --preview-surface: #303457;
+  --preview-rail: #222442;
+  --preview-accent: #aaaaff;
+}
+
+:root.light-theme .appearance-preview {
+  --preview-ink: #42506b;
+}
+
+:root.light-theme .appearance-preview-modern {
+  --preview-surface: #e5eef9;
+  --preview-rail: #cddff4;
+  --preview-accent: #0369a1;
+}
+
+:root.light-theme .appearance-preview-terminal {
+  --preview-surface: #e5f3ea;
+  --preview-rail: #cee6d9;
+  --preview-accent: #047857;
+}
+
+:root.light-theme .appearance-preview-minimal {
+  --preview-surface: #eee5d1;
+  --preview-rail: #e1d3b6;
+  --preview-accent: #765735;
+}
+
+:root.light-theme .appearance-preview-aurora {
+  --preview-surface: #ececff;
+  --preview-rail: #d6d8ff;
+  --preview-accent: #6258e8;
 }

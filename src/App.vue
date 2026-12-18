@@ -1556,7 +1556,7 @@ body,
   min-width: 0;
   position: relative;
   overflow: hidden;
-  background: var(--bg-main);
+  background: var(--surface-terminal-frame);
   display: flex;
   flex-direction: column;
 }
@@ -2049,11 +2049,11 @@ body,
   position: relative;
   justify-content: space-between;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent), var(--minimal-shell-header);
+    linear-gradient(180deg, rgba(var(--minimal-bevel-highlight-rgb), 0.035), transparent), var(--minimal-shell-header);
   border-bottom: 1px solid var(--border-strong);
   box-shadow:
     inset 0 -1px 0 rgba(var(--primary-color-rgb), 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    inset 0 1px 0 rgba(var(--minimal-bevel-highlight-rgb), 0.04);
   font-family: var(--font-mono);
 }
 
