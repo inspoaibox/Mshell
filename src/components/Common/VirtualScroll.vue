@@ -160,7 +160,9 @@ defineExpose({
 }
 
 .virtual-scroll.no-inner-scroll {
-  overflow-y: visible;
+  /* 两个方向都设为 visible：只写 overflow-y: visible 时，因 overflow-x: hidden，
+     浏览器会把 overflow-y 计算成 auto，列表里又多出一个内层滚动框。 */
+  overflow: visible;
 }
 
 .virtual-scroll-spacer {

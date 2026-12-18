@@ -97,13 +97,6 @@ h5, h6 { font-size: var(--text-sm); }
   border: 1px solid var(--glass-border);
 }
 
-.glass-light {
-  background: var(--glass-bg-light);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--glass-border);
-}
-
 /* Element Plus 全局优化 */
 .el-button {
   border-radius: var(--radius-md);
@@ -117,7 +110,7 @@ h5, h6 { font-size: var(--text-sm); }
   background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
   border: none;
   box-shadow: var(--shadow-sm);
-  color: #ffffff !important;
+  color: var(--on-primary) !important;
 }
 
 .el-button--primary:hover,
@@ -125,38 +118,40 @@ h5, h6 { font-size: var(--text-sm); }
   background: linear-gradient(135deg, var(--primary-hover), var(--accent-hover));
   transform: translateY(-1px);
   box-shadow: var(--shadow-glow);
-  color: #ffffff !important;
+  color: var(--on-primary) !important;
 }
 
 .el-button--primary:active {
   transform: translateY(0);
 }
 
+/* 默认按钮的颜色全部取自 --app-button-* 变量（未设置时回退到原来的 --bg-tertiary 等），
+   外观通过改变量调整默认按钮，不必再和这里的 !important 比优先级。 */
 .el-button--default {
-  background: var(--bg-tertiary) !important;
-  border: 1px solid var(--border-strong) !important;
-  color: var(--text-primary) !important;
+  background: var(--app-button-bg, var(--bg-tertiary)) !important;
+  border: 1px solid var(--app-button-border, var(--border-strong)) !important;
+  color: var(--app-button-color, var(--text-primary)) !important;
 }
 
 .el-button--default:hover,
 .el-button--default:focus {
-  background: var(--bg-elevated) !important;
-  border-color: var(--primary-color) !important;
-  color: var(--primary-color) !important;
+  background: var(--app-button-hover-bg, var(--bg-elevated)) !important;
+  border-color: var(--app-button-hover-border, var(--primary-color)) !important;
+  color: var(--app-button-hover-color, var(--primary-color)) !important;
 }
 
 /* 没有指定 type 的按钮也使用 default 样式 */
 .el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger):not(.el-button--info):not(.is-text):not(.is-link) {
-  background: var(--bg-tertiary) !important;
-  border: 1px solid var(--border-strong) !important;
-  color: var(--text-primary) !important;
+  background: var(--app-button-bg, var(--bg-tertiary)) !important;
+  border: 1px solid var(--app-button-border, var(--border-strong)) !important;
+  color: var(--app-button-color, var(--text-primary)) !important;
 }
 
 .el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger):not(.el-button--info):not(.is-text):not(.is-link):hover,
 .el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger):not(.el-button--info):not(.is-text):not(.is-link):focus {
-  background: var(--bg-elevated) !important;
-  border-color: var(--primary-color) !important;
-  color: var(--primary-color) !important;
+  background: var(--app-button-hover-bg, var(--bg-elevated)) !important;
+  border-color: var(--app-button-hover-border, var(--primary-color)) !important;
+  color: var(--app-button-hover-color, var(--primary-color)) !important;
 }
 
 /* 次要按钮样式 */
@@ -219,7 +214,7 @@ h5, h6 { font-size: var(--text-sm); }
 .el-input__wrapper {
   background-color: var(--bg-tertiary) !important;
   box-shadow: none !important;
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--input-border, var(--border-light));
   transition: all var(--transition-fast);
   border-radius: var(--radius-md);
 }
@@ -242,6 +237,23 @@ h5, h6 { font-size: var(--text-sm); }
 
 .el-input__inner::placeholder {
   color: var(--text-tertiary);
+}
+
+/* 禁用的输入框/选择器/文本域：上面和各外观的背景规则都带 !important，
+   这里用更高优先级（:root:root）把禁用态的底色、边框和文字改回 --el-disabled-*。 */
+:root:root .el-input.is-disabled .el-input__wrapper,
+:root:root .el-select__wrapper.is-disabled,
+:root:root .el-textarea.is-disabled .el-textarea__inner {
+  background: var(--el-disabled-bg-color) !important;
+  border-color: var(--el-disabled-border-color) !important;
+  cursor: not-allowed;
+}
+
+:root:root .el-input.is-disabled .el-input__inner,
+:root:root .el-select__wrapper.is-disabled .el-select__selected-item,
+:root:root .el-textarea.is-disabled .el-textarea__inner {
+  color: var(--el-disabled-text-color) !important;
+  -webkit-text-fill-color: var(--el-disabled-text-color);
 }
 
 /* 数字输入框优化 */
@@ -360,7 +372,7 @@ h5, h6 { font-size: var(--text-sm); }
 /* 选择器优化 */
 .el-select__wrapper {
   background-color: var(--bg-tertiary) !important;
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--input-border, var(--border-light));
   box-shadow: none !important;
 }
 
@@ -386,14 +398,15 @@ h5, h6 { font-size: var(--text-sm); }
   transition: all var(--transition-fast);
 }
 
-.el-select-dropdown__item:hover {
+.el-select-dropdown__item:hover,
+.el-select-dropdown__item.is-hovering {
   background: var(--bg-hover);
   color: var(--text-primary);
 }
 
 .el-select-dropdown__item.is-selected {
   color: var(--primary-color);
-  background: rgba(14, 165, 233, 0.1);
+  background: rgba(var(--primary-color-rgb), 0.1);
   font-weight: 500;
 }
 
@@ -612,22 +625,6 @@ h5, h6 { font-size: var(--text-sm); }
   color: var(--error-color) !important;
 }
 
-/* Tooltip优化 */
-.el-tooltip__popper {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-medium);
-  box-shadow: var(--shadow-md);
-  color: var(--text-primary);
-  font-size: var(--text-xs);
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-}
-
-.el-tooltip__popper.is-dark {
-  background: var(--bg-elevated);
-  border-color: var(--border-medium);
-}
-
 /* 终端简洁外观 */
 :root.app-appearance-terminal body {
   background:
@@ -721,7 +718,7 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-terminal .logo-icon {
-  background: #020404 !important;
+  background: var(--terminal-sunken-bg) !important;
   border: 1px solid var(--terminal-line);
   box-shadow: inset 0 0 0 1px rgba(var(--primary-color-rgb), 0.08);
 }
@@ -761,19 +758,14 @@ h5, h6 { font-size: var(--text-sm); }
   box-shadow: 0 0 10px rgba(var(--primary-color-rgb), 0.45);
 }
 
-:root.app-appearance-terminal .version-badge {
-  border: 1px solid var(--border-medium);
-  color: var(--primary-color) !important;
-}
-
 :root.app-appearance-terminal .app-main {
-  background: #030505;
+  background: var(--terminal-shell-bg);
 }
 
 :root.app-appearance-terminal .app-header {
   background:
     linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.1), transparent),
-    #070b0c !important;
+    var(--terminal-header-bg) !important;
   border-bottom: 1px solid var(--border-strong) !important;
 }
 
@@ -790,7 +782,7 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-terminal .app-content {
-  background: #030505;
+  background: var(--terminal-shell-bg);
 }
 
 :root.app-appearance-terminal .content-panel {
@@ -800,7 +792,6 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-terminal .glass,
-:root.app-appearance-terminal .glass-light,
 :root.app-appearance-terminal .glass-panel {
   background: var(--bg-secondary) !important;
   border: 1px solid var(--border-color) !important;
@@ -815,6 +806,10 @@ h5, h6 { font-size: var(--text-sm); }
   box-shadow: none !important;
   font-weight: 500;
   font-family: var(--font-mono);
+  /* 默认按钮通过变量生效（基础规则带 !important，直接写属性会被压住） */
+  --app-button-bg: var(--bg-tertiary);
+  --app-button-border: var(--border-medium);
+  --app-button-color: var(--text-secondary);
   border-color: var(--border-medium);
   background: var(--bg-tertiary);
   color: var(--text-secondary);
@@ -829,11 +824,7 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-terminal .el-button--primary {
   background: var(--primary-color) !important;
   border: 1px solid var(--primary-hover) !important;
-  color: var(--text-inverse) !important;
-}
-
-:root.dark.app-appearance-terminal .el-button--primary {
-  color: #061019 !important;
+  color: var(--on-primary) !important;
 }
 
 :root.app-appearance-terminal .el-button--primary:hover,
@@ -955,18 +946,6 @@ h5, h6 { font-size: var(--text-sm); }
     var(--bg-secondary) !important;
   border-bottom: 1px solid var(--border-strong) !important;
   box-shadow: none !important;
-}
-
-:root.app-appearance-terminal .panel-header::before,
-:root.app-appearance-terminal .terminal-header::before {
-  content: '';
-  display: block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--primary-color);
-  box-shadow: 0 0 8px rgba(var(--primary-color-rgb), 0.58);
-  flex: 0 0 auto;
 }
 
 :root.app-appearance-terminal .panel-header h1,
@@ -1104,7 +1083,7 @@ h5, h6 { font-size: var(--text-sm); }
 
 :root.app-appearance-terminal .premium-tabs .el-tabs__header,
 :root.app-appearance-terminal .terminal-header {
-  background: #070b0c !important;
+  background: var(--terminal-header-bg) !important;
   border-bottom: 1px solid var(--border-strong) !important;
 }
 
@@ -1135,7 +1114,7 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-terminal .terminal-header {
   background:
     linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.08), transparent 280px),
-    #070b0c !important;
+    var(--terminal-header-bg) !important;
 }
 
 :root.app-appearance-terminal .terminal-header .header-actions {
@@ -1191,11 +1170,8 @@ h5, h6 { font-size: var(--text-sm); }
   color: var(--primary-color) !important;
 }
 
-:root.app-appearance-terminal .terminal-content {
-  background:
-    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.03), transparent 84px),
-    #020303 !important;
-}
+/* 终端内容区（含四周留白）的底色由终端配色方案决定（TerminalTab.vue 的
+   --terminal-background-fallback），外观不再覆盖 .terminal-content 的背景。 */
 
 :root.app-appearance-terminal .connection-host-chip,
 :root.app-appearance-terminal .shortcut-hint,
@@ -1205,17 +1181,17 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-terminal .no-variables,
 :root.app-appearance-terminal .cron-explain,
 :root.app-appearance-terminal .examples {
-  background: #020404 !important;
+  background: var(--terminal-sunken-bg) !important;
   border-color: var(--border-medium) !important;
 }
 
 :root.app-appearance-terminal .terminal-header .connection-host-chip {
   border-color: var(--terminal-line) !important;
-  color: #b9fbe3 !important;
+  color: var(--terminal-chip-text) !important;
 }
 
 :root.app-appearance-terminal .terminal-header .connection-host-text {
-  color: #b9fbe3 !important;
+  color: var(--terminal-chip-text) !important;
 }
 
 :root.app-appearance-terminal .terminal-header .copy-host-btn {
@@ -1243,7 +1219,7 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-terminal .file-browser {
-  background: #060909 !important;
+  background: var(--terminal-card-bg) !important;
   border: 1px solid var(--border-strong) !important;
   border-radius: 0 !important;
   box-shadow: inset 0 0 0 1px rgba(var(--primary-color-rgb), 0.045) !important;
@@ -1256,23 +1232,14 @@ h5, h6 { font-size: var(--text-sm); }
   border-bottom: 1px solid var(--border-strong) !important;
 }
 
-:root.app-appearance-terminal .browser-header h3::before,
-:root.app-appearance-terminal .session-list-header .header-title::before,
-:root.app-appearance-terminal .panel-header h2::before,
-:root.app-appearance-terminal .panel-header h3::before,
-:root.app-appearance-terminal .sidebar-header h3::before {
-  content: '$ ';
-  color: var(--primary-color);
-}
-
 :root.app-appearance-terminal .file-list,
 :root.app-appearance-terminal .file-list .virtual-table,
 :root.app-appearance-terminal .file-list .table-body {
-  background: #030505 !important;
+  background: var(--terminal-shell-bg) !important;
 }
 
 :root.app-appearance-terminal .file-list .table-header {
-  background: #0a0f10 !important;
+  background: var(--terminal-table-header-bg) !important;
   border-bottom: 1px solid var(--border-strong) !important;
 }
 
@@ -1303,7 +1270,7 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-terminal .transfer-btn {
   border-radius: 0 !important;
   border: 1px solid var(--terminal-line) !important;
-  background: #020404 !important;
+  background: var(--terminal-sunken-bg) !important;
 }
 
 :root.app-appearance-terminal .upload-btn .el-icon {
@@ -1316,7 +1283,7 @@ h5, h6 { font-size: var(--text-sm); }
 
 :root.app-appearance-terminal .queue-entry-button {
   border-radius: 0 !important;
-  background: #020404 !important;
+  background: var(--terminal-sunken-bg) !important;
   border-color: var(--terminal-line) !important;
 }
 
@@ -1342,7 +1309,7 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-terminal .metric-card,
 :root.app-appearance-terminal .status-card {
   border-radius: 0 !important;
-  background: #060909 !important;
+  background: var(--terminal-card-bg) !important;
   border-color: var(--border-color) !important;
 }
 
@@ -1363,9 +1330,7 @@ h5, h6 { font-size: var(--text-sm); }
   box-shadow: 0 0 0 1px rgba(var(--primary-color-rgb), 0.05) !important;
 }
 
-:root.app-appearance-terminal .el-popper.is-dark,
-:root.app-appearance-terminal .el-tooltip__popper,
-:root.app-appearance-terminal .el-tooltip__popper.is-dark {
+:root.app-appearance-terminal .el-popper.is-dark {
   --el-popper-bg-color-dark: #020404;
   --el-fill-color-blank: #020404;
   background: #020404 !important;
@@ -1374,9 +1339,7 @@ h5, h6 { font-size: var(--text-sm); }
   font-family: var(--font-mono);
 }
 
-:root.light-theme.app-appearance-terminal .el-popper.is-dark,
-:root.light-theme.app-appearance-terminal .el-tooltip__popper,
-:root.light-theme.app-appearance-terminal .el-tooltip__popper.is-dark {
+:root.light-theme.app-appearance-terminal .el-popper.is-dark {
   --el-popper-bg-color-dark: #07140f;
   --el-fill-color-blank: #07140f;
   background: #07140f !important;
@@ -1384,14 +1347,12 @@ h5, h6 { font-size: var(--text-sm); }
   color: #d7ffef !important;
 }
 
-:root.app-appearance-terminal .el-popper.is-dark > .el-popper__arrow::before,
-:root.app-appearance-terminal .el-tooltip__popper .el-popper__arrow::before {
+:root.app-appearance-terminal .el-popper.is-dark > .el-popper__arrow::before {
   background: #020404 !important;
   border-color: var(--terminal-line) !important;
 }
 
-:root.light-theme.app-appearance-terminal .el-popper.is-dark > .el-popper__arrow::before,
-:root.light-theme.app-appearance-terminal .el-tooltip__popper .el-popper__arrow::before {
+:root.light-theme.app-appearance-terminal .el-popper.is-dark > .el-popper__arrow::before {
   background: #07140f !important;
   border-color: rgba(var(--primary-color-rgb), 0.42) !important;
 }
@@ -1401,35 +1362,15 @@ h5, h6 { font-size: var(--text-sm); }
   font-family: var(--font-mono);
 }
 
-:root.app-appearance-terminal .el-select-dropdown__item.hover,
+:root.app-appearance-terminal .el-select-dropdown__item.is-hovering,
 :root.app-appearance-terminal .el-select-dropdown__item:hover,
 :root.app-appearance-terminal .el-dropdown-menu__item:hover {
   background: rgba(var(--primary-color-rgb), 0.1) !important;
   color: var(--primary-color) !important;
 }
 
-:root.light-theme.app-appearance-terminal .app-main,
-:root.light-theme.app-appearance-terminal .app-content,
-:root.light-theme.app-appearance-terminal .terminal-panel,
-:root.light-theme.app-appearance-terminal .file-list,
-:root.light-theme.app-appearance-terminal .file-list .virtual-table,
-:root.light-theme.app-appearance-terminal .file-list .table-body {
-  background: #f6faf7 !important;
-}
-
-:root.light-theme.app-appearance-terminal .app-header,
-:root.light-theme.app-appearance-terminal .premium-tabs .el-tabs__header,
-:root.light-theme.app-appearance-terminal .terminal-header {
-  background: #e7f0eb !important;
-}
-
-:root.light-theme.app-appearance-terminal .file-browser,
-:root.light-theme.app-appearance-terminal .shortcut-item,
-:root.light-theme.app-appearance-terminal .theme-item,
-:root.light-theme.app-appearance-terminal .group-item,
-:root.light-theme.app-appearance-terminal .session-card,
-:root.light-theme.app-appearance-terminal .snippet-item {
-  background: #fbfdfb !important;
+:root.light-theme.app-appearance-terminal .terminal-panel {
+  background: var(--terminal-shell-bg) !important;
 }
 
 /* 复古外观 */
@@ -1576,7 +1517,6 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-minimal .glass,
-:root.app-appearance-minimal .glass-light,
 :root.app-appearance-minimal .glass-panel,
 :root.app-appearance-minimal .sessions-panel,
 :root.app-appearance-minimal .terminal-panel,
@@ -1639,14 +1579,6 @@ h5, h6 { font-size: var(--text-sm); }
   color: var(--text-primary) !important;
 }
 
-:root.app-appearance-minimal .panel-header h2::before,
-:root.app-appearance-minimal .panel-header h3::before,
-:root.app-appearance-minimal .browser-header h3::before,
-:root.app-appearance-minimal .session-list-header .header-title::before {
-  content: '▣ ';
-  color: var(--primary-color);
-}
-
 :root.app-appearance-minimal .terminal-header {
   height: 38px !important;
   padding: 0 10px !important;
@@ -1670,30 +1602,6 @@ h5, h6 { font-size: var(--text-sm); }
 
 :root.app-appearance-minimal .terminal-header .status-text {
   color: var(--text-tertiary) !important;
-}
-
-:root.app-appearance-minimal .terminal-content {
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(var(--primary-color-rgb), 0.018) 0,
-      rgba(var(--primary-color-rgb), 0.018) 1px,
-      transparent 1px,
-      transparent 4px
-    ),
-    var(--minimal-terminal-bg) !important;
-}
-
-:root.light-theme.app-appearance-minimal .terminal-content {
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(var(--primary-color-rgb), 0.018) 0,
-      rgba(var(--primary-color-rgb), 0.018) 1px,
-      transparent 1px,
-      transparent 4px
-    ),
-    var(--minimal-terminal-bg) !important;
 }
 
 :root.app-appearance-minimal .connection-host-chip {
@@ -1791,6 +1699,10 @@ h5, h6 { font-size: var(--text-sm); }
     inset -1px -1px 0 rgba(0, 0, 0, 0.22) !important;
   font-family: var(--font-mono);
   font-weight: 500;
+  /* 默认按钮通过变量生效（基础规则带 !important，直接写属性会被压住） */
+  --app-button-bg: var(--bg-tertiary);
+  --app-button-border: var(--border-medium);
+  --app-button-color: var(--text-secondary);
   background: var(--bg-tertiary);
   border-color: var(--border-medium);
   color: var(--text-secondary);
@@ -1806,7 +1718,7 @@ h5, h6 { font-size: var(--text-sm); }
   background:
     linear-gradient(180deg, var(--primary-hover), var(--primary-color)) !important;
   border-color: var(--primary-hover) !important;
-  color: var(--text-inverse) !important;
+  color: var(--on-primary) !important;
 }
 
 :root.app-appearance-minimal .el-button.is-link,
@@ -1925,7 +1837,6 @@ h5, h6 { font-size: var(--text-sm); }
   gap: 7px;
   font-family: var(--font-mono);
   font-size: 13px !important;
-  text-transform: uppercase;
 }
 
 :root.app-appearance-minimal .session-groups-container {
@@ -1946,7 +1857,6 @@ h5, h6 { font-size: var(--text-sm); }
   background: var(--minimal-shell-panel-alt) !important;
   font-family: var(--font-mono);
   font-size: 11px !important;
-  text-transform: uppercase;
 }
 
 :root.app-appearance-minimal .session-groups-container .el-collapse-item__content,
@@ -1965,7 +1875,10 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-minimal .session-card {
+  /* 固定行高，与 SessionList.vue 的 MINIMAL_SESSION_ITEM_HEIGHT（46）一致 */
+  height: 46px !important;
   min-height: 46px !important;
+  min-width: 0;
   width: 100% !important;
   margin: 0 !important;
   padding: 7px 12px !important;
@@ -2066,15 +1979,18 @@ h5, h6 { font-size: var(--text-sm); }
   border-bottom-color: var(--border-color) !important;
 }
 
-:root.app-appearance-minimal .el-popper.is-dark,
-:root.app-appearance-minimal .el-tooltip__popper,
-:root.app-appearance-minimal .el-tooltip__popper.is-dark {
+:root.app-appearance-minimal .el-popper.is-dark {
   --el-popper-bg-color-dark: var(--bg-elevated);
   --el-fill-color-blank: var(--bg-elevated);
   background: var(--bg-elevated) !important;
   border-color: var(--border-strong) !important;
   color: var(--text-primary) !important;
   font-family: var(--font-mono);
+}
+
+:root.app-appearance-minimal .el-popper.is-dark > .el-popper__arrow::before {
+  background: var(--bg-elevated) !important;
+  border-color: var(--border-strong) !important;
 }
 
 :root.app-appearance-minimal .status-connected,
@@ -2096,15 +2012,15 @@ h5, h6 { font-size: var(--text-sm); }
   min-width: 0;
   min-height: 0;
   background:
-    radial-gradient(circle at 12% 0%, rgba(139, 140, 255, 0.17), transparent 30%),
-    radial-gradient(circle at 82% 10%, rgba(66, 232, 193, 0.1), transparent 26%),
+    radial-gradient(circle at 12% 0%, rgba(var(--primary-color-rgb), 0.17), transparent 30%),
+    radial-gradient(circle at 82% 10%, rgba(var(--accent-color-rgb), 0.1), transparent 26%),
     var(--bg-main);
   color: var(--text-primary);
 }
 
 :root.app-appearance-aurora body {
   background:
-    radial-gradient(circle at 12% 0%, rgba(139, 140, 255, 0.12), transparent 28%),
+    radial-gradient(circle at 12% 0%, rgba(var(--primary-color-rgb), 0.12), transparent 28%),
     radial-gradient(circle at 88% 16%, rgba(255, 114, 200, 0.08), transparent 24%),
     var(--bg-main);
 }
@@ -2124,16 +2040,16 @@ h5, h6 { font-size: var(--text-sm); }
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(139, 140, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(139, 140, 255, 0.025) 1px, transparent 1px);
+    linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.035) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.025) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: linear-gradient(180deg, black, transparent 82%);
 }
 
 :root.app-appearance-aurora .sidebar {
   background:
-    linear-gradient(180deg, rgba(139, 140, 255, 0.16), transparent 170px),
-    linear-gradient(160deg, rgba(66, 232, 193, 0.04), transparent 42%),
+    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.16), transparent 170px),
+    linear-gradient(160deg, rgba(var(--accent-color-rgb), 0.04), transparent 42%),
     rgba(10, 13, 27, 0.88) !important;
   border-right: 1px solid var(--glass-border) !important;
   box-shadow: 14px 0 44px rgba(3, 5, 15, 0.2), inset -1px 0 0 rgba(255, 255, 255, 0.035) !important;
@@ -2143,7 +2059,7 @@ h5, h6 { font-size: var(--text-sm); }
 
 :root.light-theme.app-appearance-aurora .sidebar {
   background:
-    linear-gradient(180deg, rgba(98, 88, 232, 0.12), transparent 180px),
+    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.12), transparent 180px),
     rgba(251, 251, 255, 0.86) !important;
   box-shadow: 10px 0 32px rgba(54, 63, 125, 0.08) !important;
 }
@@ -2189,9 +2105,9 @@ h5, h6 { font-size: var(--text-sm); }
   height: 38px !important;
   flex: 0 0 38px;
   border-radius: 12px !important;
-  background: linear-gradient(145deg, rgba(139, 140, 255, 0.24), rgba(66, 232, 193, 0.12)) !important;
+  background: linear-gradient(145deg, rgba(var(--primary-color-rgb), 0.24), rgba(var(--accent-color-rgb), 0.12)) !important;
   border: 1px solid var(--glass-border-hover);
-  box-shadow: 0 8px 24px rgba(139, 140, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: 0 8px 24px rgba(var(--primary-color-rgb), 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 :root.app-appearance-aurora .logo-image {
@@ -2239,7 +2155,7 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-aurora .nav-item::before {
   inset: 0;
   border-radius: 11px;
-  background: linear-gradient(90deg, rgba(139, 140, 255, 0.13), rgba(66, 232, 193, 0.045)) !important;
+  background: linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.13), rgba(var(--accent-color-rgb), 0.045)) !important;
 }
 
 :root.app-appearance-aurora .nav-item:hover,
@@ -2252,8 +2168,8 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-aurora .nav-item.is-active {
   color: var(--text-primary) !important;
   border-color: rgba(var(--primary-color-rgb), 0.34) !important;
-  background: linear-gradient(100deg, rgba(var(--primary-color-rgb), 0.2), rgba(66, 232, 193, 0.07)) !important;
-  box-shadow: inset 3px 0 0 var(--primary-color), 0 8px 22px rgba(139, 140, 255, 0.12) !important;
+  background: linear-gradient(100deg, rgba(var(--primary-color-rgb), 0.2), rgba(var(--accent-color-rgb), 0.07)) !important;
+  box-shadow: inset 3px 0 0 var(--primary-color), 0 8px 22px rgba(var(--primary-color-rgb), 0.12) !important;
 }
 
 :root.app-appearance-aurora .nav-icon,
@@ -2344,7 +2260,7 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-aurora .sessions-panel {
-  background: linear-gradient(180deg, rgba(139, 140, 255, 0.075), transparent 220px), rgba(14, 17, 32, 0.72) !important;
+  background: linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.075), transparent 220px), rgba(14, 17, 32, 0.72) !important;
   border-right: 1px solid var(--glass-border) !important;
   box-shadow: 12px 0 40px rgba(3, 5, 15, 0.14) !important;
   backdrop-filter: blur(22px) !important;
@@ -2352,7 +2268,7 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.light-theme.app-appearance-aurora .sessions-panel {
-  background: linear-gradient(180deg, rgba(98, 88, 232, 0.07), transparent 220px), rgba(251, 251, 255, 0.76) !important;
+  background: linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.07), transparent 220px), rgba(251, 251, 255, 0.76) !important;
 }
 
 :root.app-appearance-aurora .panel-header,
@@ -2370,11 +2286,10 @@ h5, h6 { font-size: var(--text-sm); }
 :root.light-theme.app-appearance-aurora .browser-header,
 :root.light-theme.app-appearance-aurora .session-list-header,
 :root.light-theme.app-appearance-aurora .premium-tabs .el-tabs__header {
-  background: linear-gradient(90deg, rgba(98, 88, 232, 0.09), transparent 60%), rgba(251, 251, 255, 0.7) !important;
+  background: linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.09), transparent 60%), rgba(251, 251, 255, 0.7) !important;
 }
 
 :root.app-appearance-aurora .glass,
-:root.app-appearance-aurora .glass-light,
 :root.app-appearance-aurora .glass-panel,
 :root.app-appearance-aurora .settings-panel,
 :root.app-appearance-aurora .sftp-panel,
@@ -2390,12 +2305,6 @@ h5, h6 { font-size: var(--text-sm); }
   box-shadow: var(--shadow-md) !important;
   backdrop-filter: blur(var(--glass-blur)) !important;
   -webkit-backdrop-filter: blur(var(--glass-blur)) !important;
-}
-
-:root.app-appearance-aurora .terminal-content {
-  background:
-    radial-gradient(circle at 75% 0%, rgba(139, 140, 255, 0.07), transparent 32%),
-    var(--aurora-terminal) !important;
 }
 
 :root.app-appearance-aurora .terminal-header {
@@ -2425,14 +2334,14 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-aurora .split-toolbar {
-  background: rgba(14, 17, 32, 0.6) !important;
+  background: var(--aurora-split-toolbar-bg) !important;
   border-bottom: 1px solid var(--glass-border) !important;
 }
 
 :root.app-appearance-aurora .split-terminal-pane {
   border: 1px solid var(--glass-border) !important;
   border-radius: 14px !important;
-  background: rgba(14, 17, 32, 0.66) !important;
+  background: var(--aurora-pane-bg) !important;
   box-shadow: var(--shadow-sm) !important;
 }
 
@@ -2442,7 +2351,7 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-aurora .split-terminal-pane .pane-header {
-  background: rgba(27, 33, 64, 0.56) !important;
+  background: var(--aurora-pane-header-bg) !important;
   border-bottom: 1px solid var(--glass-border) !important;
 }
 
@@ -2511,7 +2420,7 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-aurora .session-card:hover {
   transform: translateY(-1px) !important;
   border-color: rgba(var(--primary-color-rgb), 0.42) !important;
-  background: linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.13), rgba(66, 232, 193, 0.04)) !important;
+  background: linear-gradient(90deg, rgba(var(--primary-color-rgb), 0.13), rgba(var(--accent-color-rgb), 0.04)) !important;
   box-shadow: 0 10px 24px rgba(3, 5, 15, 0.22) !important;
 }
 
@@ -2521,7 +2430,7 @@ h5, h6 { font-size: var(--text-sm); }
 
 :root.app-appearance-aurora .session-icon {
   border-radius: 11px !important;
-  background: linear-gradient(145deg, rgba(var(--primary-color-rgb), 0.18), rgba(66, 232, 193, 0.1)) !important;
+  background: linear-gradient(145deg, rgba(var(--primary-color-rgb), 0.18), rgba(var(--accent-color-rgb), 0.1)) !important;
   border: 1px solid var(--glass-border) !important;
 }
 
@@ -2547,12 +2456,18 @@ h5, h6 { font-size: var(--text-sm); }
   transform: translateY(-1px) !important;
 }
 
+/* 浅色极光：薄荷色 #0b9e80 上白字只有约 3.4:1，渐变终点改用更深的 --accent-hover，
+   配合 --on-primary（白色）两端都在 4.5:1 以上。 */
+:root.light-theme.app-appearance-aurora .el-button--primary:not(:hover):not(:focus) {
+  background: linear-gradient(135deg, var(--primary-color), var(--accent-hover)) !important;
+}
+
 :root.app-appearance-aurora .el-input__wrapper,
 :root.app-appearance-aurora .el-select__wrapper,
 :root.app-appearance-aurora .el-textarea__inner,
 :root.app-appearance-aurora .el-input-number .el-input__wrapper {
   border-radius: 10px !important;
-  border: 1px solid var(--glass-border) !important;
+  border: 1px solid var(--input-border) !important;
   background: rgba(20, 25, 42, 0.64) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
 }
@@ -2573,7 +2488,7 @@ h5, h6 { font-size: var(--text-sm); }
 
 :root.app-appearance-aurora .el-dialog,
 :root.app-appearance-aurora .el-message-box,
-:root.app-appearance-aurora .el-popper,
+:root.app-appearance-aurora .el-popper:not(.is-dark),
 :root.app-appearance-aurora .el-select__popper,
 :root.app-appearance-aurora .el-dropdown__popper {
   border: 1px solid var(--glass-border-hover) !important;
@@ -2586,10 +2501,39 @@ h5, h6 { font-size: var(--text-sm); }
 
 :root.light-theme.app-appearance-aurora .el-dialog,
 :root.light-theme.app-appearance-aurora .el-message-box,
-:root.light-theme.app-appearance-aurora .el-popper,
+:root.light-theme.app-appearance-aurora .el-popper:not(.is-dark),
 :root.light-theme.app-appearance-aurora .el-select__popper,
 :root.light-theme.app-appearance-aurora .el-dropdown__popper {
   background: rgba(255, 255, 255, 0.94) !important;
+}
+
+/* 深色 tooltip（.el-popper.is-dark）：Element Plus 用 --el-bg-color 作文字色，
+   上面的弹层底色规则不能套在它身上，否则深底深字/浅底浅字看不见。
+   深色模式用抬升面板色 + 主文字色；浅色模式用反色（深底浅字）。 */
+:root.app-appearance-aurora .el-popper.is-dark {
+  --el-popper-bg-color-dark: var(--bg-elevated);
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--glass-border-hover) !important;
+  border-radius: 10px !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+:root.app-appearance-aurora .el-popper.is-dark > .el-popper__arrow::before {
+  background: var(--bg-elevated) !important;
+  border-color: var(--glass-border-hover) !important;
+}
+
+:root.light-theme.app-appearance-aurora .el-popper.is-dark {
+  --el-popper-bg-color-dark: var(--text-primary);
+  background: var(--text-primary) !important;
+  border-color: var(--text-primary) !important;
+  color: var(--bg-elevated) !important;
+}
+
+:root.light-theme.app-appearance-aurora .el-popper.is-dark > .el-popper__arrow::before {
+  background: var(--text-primary) !important;
+  border-color: var(--text-primary) !important;
 }
 
 :root.app-appearance-aurora .settings-tabs .el-tabs__header,
@@ -2622,7 +2566,7 @@ h5, h6 { font-size: var(--text-sm); }
   padding: 0 !important;
   border: 1px solid rgba(var(--primary-color-rgb), 0.28) !important;
   border-radius: 9px !important;
-  background: linear-gradient(145deg, rgba(var(--primary-color-rgb), 0.2), rgba(66, 232, 193, 0.09)) !important;
+  background: linear-gradient(145deg, rgba(var(--primary-color-rgb), 0.2), rgba(var(--accent-color-rgb), 0.09)) !important;
   color: var(--text-primary) !important;
   box-shadow: 0 3px 10px rgba(3, 5, 15, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
 }
@@ -2630,7 +2574,7 @@ h5, h6 { font-size: var(--text-sm); }
 :root.light-theme.app-appearance-aurora .terminal-header .action-btn,
 :root.light-theme.app-appearance-aurora .terminal-header .header-actions .el-dropdown .el-button {
   border-color: rgba(var(--primary-color-rgb), 0.24) !important;
-  background: linear-gradient(145deg, rgba(98, 88, 232, 0.12), rgba(11, 158, 128, 0.08)) !important;
+  background: linear-gradient(145deg, rgba(var(--primary-color-rgb), 0.12), rgba(var(--accent-color-rgb), 0.08)) !important;
   color: #363b68 !important;
   box-shadow: 0 3px 10px rgba(54, 63, 125, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
 }
@@ -2639,8 +2583,8 @@ h5, h6 { font-size: var(--text-sm); }
 :root.app-appearance-aurora .terminal-header .header-actions .el-dropdown .el-button:hover,
 :root.app-appearance-aurora .terminal-header .action-btn:focus-visible {
   border-color: var(--primary-color) !important;
-  background: linear-gradient(145deg, rgba(var(--primary-color-rgb), 0.42), rgba(66, 232, 193, 0.2)) !important;
-  color: #ffffff !important;
+  background: linear-gradient(145deg, rgba(var(--primary-color-rgb), 0.42), rgba(var(--accent-color-rgb), 0.2)) !important;
+  color: var(--aurora-toolbar-hover-color) !important;
   box-shadow: 0 6px 16px rgba(var(--primary-color-rgb), 0.26) !important;
   transform: translateY(-1px) !important;
 }
@@ -2649,7 +2593,7 @@ h5, h6 { font-size: var(--text-sm); }
   border-color: var(--accent-color) !important;
   background: linear-gradient(145deg, var(--primary-color), var(--accent-color)) !important;
   color: #0b1020 !important;
-  box-shadow: 0 0 0 2px rgba(66, 232, 193, 0.16), 0 7px 18px rgba(var(--primary-color-rgb), 0.3) !important;
+  box-shadow: 0 0 0 2px rgba(var(--accent-color-rgb), 0.16), 0 7px 18px rgba(var(--primary-color-rgb), 0.3) !important;
 }
 
 :root.app-appearance-aurora .terminal-header .action-btn .el-icon,
@@ -2678,8 +2622,13 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-aurora .session-card {
+  /* 62px + 上下外边距 7px × 2 = SessionList.vue 的 AURORA_SESSION_ITEM_HEIGHT（76） */
+  height: 62px !important;
   min-height: 62px !important;
   margin: 7px 10px !important;
+  /* 左右外边距共 20px，宽度相应扣除，避免卡片比列表宽而被裁切 */
+  width: calc(100% - 20px) !important;
+  min-width: 0;
   padding: 11px 14px !important;
 }
 

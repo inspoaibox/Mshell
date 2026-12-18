@@ -2073,6 +2073,15 @@ body,
   height: 28px;
   min-height: 28px;
   border-radius: 0;
+  /* 默认按钮由 main.css 基础规则（!important）读取这些变量 */
+  --app-button-bg:
+    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.075), transparent),
+    var(--minimal-shell-panel-alt);
+  --app-button-border: var(--border-color);
+  --app-button-color: var(--text-secondary);
+  --app-button-hover-bg: var(--bg-tertiary);
+  --app-button-hover-border: var(--primary-color);
+  --app-button-hover-color: var(--primary-color);
   background:
     linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.075), transparent),
     var(--minimal-shell-panel-alt);
@@ -2090,7 +2099,7 @@ body,
 :global(:root.app-appearance-minimal .app-header .header-actions .el-button--primary) {
   background: linear-gradient(180deg, var(--primary-hover), var(--primary-color));
   border-color: var(--primary-color);
-  color: var(--text-inverse);
+  color: var(--on-primary);
 }
 
 :global(:root.app-appearance-minimal .sessions-panel) {
@@ -2153,13 +2162,6 @@ body,
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   color: var(--text-tertiary);
-}
-
-:global(:root.app-appearance-minimal .premium-tabs .el-tabs__item::after) {
-  content: '·';
-  margin-left: 8px;
-  color: var(--text-disabled);
-  font-size: 11px;
 }
 
 :global(:root.app-appearance-minimal .premium-tabs .el-tabs__item.is-closable),

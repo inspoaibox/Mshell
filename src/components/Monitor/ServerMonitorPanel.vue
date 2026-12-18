@@ -1061,11 +1061,6 @@ const trendPoints = (key: 'cpu' | 'memory') =>
   letter-spacing: 0;
 }
 
-:global(:root.app-appearance-terminal .server-monitor-panel .monitor-header h3::before) {
-  content: '$ ';
-  color: var(--primary-color);
-}
-
 :global(:root.app-appearance-terminal .server-monitor-panel .header-actions) {
   gap: 8px;
 }

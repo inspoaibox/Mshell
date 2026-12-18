@@ -99,7 +99,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   Connection,
@@ -119,8 +119,11 @@ import {
 } from '@element-plus/icons-vue'
 import { version as packageVersion } from '../../../package.json'
 import logoImg from '@/assets/logo.png'
+import { useAppStore } from '@/stores/app'
 
-const activeMenu = ref('sessions')
+const appStore = useAppStore()
+// 选中状态跟随当前页面（appStore.activeView），从状态栏、Ctrl+, 等其它入口切换页面时导航也会同步高亮
+const activeMenu = computed(() => appStore.activeView)
 const appVersion = ref('v' + packageVersion)
 const { t } = useI18n()
 const compactWindow = window.matchMedia('(max-width: 1080px)')
@@ -167,12 +170,10 @@ const emit = defineEmits<{
 }>()
 
 const handleMenuSelect = (index: string) => {
-  activeMenu.value = index
   emit('menuSelect', index)
 }
 
 const handleAboutClick = () => {
-  activeMenu.value = 'settings'
   emit('aboutSelect')
 }
 </script>

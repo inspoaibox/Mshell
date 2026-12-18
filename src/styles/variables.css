@@ -111,18 +111,46 @@
   --text-6xl: 48px;
   --text-7xl: 64px;
 
-  /* Element Plus 覆盖 */
+  /* 主色上的文字色（主按钮等），各外观 × 模式单独取值 */
+  --on-primary: #ffffff;
+  --accent-color-rgb: 99, 102, 241;
+
+  /* 默认按钮配色 --app-button-bg / -border / -color / -hover-bg / -hover-border / -hover-color
+     不在这里定义：main.css 的基础规则带回退值（--bg-tertiary 等），
+     外观需要不同的默认按钮时在自己的规则里设置这些变量。 */
+
+  /* Element Plus 覆盖
+     所有外观和颜色模式都在 <html> 上切换类名，下面的 var() 在 <html> 上计算，
+     因此会自动使用当前外观 × 模式的 --primary-color / --bg-* 等取值。
+     light-N 与底色混合：深色模式得到深色调，浅色模式得到浅色调。 */
   --el-color-primary: var(--primary-color);
-  --el-color-primary-light-3: var(--primary-light);
+  --el-color-primary-light-3: color-mix(in srgb, var(--primary-color) 70%, var(--bg-main));
+  --el-color-primary-light-5: color-mix(in srgb, var(--primary-color) 50%, var(--bg-main));
+  --el-color-primary-light-7: color-mix(in srgb, var(--primary-color) 30%, var(--bg-main));
+  --el-color-primary-light-8: color-mix(in srgb, var(--primary-color) 20%, var(--bg-main));
+  --el-color-primary-light-9: color-mix(in srgb, var(--primary-color) 10%, var(--bg-main));
+  --el-color-primary-dark-2: color-mix(in srgb, var(--primary-color) 80%, #000000);
   --el-bg-color: var(--bg-main);
+  --el-bg-color-page: var(--bg-main);
   --el-bg-color-overlay: var(--bg-elevated);
   --el-text-color-primary: var(--text-primary);
   --el-text-color-regular: var(--text-secondary);
+  --el-text-color-secondary: var(--text-tertiary);
+  --el-text-color-placeholder: var(--text-tertiary);
+  --el-text-color-disabled: var(--text-disabled);
   --el-border-color: var(--border-color);
   --el-border-color-light: var(--border-light);
   --el-border-color-lighter: var(--border-light);
   --el-fill-color-blank: var(--bg-secondary);
   --el-fill-color: var(--bg-tertiary);
+  --el-fill-color-light: color-mix(in srgb, var(--bg-tertiary) 50%, var(--bg-secondary));
+  --el-fill-color-lighter: color-mix(in srgb, var(--bg-tertiary) 25%, var(--bg-secondary));
+  /* 禁用态：介于三级背景和悬停色之间，再配合 --text-disabled，与可编辑输入框区分开 */
+  --el-disabled-bg-color: color-mix(in srgb, var(--bg-hover) 60%, var(--bg-tertiary));
+  --el-disabled-text-color: var(--text-disabled);
+  --el-disabled-border-color: var(--border-light);
+  /* 输入框边框：深色沿用细边框，浅色块单独给可见的值 */
+  --input-border: var(--border-light);
   --el-border-radius-base: var(--radius-md);
   --el-border-radius-small: var(--radius-sm);
   
@@ -152,11 +180,14 @@
   --danger-disabled-border: #c4a7b1;
   /* 品牌色保持一致，微调亮度 */
   --primary-color: #0284c7;
+  --primary-color-rgb: 2, 132, 199;
   /* Darker blue for light mode */
   --primary-hover: #0369a1;
   --primary-light: #7dd3fc;
   --accent-color: #4f46e5;
+  --accent-color-rgb: 79, 70, 229;
   --accent-hover: #4338ca;
+  --on-primary: #ffffff;
 
   /* 背景色 - 浅色 */
   --bg-main: #f8fafc;
@@ -182,9 +213,9 @@
   --text-secondary: #475569;
   /* Slate 600 */
   --text-tertiary: #64748b;
-  /* Slate 500 */
-  --text-disabled: #cbd5e1;
-  /* Slate 300 */
+  /* Slate 500：对 --bg-main 约 4.6、对白底约 4.8 */
+  --text-disabled: #8391a5;
+  /* 对 --bg-main 约 3.1（原 Slate 300 只有 1.4，几乎看不见） */
   --text-inverse: #ffffff;
 
   /* 边框 */
@@ -193,6 +224,7 @@
   --border-light: rgba(0, 0, 0, 0.05);
   --border-medium: rgba(0, 0, 0, 0.08);
   --border-strong: rgba(0, 0, 0, 0.12);
+  --input-border: #cbd5e1;
 
   /* 阴影 - 更明显的浅色模式阴影 */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -231,9 +263,18 @@
   --primary-hover: #2dd49f;
   --primary-light: #7ff7cd;
   --accent-color: #36c8ff;
+  --accent-color-rgb: 54, 200, 255;
   --accent-hover: #15a8df;
+  --on-primary: #061019;
   --terminal-warn: #f7c66f;
   --terminal-line: rgba(72, 230, 177, 0.32);
+  /* 简洁外观专用表面色（深色），浅色块中有对应的浅色值 */
+  --terminal-shell-bg: #030505;
+  --terminal-header-bg: #070b0c;
+  --terminal-sunken-bg: #020404;
+  --terminal-card-bg: #060909;
+  --terminal-table-header-bg: #0a0f10;
+  --terminal-chip-text: #b9fbe3;
 
   --bg-main: #050708;
   --bg-primary: var(--bg-main);
@@ -303,9 +344,18 @@
   --primary-hover: #065f46;
   --primary-light: #10b981;
   --accent-color: #0369a1;
+  --accent-color-rgb: 3, 105, 161;
   --accent-hover: #075985;
+  --on-primary: #ffffff;
   --terminal-warn: #a16207;
   --terminal-line: rgba(4, 120, 87, 0.22);
+  --terminal-shell-bg: #f6faf7;
+  --terminal-header-bg: #e7f0eb;
+  --terminal-sunken-bg: #f3f8f5;
+  --terminal-card-bg: #fbfdfb;
+  --terminal-table-header-bg: #e3ebe6;
+  --terminal-chip-text: #065f46;
+  --input-border: var(--border-color);
 
   --bg-main: #eef3ef;
   --bg-primary: var(--bg-main);
@@ -321,7 +371,7 @@
 
   --text-primary: #11251f;
   --text-secondary: #426258;
-  --text-tertiary: #6c837b;
+  --text-tertiary: #566b63;
   --text-disabled: #9aada6;
   --text-inverse: #ffffff;
 
@@ -364,6 +414,8 @@
   --primary-light: #d9b981;
   --accent-color: #7eb08a;
   --accent-hover: #93c19c;
+  --accent-color-rgb: 126, 176, 138;
+  --on-primary: #17120c;
   --terminal-warn: #c79b63;
   --terminal-line: rgba(185, 138, 82, 0.24);
 
@@ -443,6 +495,8 @@
   --primary-light: #9a7447;
   --accent-color: #4f7d61;
   --accent-hover: #3f684f;
+  --accent-color-rgb: 79, 125, 97;
+  --on-primary: #f7f1e4;
   --terminal-warn: #8a673b;
   --terminal-line: rgba(118, 87, 53, 0.2);
 
@@ -467,7 +521,7 @@
 
   --text-primary: #2b261d;
   --text-secondary: #594f3f;
-  --text-tertiary: #7d715e;
+  --text-tertiary: #665b4a;
   --text-disabled: #a0937e;
   --text-inverse: #f7f1e4;
 
@@ -475,6 +529,7 @@
   --border-light: rgba(43, 38, 29, 0.06);
   --border-medium: #9e8d70;
   --border-strong: #7f6e53;
+  --input-border: var(--border-color);
 }
 
 /* 极光外观：深色玻璃面板、靛青/薄荷渐变和柔和的环境光，偏现代 SaaS 工作台 */
@@ -488,12 +543,20 @@
   --primary-light: #c5c6ff;
   --accent-color: #42e8c1;
   --accent-hover: #6cf3d2;
+  --accent-color-rgb: 66, 232, 193;
+  --on-primary: #0b1020;
   --aurora-pink: #ff72c8;
   --aurora-blue: #57c7ff;
   --aurora-surface: #101326;
   --aurora-surface-strong: #171c37;
   --aurora-terminal: #080b16;
   --aurora-line: rgba(139, 140, 255, 0.18);
+  /* 分屏外框（工具栏、窗格、窗格标题）的玻璃底色 */
+  --aurora-split-toolbar-bg: rgba(14, 17, 32, 0.6);
+  --aurora-pane-bg: rgba(14, 17, 32, 0.66);
+  --aurora-pane-header-bg: rgba(27, 33, 64, 0.56);
+  --aurora-toolbar-hover-color: #ffffff;
+  --input-border: var(--glass-border);
 
   --bg-main: #080a14;
   --bg-primary: var(--bg-main);
@@ -551,12 +614,18 @@
   --primary-light: #8b84ff;
   --accent-color: #0b9e80;
   --accent-hover: #07846b;
+  --accent-color-rgb: 11, 158, 128;
+  --on-primary: #ffffff;
   --aurora-pink: #d64c9f;
   --aurora-blue: #1687c4;
   --aurora-surface: #f8f9ff;
   --aurora-surface-strong: #eef0ff;
   --aurora-terminal: #101328;
   --aurora-line: rgba(98, 88, 232, 0.16);
+  --aurora-split-toolbar-bg: rgba(251, 251, 255, 0.72);
+  --aurora-pane-bg: rgba(255, 255, 255, 0.74);
+  --aurora-pane-header-bg: rgba(238, 240, 255, 0.86);
+  --aurora-toolbar-hover-color: #1b1f4a;
 
   --bg-main: #f3f5ff;
   --bg-primary: var(--bg-main);
@@ -573,7 +642,7 @@
 
   --text-primary: #171a36;
   --text-secondary: #545b7d;
-  --text-tertiary: #78809e;
+  --text-tertiary: #5f6787;
   --text-disabled: #b4b9cd;
   --text-inverse: #ffffff;
 
@@ -581,6 +650,7 @@
   --border-light: rgba(62, 69, 143, 0.08);
   --border-medium: rgba(62, 69, 143, 0.15);
   --border-strong: rgba(62, 69, 143, 0.24);
+  --input-border: var(--border-strong);
 
   --shadow-sm: 0 2px 8px rgba(54, 63, 125, 0.08);
   --shadow-md: 0 10px 24px rgba(54, 63, 125, 0.12);

@@ -122,12 +122,12 @@
                         <div class="session-details">
                           <span class="detail-item">
                             <el-icon :size="12"><User /></el-icon>
-                            {{ session.username || '-' }}
+                            <span class="detail-text">{{ session.username || '-' }}</span>
                           </span>
                           <span class="detail-separator">|</span>
                           <span class="detail-item">
                             <el-icon :size="12"><Monitor /></el-icon>
-                            {{ session.host }}:{{ session.port }}
+                            <span class="detail-text">{{ session.host }}:{{ session.port }}</span>
                           </span>
                         </div>
                       </div>
@@ -236,12 +236,12 @@
                       <div class="session-details">
                         <span class="detail-item">
                           <el-icon :size="12"><User /></el-icon>
-                          {{ session.username || '-' }}
+                          <span class="detail-text">{{ session.username || '-' }}</span>
                         </span>
                         <span class="detail-separator">|</span>
                         <span class="detail-item">
                           <el-icon :size="12"><Monitor /></el-icon>
-                          {{ session.host }}:{{ session.port }}
+                          <span class="detail-text">{{ session.host }}:{{ session.port }}</span>
                         </span>
                       </div>
                     </div>
@@ -378,10 +378,17 @@ const emit = defineEmits<{
 
 const searchQuery = ref('')
 const activeGroups = ref<string[]>(['ungrouped'])
+// 每行高度必须与对应外观的 CSS 一致（卡片高度 + 上下外边距）：
+// - 现代：卡片约 44px + 外边距 5px × 2，行高留 58px
+// - 简洁：卡片最小 34px（实际约 37px）+ 外边距 2px × 2，行高 44px
+// - 复古：卡片固定 46px（main.css / 本文件 :root.app-appearance-minimal .session-card），无外边距
+// - 极光：卡片固定 62px（main.css :root.app-appearance-aurora .session-card）+ 外边距 7px × 2
 const MODERN_SESSION_ITEM_HEIGHT = 58
 const TERMINAL_SESSION_ITEM_HEIGHT = 44
+const MINIMAL_SESSION_ITEM_HEIGHT = 46
 const AURORA_SESSION_ITEM_HEIGHT = 76
 const isTerminalAppearance = ref(false)
+const isMinimalAppearance = ref(false)
 const isAuroraAppearance = ref(false)
 const showGroupDialog = ref(false)
 const showRenameDialog = ref(false)
@@ -440,9 +447,11 @@ const getGroupSessions = (groupId: string) => {
 const sessionItemHeight = computed(() =>
   isAuroraAppearance.value
     ? AURORA_SESSION_ITEM_HEIGHT
-    : isTerminalAppearance.value
-      ? TERMINAL_SESSION_ITEM_HEIGHT
-      : MODERN_SESSION_ITEM_HEIGHT
+    : isMinimalAppearance.value
+      ? MINIMAL_SESSION_ITEM_HEIGHT
+      : isTerminalAppearance.value
+        ? TERMINAL_SESSION_ITEM_HEIGHT
+        : MODERN_SESSION_ITEM_HEIGHT
 )
 
 const getSessionItemsStyle = (count: number) => ({
@@ -451,9 +460,8 @@ const getSessionItemsStyle = (count: number) => ({
 
 const updateAppearanceMode = () => {
   const root = document.documentElement
-  isTerminalAppearance.value =
-    root.classList.contains('app-appearance-terminal') ||
-    root.classList.contains('app-appearance-minimal')
+  isTerminalAppearance.value = root.classList.contains('app-appearance-terminal')
+  isMinimalAppearance.value = root.classList.contains('app-appearance-minimal')
   isAuroraAppearance.value = root.classList.contains('app-appearance-aurora')
 }
 
@@ -964,6 +972,8 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
   padding: 5px; /* 统一为 5px */
   min-height: 0;
   width: 100%;
+  /* 内联 height = 行数 × 行高，内边距另算，避免内容区比列表矮而出现内层滚动条 */
+  box-sizing: content-box;
 }
 
 .session-items :deep(.virtual-scroll) {
@@ -990,6 +1000,8 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
+  /* 拖拽外层是 flex 容器：允许卡片收缩到列表宽度，长 IP 在下面省略 */
+  min-width: 0;
 }
 
 .session-card::before {
@@ -1139,6 +1151,8 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
   display: flex;
   align-items: center;
   gap: 3px; /* 减少间距 */
+  min-width: 0;
+  overflow: hidden;
   font-size: var(--text-xs);
   color: var(--text-tertiary);
   line-height: 1.2;
@@ -1148,9 +1162,32 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
   display: flex;
   align-items: center;
   gap: 3px; /* 减少间距 */
+  min-width: 0;
+}
+
+.detail-item .el-icon {
+  flex-shrink: 0;
+}
+
+/* 用户名保持自然宽度（最多占 40%），剩余空间留给主机地址，避免 root 被截成 r… */
+.detail-item:first-child {
+  flex: 0 1 auto;
+  max-width: 40%;
+}
+
+.detail-item:last-child {
+  flex: 1 1 0;
+}
+
+.detail-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .detail-separator {
+  flex-shrink: 0;
   color: var(--text-disabled);
 }
 
@@ -1203,7 +1240,7 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
   background: var(--bg-secondary);
 }
 
-:global(:root.app-appearance-terminal .header-title) {
+:global(:root.app-appearance-terminal .session-list-header .header-title) {
   font-size: var(--text-base);
   letter-spacing: 0;
   font-family: var(--font-mono);
@@ -1303,12 +1340,11 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
   border-bottom: 1px solid var(--border-strong);
 }
 
-:global(:root.app-appearance-minimal .header-title) {
+:global(:root.app-appearance-minimal .session-list-header .header-title) {
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0;
-  text-transform: uppercase;
 }
 
 :global(:root.app-appearance-minimal .search-wrapper .el-input__wrapper) {
@@ -1356,7 +1392,6 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
     var(--minimal-shell-panel-alt);
   font-family: var(--font-mono);
   font-size: 11px;
-  text-transform: uppercase;
 }
 
 :global(:root.app-appearance-minimal .session-groups-container .el-collapse-item__header:hover) {
@@ -1386,6 +1421,8 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
   display: grid;
   grid-template-columns: 10px 26px minmax(0, 1fr) auto;
   column-gap: 8px;
+  /* 与 MINIMAL_SESSION_ITEM_HEIGHT 保持一致 */
+  height: 46px;
   min-height: 46px;
   width: 100%;
   margin: 0;
@@ -1444,7 +1481,6 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
 :global(:root.app-appearance-minimal .status-dot) {
   width: 6px;
   height: 6px;
-  background: var(--accent-color);
   box-shadow: none;
 }
 
