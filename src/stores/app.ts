@@ -283,10 +283,18 @@ export const useAppStore = defineStore('app', () => {
     }
   }
 
+  // Language and other settings updates broadcast the entire saved configuration.
+  // Preserve an active appearance preview until the saved shell preferences change.
+  let lastShell: { theme: AppColorTheme; appearance?: string } | undefined
+
   function applySettings(settings: any) {
     // 应用主题
     if (settings.general) {
-      applyTheme(settings.general.theme || 'dark', settings.general.appearance)
+      const { theme = 'dark', appearance } = settings.general
+      if (!lastShell || theme !== lastShell.theme || appearance !== lastShell.appearance) {
+        lastShell = { theme, appearance }
+        applyAppShellTheme(lastShell)
+      }
     }
 
     // 应用终端设置
@@ -306,16 +314,6 @@ export const useAppStore = defineStore('app', () => {
 
     if (settings.terminalShortcuts) {
       terminalShortcutsManager.replaceAll(settings.terminalShortcuts)
-    }
-  }
-
-  function applyTheme(theme: AppColorTheme, appearance?: string) {
-    const { resolvedTheme } = applyAppShellTheme({ theme, appearance })
-
-    // 自动切换终端主题
-    const currentTerminalTheme = terminalOptions.value.theme
-    if (currentTerminalTheme === 'dark' || currentTerminalTheme === 'light') {
-      terminalOptions.value.theme = resolvedTheme
     }
   }
 

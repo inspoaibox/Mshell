@@ -224,6 +224,64 @@ export default {
     variableValue: '变量值'
   },
   
+  navigation: {
+    workspace: '工作区',
+    system: '系统',
+    sessions: '会话管理',
+    templates: '会话模板',
+    sftp: '文件传输',
+    'port-forward': '端口转发',
+    snippets: '命令片段',
+    'lazy-scripts': '懒人脚本',
+    statistics: '统计分析',
+    tasks: '任务调度',
+    workflows: '工作流',
+    keys: 'SSH 密钥',
+    logs: '日志记录',
+    settings: '设置',
+    about: '关于',
+    expand: '展开导航',
+    collapse: '收起导航',
+    showSessions: '显示会话列表',
+    hideSessions: '隐藏会话列表'
+  },
+
+  appearance: {
+    title: '外观风格',
+    mode: '颜色模式',
+    auto: '跟随系统',
+    light: '浅色',
+    dark: '深色',
+    modern: '现代',
+    terminal: '简洁',
+    minimal: '复古',
+    aurora: '极光',
+    modernHint: '图标导航，均衡间距',
+    terminalHint: '紧凑排列，更多终端空间',
+    minimalHint: '琥珀色调，经典控制台',
+    auroraHint: '柔和渐变，通透侧栏',
+    hint: '切换后可立即预览，保存设置后下次启动沿用。SSH 终端配色单独设置。'
+  },
+
+  preferences: {
+    save: '保存设置',
+    app: '应用设置',
+    startup: '开机时启动',
+    minimize: '最小化到托盘',
+    minimizeHint: '最小化或关闭窗口时隐藏到托盘',
+    close: '关闭到托盘',
+    closeHint: '仅关闭窗口时隐藏到托盘',
+    audit: '审计日志',
+    auditHint: '记录连接、文件、密钥和设置操作',
+    logs: '系统日志',
+    logsHint: '记录系统错误、连接错误和运行日志',
+    sync: '同步',
+    ai: 'AI 助手',
+    agent: 'Agent 接入',
+    updates: '更新',
+    backup: '备份'
+  },
+
   settings: {
     title: '设置',
     general: '通用',

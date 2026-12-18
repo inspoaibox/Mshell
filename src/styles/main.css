@@ -749,7 +749,7 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-terminal .nav-item.is-active {
-  background: #020404 !important;
+  background: rgba(var(--primary-color-rgb), .1) !important;
   color: var(--primary-color) !important;
   border-color: var(--terminal-line);
   box-shadow: inset 0 0 0 1px rgba(var(--primary-color-rgb), 0.08) !important;
@@ -775,19 +775,6 @@ h5, h6 { font-size: var(--text-sm); }
     linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.1), transparent),
     #070b0c !important;
   border-bottom: 1px solid var(--border-strong) !important;
-}
-
-:root.app-appearance-terminal .app-header::before {
-  content: 'MSHELL://WORKSPACE';
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-tertiary);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0;
-  pointer-events: none;
 }
 
 :root.app-appearance-terminal .app-header::after {
@@ -1485,7 +1472,6 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-minimal .app-header {
-  height: 42px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent),
     var(--minimal-shell-header) !important;
@@ -1495,12 +1481,7 @@ h5, h6 { font-size: var(--text-sm); }
     inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
 }
 
-:root.app-appearance-minimal .app-header::before {
-  display: none;
-}
-
 :root.app-appearance-minimal .sidebar {
-  width: 176px !important;
   background:
     linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.045), transparent 240px),
     var(--minimal-shell-bg) !important;
@@ -1509,7 +1490,6 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-minimal .sidebar-header {
-  height: 58px !important;
   padding: 9px 12px !important;
   border-bottom: 1px solid var(--border-color) !important;
   background: rgba(var(--primary-color-rgb), 0.025) !important;
@@ -1557,7 +1537,7 @@ h5, h6 { font-size: var(--text-sm); }
   border-radius: 0 !important;
   border: 1px solid transparent !important;
   background: transparent !important;
-  color: var(--text-tertiary) !important;
+  color: var(--text-secondary) !important;
 }
 
 :root.app-appearance-minimal .nav-item::before {
@@ -1617,8 +1597,6 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-minimal .sessions-panel {
-  width: 332px !important;
-  min-width: 332px !important;
   background: var(--minimal-shell-panel) !important;
   border-right: 1px solid var(--border-strong) !important;
 }
@@ -1950,21 +1928,6 @@ h5, h6 { font-size: var(--text-sm); }
   text-transform: uppercase;
 }
 
-:root.app-appearance-minimal .session-list-header .header-title::before {
-  content: 'RETRO SSH';
-  display: inline-flex;
-  height: 20px;
-  align-items: center;
-  padding: 0 6px;
-  background:
-    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.1), transparent),
-    var(--minimal-shell-active);
-  border: 1px solid var(--border-color);
-  color: var(--primary-color);
-  font-size: 10px;
-  font-weight: 700;
-}
-
 :root.app-appearance-minimal .session-groups-container {
   padding: 0 !important;
   background: var(--minimal-shell-panel) !important;
@@ -2050,12 +2013,6 @@ h5, h6 { font-size: var(--text-sm); }
   font-family: var(--font-mono);
   font-size: 12px !important;
   font-weight: 700;
-}
-
-:root.app-appearance-minimal .session-name::before {
-  content: 'Host ';
-  color: var(--text-disabled);
-  font-weight: 500;
 }
 
 :root.app-appearance-minimal .session-details {
@@ -2174,7 +2131,6 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-aurora .sidebar {
-  width: 218px !important;
   background:
     linear-gradient(180deg, rgba(139, 140, 255, 0.16), transparent 170px),
     linear-gradient(160deg, rgba(66, 232, 193, 0.04), transparent 42%),
@@ -2193,8 +2149,7 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-aurora .sidebar-header {
-  height: 72px !important;
-  padding: 12px 14px !important;
+  padding: 7px 12px !important;
   justify-content: flex-start !important;
   gap: 11px !important;
   border-bottom: 1px solid var(--glass-border) !important;
@@ -2260,7 +2215,7 @@ h5, h6 { font-size: var(--text-sm); }
 
 :root.app-appearance-aurora .nav-section-title {
   padding: 0 10px 8px !important;
-  color: var(--text-tertiary) !important;
+  color: var(--text-secondary) !important;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -2278,7 +2233,7 @@ h5, h6 { font-size: var(--text-sm); }
   border: 1px solid transparent !important;
   border-radius: 11px !important;
   background: transparent !important;
-  color: var(--text-tertiary) !important;
+  color: var(--text-secondary) !important;
 }
 
 :root.app-appearance-aurora .nav-item::before {
@@ -2313,7 +2268,7 @@ h5, h6 { font-size: var(--text-sm); }
   overflow: hidden;
   font-size: 12px;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2341,7 +2296,6 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-aurora .app-header {
-  height: 68px !important;
   position: relative;
   padding: 0 22px !important;
   background: rgba(8, 10, 20, 0.68) !important;
@@ -2353,19 +2307,6 @@ h5, h6 { font-size: var(--text-sm); }
 
 :root.light-theme.app-appearance-aurora .app-header {
   background: rgba(251, 251, 255, 0.72) !important;
-}
-
-:root.app-appearance-aurora .app-header::before {
-  content: 'MSHELL  /  WORKSPACE';
-  position: absolute;
-  left: 22px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  pointer-events: none;
 }
 
 :root.app-appearance-aurora .app-header::after {
@@ -2387,13 +2328,12 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-aurora .session-panel-toggle {
-  left: 308px !important;
   width: 18px !important;
   height: 54px !important;
   border: 1px solid var(--glass-border-hover) !important;
   border-left: none !important;
   border-radius: 0 10px 10px 0 !important;
-  background: rgba(27, 33, 64, 0.88) !important;
+  background: var(--bg-tertiary) !important;
   box-shadow: 8px 0 20px rgba(3, 5, 15, 0.18);
 }
 
@@ -2404,8 +2344,6 @@ h5, h6 { font-size: var(--text-sm); }
 }
 
 :root.app-appearance-aurora .sessions-panel {
-  width: 308px !important;
-  min-width: 308px !important;
   background: linear-gradient(180deg, rgba(139, 140, 255, 0.075), transparent 220px), rgba(14, 17, 32, 0.72) !important;
   border-right: 1px solid var(--glass-border) !important;
   box-shadow: 12px 0 40px rgba(3, 5, 15, 0.14) !important;
@@ -2520,21 +2458,6 @@ h5, h6 { font-size: var(--text-sm); }
   font-size: 14px !important;
   font-weight: 700;
   letter-spacing: -0.01em;
-}
-
-:root.app-appearance-aurora .session-list-header .header-title::before {
-  content: 'LIVE';
-  display: inline-flex;
-  height: 20px;
-  align-items: center;
-  padding: 0 7px;
-  border: 1px solid rgba(66, 232, 193, 0.28);
-  border-radius: 999px;
-  background: rgba(66, 232, 193, 0.1);
-  color: var(--accent-color);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
 }
 
 :root.app-appearance-aurora .session-groups-container {
@@ -2745,16 +2668,6 @@ h5, h6 { font-size: var(--text-sm); }
   color: var(--primary-color) !important;
 }
 
-/* 极光会话列表：给卡片留出呼吸空间，并为较长主机名保留横向宽度 */
-:root.app-appearance-aurora .sessions-panel {
-  width: 336px !important;
-  min-width: 336px !important;
-}
-
-:root.app-appearance-aurora .session-panel-toggle {
-  left: 336px !important;
-}
-
 :root.app-appearance-aurora .session-list-header {
   min-height: 116px !important;
   padding: 18px 18px 15px !important;
@@ -2787,8 +2700,8 @@ h5, h6 { font-size: var(--text-sm); }
   line-height: 1.25;
 }
 
-/* 极光侧栏可折叠：展开时显示名称，折叠后只保留图标 */
-:root.app-appearance-aurora .sidebar-collapse-toggle {
+/* 复古与极光共用可折叠导航 */
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar-collapse-toggle {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
@@ -2798,50 +2711,50 @@ h5, h6 { font-size: var(--text-sm); }
   margin-left: auto;
   padding: 0;
   border: 1px solid var(--glass-border) !important;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: rgba(var(--primary-color-rgb), 0.08) !important;
   color: var(--text-secondary);
   cursor: pointer;
   transition: transform 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
 }
 
-:root.app-appearance-aurora .sidebar-collapse-toggle:hover {
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar-collapse-toggle:hover {
   border-color: var(--primary-color) !important;
   background: rgba(var(--primary-color-rgb), 0.2) !important;
   color: var(--text-primary);
   transform: translateY(-1px);
 }
 
-:root.app-appearance-aurora .sidebar-collapse-toggle:active {
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar-collapse-toggle:active {
   transform: scale(0.96);
 }
 
-:root.app-appearance-aurora .sidebar.is-collapsed {
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed {
   width: 68px !important;
 }
 
-:root.app-appearance-aurora .sidebar.is-collapsed .sidebar-header {
-  height: 72px !important;
-  padding: 10px 6px !important;
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .sidebar-header {
+  height: var(--shell-header-height) !important;
+  padding: 5px 6px !important;
   justify-content: space-between !important;
   gap: 3px !important;
 }
 
-:root.app-appearance-aurora .sidebar.is-collapsed .logo-icon {
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .logo-icon {
   width: 30px !important;
   height: 30px !important;
   flex-basis: 30px;
   border-radius: 10px !important;
 }
 
-:root.app-appearance-aurora .sidebar.is-collapsed .sidebar-brand,
-:root.app-appearance-aurora .sidebar.is-collapsed .nav-section-title,
-:root.app-appearance-aurora .sidebar.is-collapsed .nav-label,
-:root.app-appearance-aurora .sidebar.is-collapsed .about-label {
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .sidebar-brand,
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .nav-section-title,
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .nav-label,
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .about-label {
   display: none !important;
 }
 
-:root.app-appearance-aurora .sidebar.is-collapsed .sidebar-collapse-toggle {
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .sidebar-collapse-toggle {
   flex-basis: 22px;
   width: 22px;
   height: 22px;
@@ -2849,22 +2762,46 @@ h5, h6 { font-size: var(--text-sm); }
   border-radius: 7px;
 }
 
-:root.app-appearance-aurora .sidebar.is-collapsed .sidebar-nav {
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .sidebar-nav {
   gap: 7px !important;
   padding: 16px 10px 8px !important;
 }
 
-:root.app-appearance-aurora .sidebar.is-collapsed .nav-item,
-:root.app-appearance-aurora .sidebar.is-collapsed .about-button {
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .nav-item,
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .about-button {
   width: 46px !important;
-  height: 42px !important;
+  height: 36px !important;
   justify-content: center !important;
   gap: 0 !important;
   padding: 0 !important;
 }
 
-:root.app-appearance-aurora .sidebar.is-collapsed .sidebar-footer {
+:root:is(.app-appearance-minimal, .app-appearance-aurora) .sidebar.is-collapsed .sidebar-footer {
   padding: 10px !important;
+}
+
+:root.app-appearance-minimal .sidebar-collapse-toggle {
+  color: var(--text-primary);
+  border-color: var(--border-medium) !important;
+}
+
+/* Keep all navigation actions within reach in short desktop windows. */
+@media (max-height: 780px) {
+  #app .app-layout > .sidebar .sidebar-nav {
+    gap: 2px !important;
+    padding-block: 5px !important;
+  }
+
+  #app .app-layout > .sidebar .nav-item {
+    height: clamp(31px, calc((100vh - 208px) / 12), 38px) !important;
+  }
+
+  #app .app-layout > .sidebar .nav-section-title {
+    display: none !important;
+  }
+
+  #app .app-layout > .sidebar .sidebar-footer { padding-block: 5px !important; }
+  #app .app-layout > .sidebar .spacer { min-height: 4px; }
 }
 
 /* 动画效果 */

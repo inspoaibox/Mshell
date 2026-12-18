@@ -1,10 +1,10 @@
 <template>
   <div class="settings-panel">
     <!-- 头部 -->
-    <div class="panel-header">
-      <h2>设置</h2>
+    <div class="panel-header settings-heading">
+      <h2>{{ t('settings.title') }}</h2>
       <div class="header-actions">
-        <el-button type="primary" @click="saveSettings">保存设置</el-button>
+        <el-button type="primary" @click="saveSettings">{{ t('preferences.save') }}</el-button>
       </div>
     </div>
 
@@ -12,52 +12,28 @@
     <div class="settings-content">
       <el-tabs v-model="activeTab" class="settings-tabs">
         <!-- 通用设置 -->
-        <el-tab-pane label="通用" name="general">
-          <div class="settings-section">
-            <h3>应用设置</h3>
-            <el-form label-position="left">
-              <el-form-item label="启动时打开">
-                <el-switch v-model="settings.general.startWithSystem" />
-              </el-form-item>
-              <el-form-item label="最小化到托盘">
-                <el-switch v-model="settings.general.minimizeToTray" @change="saveSettings" />
-                <span class="form-hint">最小化按钮和关闭按钮都会隐藏到托盘</span>
-              </el-form-item>
-              <el-form-item label="关闭按钮到托盘">
-                <el-switch v-model="settings.general.closeToTray" @change="saveSettings" />
-                <span class="form-hint">仅关闭按钮隐藏到托盘</span>
-              </el-form-item>
-              <el-form-item label="颜色模式">
-                <el-select v-model="settings.general.theme" style="width: 200px">
-                  <el-option label="自动" value="auto" />
-                  <el-option label="深色" value="dark" />
-                  <el-option label="浅色" value="light" />
-                </el-select>
-              </el-form-item>
-              <el-form-item label="外观风格">
-                <el-radio-group v-model="settings.general.appearance" class="appearance-options">
-                  <el-radio-button
-                    v-for="option in appearanceOptions"
-                    :key="option.value"
-                    :label="option.value"
-                  >
-                    {{ option.label }}
-                  </el-radio-button>
-                </el-radio-group>
-                <span class="form-hint">仅影响软件框架外观，不改变 SSH 终端配色方案</span>
-              </el-form-item>
-              <el-form-item label="审计日志">
-                <el-switch v-model="settings.general.enableAuditLog" />
-                <span class="form-hint">记录连接、文件、密钥、设置等操作</span>
-              </el-form-item>
-              <el-form-item label="系统日志">
-                <el-switch v-model="settings.general.enableSystemLog" />
-                <span class="form-hint">记录系统错误、连接错误和内部运行日志</span>
-              </el-form-item>
-              <el-form-item label="语言">
-                <LanguageSwitcher />
-              </el-form-item>
-            </el-form>
+        <el-tab-pane :label="t('settings.general')" name="general">
+          <div class="general-settings">
+            <AppearancePicker
+              v-model:theme="settings.general.theme"
+              v-model:appearance="settings.general.appearance"
+            />
+            <h3>{{ t('preferences.app') }}</h3>
+            <div class="preference-row">
+              <span>{{ t('settings.language') }}</span>
+              <LanguageSwitcher />
+            </div>
+            <div v-for="row in generalSwitches" :key="row.key" class="preference-row">
+              <div>
+                <span>{{ t(row.label) }}</span>
+                <p v-if="row.hint">{{ t(row.hint) }}</p>
+              </div>
+              <el-switch
+                v-model="settings.general[row.key]"
+                :aria-label="t(row.label)"
+                @change="row.saveImmediately && saveSettings()"
+              />
+            </div>
           </div>
         </el-tab-pane>
 
@@ -94,7 +70,7 @@
         </el-tab-pane>
 
         <!-- 安全设置 -->
-        <el-tab-pane label="安全" name="security">
+        <el-tab-pane :label="t('settings.security')" name="security">
           <div class="settings-section">
             <h3>安全选项</h3>
             <el-form label-position="left">
@@ -183,7 +159,7 @@
         </el-tab-pane>
 
         <!-- 终端设置 -->
-        <el-tab-pane label="终端" name="terminal">
+        <el-tab-pane :label="t('settings.terminal')" name="terminal">
           <div class="settings-section">
             <h3>终端外观</h3>
             <el-form label-position="left">
@@ -384,7 +360,7 @@
         </el-tab-pane>
 
         <!-- 主题设置 -->
-        <el-tab-pane label="主题" name="themes">
+        <el-tab-pane :label="t('settings.theme')" name="themes">
           <div class="settings-section">
             <h3>主题管理</h3>
             <div class="theme-list">
@@ -409,7 +385,7 @@
         </el-tab-pane>
 
         <!-- 备份与恢复 -->
-        <el-tab-pane label="备份" name="backup">
+        <el-tab-pane :label="t('preferences.backup')" name="backup">
           <div class="settings-section">
             <h3>自动备份</h3>
             <el-form label-position="left">
@@ -512,7 +488,7 @@
         </el-tab-pane>
 
         <!-- 快捷键设置 -->
-        <el-tab-pane label="快捷键" name="shortcuts">
+        <el-tab-pane :label="t('settings.shortcuts')" name="shortcuts">
           <div class="settings-section">
             <h3>全局快捷键</h3>
 
@@ -595,7 +571,7 @@
         </el-tab-pane>
 
         <!-- 更新设置 -->
-        <el-tab-pane label="更新" name="updates">
+        <el-tab-pane :label="t('preferences.updates')" name="updates">
           <div class="settings-section">
             <h3>版本更新</h3>
             <el-form label-position="left">
@@ -698,7 +674,7 @@
         </el-tab-pane>
 
         <!-- 云同步 -->
-        <el-tab-pane label="同步" name="sync">
+        <el-tab-pane :label="t('preferences.sync')" name="sync">
           <el-tabs v-model="syncActiveTab" class="sync-tabs">
             <!-- GitHub 同步 -->
             <el-tab-pane label="GitHub" name="github">
@@ -1075,17 +1051,17 @@
         </el-tab-pane>
 
         <!-- AI 助手 -->
-        <el-tab-pane label="AI 助手" name="ai">
+        <el-tab-pane :label="t('preferences.ai')" name="ai">
           <AISettingsPanel ref="aiSettingsPanelRef" />
         </el-tab-pane>
 
         <!-- Agent/MCP 接入 -->
-        <el-tab-pane label="Agent 接入" name="agent-mcp">
+        <el-tab-pane :label="t('preferences.agent')" name="agent-mcp">
           <McpSettingsSection />
         </el-tab-pane>
 
         <!-- 关于 -->
-        <el-tab-pane label="关于" name="about">
+        <el-tab-pane :label="t('settings.about')" name="about">
           <div class="settings-section about-section">
             <div class="app-info">
               <div class="app-logo">
@@ -1401,7 +1377,8 @@ import {
   Unlock
 } from '@element-plus/icons-vue'
 import { themes } from '@/utils/terminal-themes'
-import { applyAppShellTheme } from '@/utils/app-appearance'
+import AppearancePicker from './AppearancePicker.vue'
+import { applyAppShellTheme, normalizeAppearance, type AppAppearance, type AppColorTheme } from '@/utils/app-appearance'
 import { keyboardShortcutManager, type ShortcutConfig } from '@/utils/keyboard-shortcuts'
 import {
   normalizeTerminalBackground,
@@ -1420,7 +1397,7 @@ import logoImg from '@/assets/logo.png'
 
 // AI 设置面板引用
 const aiSettingsPanelRef = ref<InstanceType<typeof AISettingsPanel> | null>(null)
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 
 const props = withDefaults(
   defineProps<{
@@ -1438,12 +1415,13 @@ const activeTab = ref(props.initialTab)
 // 主题相关状态
 const availableThemes = themes
 const currentTheme = ref('dark')
-const appearanceOptions = [
-  { label: '现代', value: 'modern' },
-  { label: '简洁', value: 'terminal' },
-  { label: '复古', value: 'minimal' },
-  { label: '极光', value: 'aurora' }
-]
+const generalSwitches = [
+  { key: 'startWithSystem', label: 'preferences.startup', hint: '', saveImmediately: false },
+  { key: 'minimizeToTray', label: 'preferences.minimize', hint: 'preferences.minimizeHint', saveImmediately: true },
+  { key: 'closeToTray', label: 'preferences.close', hint: 'preferences.closeHint', saveImmediately: true },
+  { key: 'enableAuditLog', label: 'preferences.audit', hint: 'preferences.auditHint', saveImmediately: false },
+  { key: 'enableSystemLog', label: 'preferences.logs', hint: 'preferences.logsHint', saveImmediately: false }
+] as const
 
 const settings = ref({
   general: {
@@ -1451,8 +1429,8 @@ const settings = ref({
     minimizeToTray: false,
     closeToTray: false,
     language: 'en-US',
-    theme: 'dark' as 'light' | 'dark' | 'auto',
-    appearance: 'modern' as 'modern' | 'terminal' | 'minimal' | 'aurora',
+    theme: 'dark' as AppColorTheme,
+    appearance: 'modern' as AppAppearance,
     enableAuditLog: true,
     enableSystemLog: true
   },
@@ -1699,29 +1677,8 @@ const defaultShortcuts: Record<string, Omit<ShortcutConfig, 'action'>> = {
 }
 
 watch(
-  () => settings.value.general.theme,
-  (newTheme) => {
-    applyAppShellTheme({
-      theme: newTheme,
-      appearance: settings.value.general.appearance
-    })
-
-    if (newTheme === 'light' && settings.value.terminal.theme === 'dark') {
-      settings.value.terminal.theme = 'light'
-    } else if (newTheme === 'dark' && settings.value.terminal.theme === 'light') {
-      settings.value.terminal.theme = 'dark'
-    }
-  }
-)
-
-watch(
-  () => settings.value.general.appearance,
-  (appearance) => {
-    applyAppShellTheme({
-      theme: settings.value.general.theme,
-      appearance
-    })
-  }
+  [() => settings.value.general.theme, () => settings.value.general.appearance],
+  ([theme, appearance]) => applyAppShellTheme({ theme, appearance })
 )
 
 watch(
@@ -1762,7 +1719,11 @@ const loadSettings = async () => {
     if (saved) {
       // 深度合并设置，确保新增的默认值不会丢失
       settings.value = {
-        general: { ...settings.value.general, ...saved.general },
+        general: {
+          ...settings.value.general,
+          ...saved.general,
+          appearance: normalizeAppearance(saved.general?.appearance)
+        },
         terminal: {
           ...settings.value.terminal,
           ...saved.terminal,
@@ -3529,7 +3490,7 @@ const testShortcuts = () => {
 
 /* 头部 */
 .panel-header {
-  padding: var(--spacing-lg) var(--spacing-xl);
+  padding: 14px 24px;
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
   display: flex;
@@ -3550,6 +3511,25 @@ const testShortcuts = () => {
   gap: var(--spacing-sm);
 }
 
+/* Keep the heading left-aligned in the compact style. */
+.settings-panel .settings-heading.panel-header::before {
+  content: none;
+}
+
+.settings-panel .settings-heading .el-button--primary {
+  color: var(--text-inverse) !important;
+  background: var(--primary-color) !important;
+  border-color: transparent !important;
+}
+
+.settings-panel .settings-heading .el-button--primary:hover {
+  background: var(--primary-hover) !important;
+}
+
+html.light-theme.app-appearance-modern .settings-panel .settings-heading .el-button--primary {
+  background: #0369a1 !important;
+}
+
 /* 内容区域 */
 .settings-content {
   flex: 1;
@@ -3560,25 +3540,54 @@ const testShortcuts = () => {
   height: 100%;
 }
 
-.settings-tabs :deep(.el-tabs__header) {
-  display: flex;
-  justify-content: center;
+.settings-tabs > :deep(.el-tabs__header) {
   margin: 0;
+  padding-inline: 20px;
+  min-width: 0;
 }
 
-.settings-tabs :deep(.el-tabs__nav-wrap) {
-  display: flex;
-  justify-content: center;
+.settings-tabs > :deep(.el-tabs__header .el-tabs__item) {
+  padding-inline: 12px;
+  font-size: 13px;
 }
 
-.settings-tabs :deep(.el-tabs__nav) {
-  float: none;
-}
-
-.settings-tabs :deep(.el-tabs__content) {
-  height: calc(100% - 55px);
+.settings-tabs > :deep(.el-tabs__content) {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: var(--spacing-xl);
+  padding: clamp(16px, 2vw, 28px);
+}
+
+.general-settings {
+  max-width: 1000px;
+  margin-inline: auto;
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.general-settings h3 {
+  margin: 24px 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.preference-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 10px;
+  border-top: 1px solid var(--border-light);
+}
+
+.preference-row p {
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.preference-row .language-switcher {
+  width: 160px;
 }
 
 .settings-tabs :deep(.el-tab-pane) {
@@ -3960,37 +3969,15 @@ const testShortcuts = () => {
   background: var(--bg-main);
 }
 
-:global(:root.app-appearance-terminal .panel-header) {
+:global(:root.app-appearance-terminal .settings-panel > .panel-header) {
   padding: 10px 14px;
   background: var(--bg-secondary);
 }
 
-:global(:root.app-appearance-terminal .panel-header h2) {
+:global(:root.app-appearance-terminal .settings-panel > .panel-header h2) {
   font-size: var(--text-xl);
   font-family: var(--font-mono);
   letter-spacing: 0;
-}
-
-:global(:root.app-appearance-terminal .settings-tabs .el-tabs__header) {
-  justify-content: flex-start;
-  background: var(--bg-tertiary);
-  border-bottom: 1px solid var(--border-color);
-}
-
-:global(:root.app-appearance-terminal .settings-tabs .el-tabs__nav-wrap) {
-  justify-content: flex-start;
-}
-
-:global(:root.app-appearance-terminal .settings-tabs .el-tabs__item) {
-  height: 38px;
-  padding: 0 14px;
-  font-family: var(--font-mono);
-  font-size: var(--text-md);
-}
-
-:global(:root.app-appearance-terminal .settings-tabs .el-tabs__content) {
-  height: calc(100% - 39px);
-  padding: 18px;
 }
 
 :global(:root.app-appearance-terminal .settings-section) {

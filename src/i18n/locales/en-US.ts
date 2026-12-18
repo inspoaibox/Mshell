@@ -224,6 +224,64 @@ export default {
     variableValue: 'Variable Value'
   },
   
+  navigation: {
+    workspace: 'Workspace',
+    system: 'System',
+    sessions: 'Sessions',
+    templates: 'Templates',
+    sftp: 'File Transfer',
+    'port-forward': 'Port Forwarding',
+    snippets: 'Snippets',
+    'lazy-scripts': 'Quick Scripts',
+    statistics: 'Statistics',
+    tasks: 'Scheduled Tasks',
+    workflows: 'Workflows',
+    keys: 'SSH Keys',
+    logs: 'Logs',
+    settings: 'Settings',
+    about: 'About',
+    expand: 'Expand navigation',
+    collapse: 'Collapse navigation',
+    showSessions: 'Show session list',
+    hideSessions: 'Hide session list'
+  },
+
+  appearance: {
+    title: 'Appearance',
+    mode: 'Color mode',
+    auto: 'System',
+    light: 'Light',
+    dark: 'Dark',
+    modern: 'Modern',
+    terminal: 'Compact',
+    minimal: 'Retro',
+    aurora: 'Aurora',
+    modernHint: 'Icon rail, balanced spacing',
+    terminalHint: 'Dense layout, more room for SSH',
+    minimalHint: 'Amber console, crisp edges',
+    auroraHint: 'Soft gradients, glass sidebar',
+    hint: 'Preview changes instantly. Save to keep them on restart. SSH terminal colors are set separately.'
+  },
+
+  preferences: {
+    save: 'Save settings',
+    app: 'Application',
+    startup: 'Launch at startup',
+    minimize: 'Minimize to tray',
+    minimizeHint: 'Hide the window in the tray when minimized or closed',
+    close: 'Close to tray',
+    closeHint: 'Hide the window in the tray only when closed',
+    audit: 'Audit log',
+    auditHint: 'Record connection, file, key and settings activity',
+    logs: 'System log',
+    logsHint: 'Record system and connection errors and runtime logs',
+    sync: 'Sync',
+    ai: 'AI Assistant',
+    agent: 'Agent Access',
+    updates: 'Updates',
+    backup: 'Backup'
+  },
+
   settings: {
     title: 'Settings',
     general: 'General',

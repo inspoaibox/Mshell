@@ -78,23 +78,24 @@
         <div class="app-content">
           <div v-show="appStore.activeView === 'sessions'" class="content-panel">
             <!-- 会话列表折叠按钮 -->
-            <div
+            <button
+              type="button"
               class="session-panel-toggle"
               :class="{ collapsed: !showSessionList }"
+              :aria-label="t(showSessionList ? 'navigation.hideSessions' : 'navigation.showSessions')"
+              :aria-expanded="showSessionList"
               @click="toggleSessionList"
             >
               <el-icon :size="14">
                 <ArrowLeft v-if="showSessionList" />
                 <ArrowRight v-else />
               </el-icon>
-            </div>
+            </button>
 
             <!-- 会话列表面板 -->
-            <transition name="slide-session-panel">
-              <div v-show="showSessionList" class="sessions-panel glass-panel">
-                <SessionList @connect="handleConnect" @edit="handleEditSession" />
-              </div>
-            </transition>
+            <div v-show="showSessionList" class="sessions-panel glass-panel">
+              <SessionList @connect="handleConnect" @edit="handleEditSession" />
+            </div>
 
             <div
               class="terminal-panel"
@@ -1449,7 +1450,8 @@ body,
 
 /* 顶部工具栏 */
 .app-header {
-  height: 56px;
+  height: var(--shell-header-height);
+  flex-shrink: 0;
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
   display: flex;
@@ -1500,7 +1502,7 @@ body,
 /* 会话列表折叠按钮 */
 .session-panel-toggle {
   position: absolute;
-  left: 300px;
+  left: var(--session-width);
   top: 50%;
   transform: translateY(-50%);
   width: 16px;
@@ -1514,7 +1516,6 @@ body,
   justify-content: center;
   cursor: pointer;
   z-index: 10;
-  transition: all 0.3s ease;
   color: var(--text-secondary);
 }
 
@@ -1530,23 +1531,10 @@ body,
   border-radius: 0 6px 6px 0;
 }
 
-/* 会话面板过渡动画 */
-.slide-session-panel-enter-active,
-.slide-session-panel-leave-active {
-  transition: all 0.3s ease;
-}
-
-.slide-session-panel-enter-from,
-.slide-session-panel-leave-to {
-  width: 0 !important;
-  opacity: 0;
-  transform: translateX(-100%);
-}
-
 /* 会话面板 */
 .sessions-panel {
-  width: 300px;
-  min-width: 300px;
+  flex: 0 0 var(--session-width);
+  min-width: 0;
   border-right: 1px solid var(--border-color);
   background: var(--bg-secondary);
   display: flex;
@@ -1899,19 +1887,8 @@ body,
 }
 
 /* 响应式 */
-@media (max-width: 1024px) {
-  .sessions-panel {
-    width: 280px;
-  }
-}
-
 @media (max-width: 768px) {
-  .sessions-panel {
-    width: 240px;
-  }
-
   .app-header {
-    height: 48px;
     padding: 0 var(--spacing-md);
   }
 
@@ -1930,7 +1907,6 @@ body,
 }
 
 :global(:root.app-appearance-terminal .app-header) {
-  height: 40px;
   padding: 0 10px;
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
@@ -1948,14 +1924,11 @@ body,
 }
 
 :global(:root.app-appearance-terminal .sessions-panel) {
-  width: 286px;
-  min-width: 286px;
   background: var(--bg-secondary);
   box-shadow: none;
 }
 
 :global(:root.app-appearance-terminal .session-panel-toggle) {
-  left: 286px;
   width: 12px;
   height: 42px;
   border-radius: 0;
@@ -2072,7 +2045,6 @@ body,
 }
 
 :global(:root.app-appearance-minimal .app-header) {
-  height: 42px;
   padding: 0 12px;
   position: relative;
   justify-content: space-between;
@@ -2089,26 +2061,6 @@ body,
   display: flex;
   align-items: center;
   min-width: 0;
-}
-
-:global(:root.app-appearance-minimal .app-title-drag::before) {
-  content: 'MSHELL RETRO // SSH CONSOLE';
-  overflow: hidden;
-  color: var(--primary-color);
-  font-size: 12px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-:global(:root.app-appearance-minimal .app-title-drag::after) {
-  content: 'READY';
-  margin-left: 14px;
-  padding-left: 14px;
-  border-left: 1px solid var(--border-color);
-  color: var(--accent-color);
-  font-size: 11px;
-  font-weight: 500;
 }
 
 :global(:root.app-appearance-minimal .app-header .header-actions) {
@@ -2142,8 +2094,6 @@ body,
 }
 
 :global(:root.app-appearance-minimal .sessions-panel) {
-  width: 332px;
-  min-width: 332px;
   background:
     linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.045), transparent 240px),
     var(--minimal-shell-panel);
@@ -2152,7 +2102,6 @@ body,
 }
 
 :global(:root.app-appearance-minimal .session-panel-toggle) {
-  left: 332px;
   width: 12px;
   height: 56px;
   border-radius: 0;

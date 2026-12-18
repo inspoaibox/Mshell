@@ -9,26 +9,37 @@ const APPEARANCE_CLASSES = [
   'app-appearance-aurora'
 ]
 
+const DARK_MODE_QUERY = '(prefers-color-scheme: dark)'
+let systemTheme: MediaQueryList | undefined
+
 export function resolveColorTheme(theme: AppColorTheme): 'light' | 'dark' {
   if (theme === 'auto') {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    return (systemTheme ?? window.matchMedia(DARK_MODE_QUERY)).matches ? 'dark' : 'light'
   }
 
   return theme
 }
 
-export function applyColorTheme(theme: AppColorTheme): 'light' | 'dark' {
+function handleSystemThemeChange(event: MediaQueryListEvent) {
+  setColorClasses(event.matches ? 'dark' : 'light')
+}
+
+function setColorClasses(theme: 'dark' | 'light') {
   const root = document.documentElement
-  const resolvedTheme = resolveColorTheme(theme)
-
   root.classList.remove(...COLOR_THEME_CLASSES)
+  root.classList.add(theme === 'dark' ? 'dark' : 'light-theme')
+}
 
-  if (resolvedTheme === 'dark') {
-    root.classList.add('dark')
-  } else {
-    root.classList.add('light-theme')
+export function applyColorTheme(theme: AppColorTheme): 'light' | 'dark' {
+  if (theme === 'auto' && !systemTheme) {
+    systemTheme = window.matchMedia(DARK_MODE_QUERY)
+    systemTheme.addEventListener('change', handleSystemThemeChange)
+  } else if (theme !== 'auto' && systemTheme) {
+    systemTheme.removeEventListener('change', handleSystemThemeChange)
+    systemTheme = undefined
   }
-
+  const resolvedTheme = resolveColorTheme(theme)
+  setColorClasses(resolvedTheme)
   return resolvedTheme
 }
 

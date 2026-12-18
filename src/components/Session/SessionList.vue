@@ -3,7 +3,7 @@
     <!-- 头部区域 -->
     <div class="session-list-header">
       <div class="header-top">
-        <h2 class="header-title">会话管理</h2>
+        <h2 class="header-title">{{ t('navigation.sessions') }}</h2>
         <el-tooltip content="新建分组" placement="bottom">
           <el-button 
             :icon="FolderAdd" 
@@ -1473,12 +1473,6 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
-}
-
-:global(:root.app-appearance-minimal .session-name::before) {
-  content: 'Host ';
-  color: var(--text-disabled);
-  font-weight: 500;
 }
 
 :global(:root.app-appearance-minimal .session-details) {

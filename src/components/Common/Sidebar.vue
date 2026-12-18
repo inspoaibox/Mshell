@@ -10,13 +10,14 @@
       </div>
       <div class="sidebar-brand">
         <span class="brand-name">MShell</span>
-        <span class="brand-subtitle">SSH Console</span>
+        <span class="brand-subtitle">SSH</span>
       </div>
       <button
         class="sidebar-collapse-toggle"
         type="button"
-        :aria-label="isCollapsed ? '展开菜单' : '隐藏菜单名称'"
-        :title="isCollapsed ? '展开菜单' : '隐藏菜单名称'"
+        :aria-label="t(isCollapsed ? 'navigation.expand' : 'navigation.collapse')"
+        :title="t(isCollapsed ? 'navigation.expand' : 'navigation.collapse')"
+        :aria-expanded="!isCollapsed"
         @click="isCollapsed = !isCollapsed"
       >
         <el-icon :size="15">
@@ -28,11 +29,11 @@
     
     <!-- 主导航 -->
     <nav class="sidebar-nav">
-      <div class="nav-section-title">Workspace</div>
+      <div class="nav-section-title">{{ t('navigation.workspace') }}</div>
       <el-tooltip 
         v-for="item in mainMenuItems" 
         :key="item.index"
-        :content="item.label" 
+        :content="t(`navigation.${item.index}`)"
         placement="right" 
         :offset="12"
         :show-after="300"
@@ -45,7 +46,7 @@
           <el-icon class="nav-icon" :size="20">
             <component :is="item.icon" />
           </el-icon>
-          <span class="nav-label">{{ item.label }}</span>
+          <span class="nav-label">{{ t(`navigation.${item.index}`) }}</span>
           <div class="nav-indicator"></div>
         </div>
       </el-tooltip>
@@ -55,11 +56,11 @@
 
     <!-- 底部导航 -->
     <nav class="sidebar-nav sidebar-nav-bottom">
-      <div class="nav-section-title">System</div>
+      <div class="nav-section-title">{{ t('navigation.system') }}</div>
       <el-tooltip 
         v-for="item in bottomMenuItems" 
         :key="item.index"
-        :content="item.label" 
+        :content="t(`navigation.${item.index}`)"
         placement="right" 
         :offset="12"
         :show-after="300"
@@ -72,7 +73,7 @@
           <el-icon class="nav-icon" :size="20">
             <component :is="item.icon" />
           </el-icon>
-          <span class="nav-label">{{ item.label }}</span>
+          <span class="nav-label">{{ t(`navigation.${item.index}`) }}</span>
           <div class="nav-indicator"></div>
         </div>
       </el-tooltip>
@@ -81,16 +82,16 @@
     <!-- 版本信息 -->
     <div class="sidebar-footer">
       <el-tooltip
-        :content="`关于 MShell · ${appVersion}`"
+        :content="`${t('navigation.about')} MShell · ${appVersion}`"
         placement="right"
         :offset="12"
         :show-after="300"
       >
-        <button class="about-button" type="button" aria-label="关于 MShell" @click="handleAboutClick">
+        <button class="about-button" type="button" :aria-label="t('settings.about')" @click="handleAboutClick">
           <el-icon class="about-icon" :size="18">
             <InfoFilled />
           </el-icon>
-          <span class="about-label">关于 · {{ appVersion }}</span>
+          <span class="about-label">{{ t('navigation.about') }} · {{ appVersion }}</span>
         </button>
       </el-tooltip>
     </div>
@@ -98,7 +99,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   Connection,
   FolderOpened,
@@ -115,13 +117,21 @@ import {
   ArrowLeft,
   ArrowRight
 } from '@element-plus/icons-vue'
+import { version as packageVersion } from '../../../package.json'
 import logoImg from '@/assets/logo.png'
 
 const activeMenu = ref('sessions')
-const appVersion = ref('v0.2.9')
-const isCollapsed = ref(false)
+const appVersion = ref('v' + packageVersion)
+const { t } = useI18n()
+const compactWindow = window.matchMedia('(max-width: 1080px)')
+const isCollapsed = ref(compactWindow.matches)
+const adjustNavigation = () => {
+  isCollapsed.value = compactWindow.matches
+}
+onUnmounted(() => compactWindow.removeEventListener('change', adjustNavigation))
 
 onMounted(async () => {
+  compactWindow.addEventListener('change', adjustNavigation)
   if (window.electronAPI.app && window.electronAPI.app.getVersion) {
     try {
       const version = await window.electronAPI.app.getVersion()
@@ -133,21 +143,21 @@ onMounted(async () => {
 })
 
 const mainMenuItems = [
-  { index: 'sessions', label: '会话管理', icon: Connection },
-  { index: 'templates', label: '会话模板', icon: Document },
-  { index: 'sftp', label: '文件传输', icon: FolderOpened },
-  { index: 'port-forward', label: '端口转发', icon: Share },
-  { index: 'snippets', label: '命令片段', icon: Document },
-  { index: 'lazy-scripts', label: '懒人脚本', icon: MagicStick },
-  { index: 'statistics', label: '统计分析', icon: DataAnalysis },
-  { index: 'tasks', label: '任务调度', icon: Timer },
-  { index: 'workflows', label: '工作流', icon: Files }
+  { index: 'sessions', icon: Connection },
+  { index: 'templates', icon: Document },
+  { index: 'sftp', icon: FolderOpened },
+  { index: 'port-forward', icon: Share },
+  { index: 'snippets', icon: Document },
+  { index: 'lazy-scripts', icon: MagicStick },
+  { index: 'statistics', icon: DataAnalysis },
+  { index: 'tasks', icon: Timer },
+  { index: 'workflows', icon: Files }
 ]
 
 const bottomMenuItems = [
-  { index: 'keys', label: 'SSH密钥', icon: Key },
-  { index: 'logs', label: '日志记录', icon: Tickets },
-  { index: 'settings', label: '设置', icon: Setting }
+  { index: 'keys', icon: Key },
+  { index: 'logs', icon: Tickets },
+  { index: 'settings', icon: Setting }
 ]
 
 const emit = defineEmits<{
@@ -169,7 +179,7 @@ const handleAboutClick = () => {
 
 <style scoped>
 .sidebar {
-  width: 52px;
+  width: var(--nav-width);
   height: 100%;
   background: var(--bg-secondary);
   border-right: 1px solid var(--border-color);
@@ -204,7 +214,7 @@ const handleAboutClick = () => {
 
 /* Logo区域 */
 .sidebar-header {
-  height: 52px;
+  height: var(--shell-header-height);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -294,7 +304,7 @@ const handleAboutClick = () => {
   color: var(--text-tertiary);
   cursor: pointer;
   position: relative;
-  transition: all var(--transition-fast);
+  transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
   background: transparent;
 }
 
@@ -402,10 +412,6 @@ const handleAboutClick = () => {
 
 /* 响应式 */
 @media (max-height: 600px) {
-  .sidebar-header {
-    height: 48px;
-  }
-  
   .logo-icon {
     width: 30px;
     height: 30px;
@@ -422,13 +428,11 @@ const handleAboutClick = () => {
 }
 
 :global(:root.app-appearance-terminal .sidebar) {
-  width: 46px;
   background: var(--bg-secondary);
   box-shadow: none;
 }
 
 :global(:root.app-appearance-terminal .sidebar-header) {
-  height: 40px;
   padding: 5px;
 }
 
@@ -515,7 +519,6 @@ const handleAboutClick = () => {
 }
 
 :global(:root.app-appearance-minimal .sidebar) {
-  width: 176px !important;
   background: var(--minimal-shell-bg) !important;
   border-right: 1px solid var(--border-strong);
   box-shadow: none;
@@ -523,7 +526,6 @@ const handleAboutClick = () => {
 }
 
 :global(:root.app-appearance-minimal .sidebar-header) {
-  height: 58px;
   padding: 9px 12px;
   justify-content: flex-start;
   gap: 10px;
@@ -580,7 +582,7 @@ const handleAboutClick = () => {
 :global(:root.app-appearance-minimal .nav-section-title) {
   display: block;
   padding: 10px 6px 5px;
-  color: var(--text-disabled);
+  color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 700;
@@ -598,27 +600,6 @@ const handleAboutClick = () => {
   border: 1px solid transparent;
   color: var(--text-secondary);
   font-family: var(--font-mono);
-}
-
-:global(:root.app-appearance-minimal .nav-item::before) {
-  content: '>';
-  position: static;
-  inset: auto;
-  display: inline-block;
-  width: 10px;
-  flex: 0 0 10px;
-  border-radius: 0;
-  background: transparent;
-  color: var(--primary-color);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  opacity: 0;
-  transition: opacity var(--transition-fast);
-}
-
-:global(:root.app-appearance-minimal .nav-item:hover::before),
-:global(:root.app-appearance-minimal .nav-item.is-active::before) {
-  opacity: 1;
 }
 
 :global(:root.app-appearance-minimal .nav-item:hover) {
@@ -648,7 +629,7 @@ const handleAboutClick = () => {
   color: currentColor;
   font-size: 12px;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

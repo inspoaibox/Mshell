@@ -1,4 +1,7 @@
 :root {
+  --nav-width: 54px;
+  --shell-header-height: 50px;
+  --session-width: clamp(224px, 26%, 300px);
   /* 专业级品牌色 - 参考Termius/Xshell */
   --primary-color: #0ea5e9;
   --primary-color-rgb: 14, 165, 233;
@@ -220,6 +223,9 @@
 
 /* 终端简洁外观：更高信息密度、更少装饰、更明确的边界 */
 :root.app-appearance-terminal {
+  --nav-width: 46px;
+  --shell-header-height: 40px;
+  --session-width: clamp(224px, 23%, 268px);
   --primary-color: #48e6b1;
   --primary-color-rgb: 72, 230, 177;
   --primary-hover: #2dd49f;
@@ -349,6 +355,9 @@
 
 /* 复古外观：老式终端控制台，低饱和底色、琥珀/荧光绿状态、高对比单像素边框 */
 :root.app-appearance-minimal {
+  --nav-width: 192px;
+  --shell-header-height: 46px;
+  --session-width: clamp(224px, 25%, 288px);
   --primary-color: #b98a52;
   --primary-color-rgb: 185, 138, 82;
   --primary-hover: #c99c65;
@@ -470,6 +479,9 @@
 
 /* 极光外观：深色玻璃面板、靛青/薄荷渐变和柔和的环境光，偏现代 SaaS 工作台 */
 :root.app-appearance-aurora {
+  --nav-width: 200px;
+  --shell-header-height: 54px;
+  --session-width: clamp(224px, 27%, 312px);
   --primary-color: #8b8cff;
   --primary-color-rgb: 139, 140, 255;
   --primary-hover: #a7a8ff;
