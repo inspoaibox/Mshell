@@ -1,6 +1,6 @@
 {
   "name": "mshell",
-  "version": "0.2.28",
+  "version": "0.2.29",
   "description": "MShell - Windows SSH Client",
   "main": "dist-electron/main.js",
   "author": "MShell Team",
