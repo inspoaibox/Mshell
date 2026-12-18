@@ -20,6 +20,7 @@ import { transferRecordManager } from './TransferRecordManager'
 import { sessionLockManager } from './SessionLockManager'
 import { logger } from '../utils/logger'
 import { credentialManager } from './CredentialManager'
+import { stripAgentMcpForRestore, stripAgentMcpTokenForBackup } from '../utils/agent-mcp-backup'
 import { isLocalTerminalBackground as isSyncLocalTerminalBackground } from '../../src/types/terminal-background'
 import type { CategoryChanges, CollectionChanges } from '../../src/lib/sync/merge'
 
@@ -783,7 +784,8 @@ export class BackupManager {
   private async getAppSettings(): Promise<any> {
     try {
       const { appSettingsManager } = await import('../utils/app-settings')
-      return appSettingsManager.getSettings()
+      // 备份中不包含 Agent/MCP 访问令牌（恢复时也不会恢复 agentMcp）
+      return stripAgentMcpTokenForBackup(appSettingsManager.getSettings())
     } catch (error) {
       logger.logError('system', 'Failed to get app settings', error as Error)
       return {}
@@ -1158,7 +1160,8 @@ export class BackupManager {
       if (options.restoreSettings && backupData.settings) {
         try {
           const { appSettingsManager } = await import('../utils/app-settings')
-          await appSettingsManager.updateSettings(backupData.settings)
+          // Agent/MCP 接入是本机安全配置，不随备份恢复（见 agent-mcp-backup.ts）
+          await appSettingsManager.updateSettings(stripAgentMcpForRestore(backupData.settings))
           if (appSettingsManager.getSettings().security.savePasswords === false) {
             await sessionManager.removeSavedSecrets()
           }

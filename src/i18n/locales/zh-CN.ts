@@ -426,6 +426,109 @@ export default {
       'app.start': '应用启动', 'app.stop': '应用关闭', 'portforward.create': '创建端口转发', 'portforward.start': '启动端口转发', 'portforward.stop': '停止端口转发', 'portforward.delete': '删除端口转发'
     }
   },
+  agentMcp: {
+    sectionTitle: '本机 Agent / MCP',
+    guide: '使用详情',
+    noticeTitle: '让 Codex、Claude 等 Agent 操作当前已连接的 SSH 会话',
+    noticeBody: '默认能力以只读为主：会话列表、连接状态、远程目录、远程文本文件和受限查询命令。“查询”只允许读取；“确认”在写入前弹窗审批；“执行”允许连续修改。只读查询白名单在三种模式下都生效，切回“查询”会取消仍在等待或执行中的写请求。始终不暴露密码、私钥或 Electron IPC。',
+    enable: '启用 MCP 服务',
+    started: 'MCP 服务已启动',
+    stopped: 'MCP 服务已停止',
+    toggleFailed: 'MCP 服务状态更新失败',
+    status: {
+      label: '服务状态', running: '运行中', stopped: '已停止', failed: '启动失败', unknownError: '未知错误', retry: '重试', test: '测试连接',
+      testOk: '连接正常 · {latency} ms', toolCount: '{count} 个工具', testFailed: '测试失败：{error}',
+      activeRequests: '{count} 个请求处理中', pendingApprovals: '{count} 个待确认', stoppedHint: '默认关闭，仅监听本机 127.0.0.1'
+    },
+    permission: {
+      label: '操作权限', query: '查询', confirm: '确认', execute: '执行',
+      descQuery: '只允许查询，所有写入和修改由服务端拒绝',
+      descConfirm: '查询直接执行，写入和修改必须在 MShell 中逐次批准',
+      descExecute: '允许 Agent 直接写入和修改，适合明确授权的连续任务',
+      switched: 'Agent 权限已切换为“{mode}”', failed: 'Agent 权限模式更新失败',
+      executeTitle: '执行模式已开启', confirmTitle: '确认模式已开启',
+      executeNotice: '持有当前 MCP Token 的 Agent 可以直接写文件并执行修改命令。切回“查询”会取消仍在等待或执行中的写请求；已发到远程服务器的操作无法自动回滚。完成操作后建议切回“查询”。',
+      confirmNotice: 'Agent 的查询直接执行；写文件和修改命令会暂停，并由 MShell 弹窗逐次确认。',
+      remaining: '剩余 {time}，到期自动切回“查询”', unlimited: '不限时，完成后请手动切回“查询”', backToQuery: '切回查询',
+      dialogTitle: '切换到执行模式',
+      dialogRisk1: '持有访问令牌的 Agent 可以不经确认直接写文件、执行任意修改命令（删除、覆盖、安装、重启服务）。',
+      dialogRisk2: '已发送到远程服务器的操作无法自动回滚；AI 误判或提示注入都可能造成破坏。',
+      dialogRisk3: '建议只在明确授权的连续任务中短时间开启，完成后切回“查询”。',
+      duration: '授权时长', minutes: '{count} 分钟', hours: '{count} 小时', noLimit: '不限时',
+      confirmExecute: '开启执行模式', cancel: '取消'
+    },
+    port: {
+      label: '监听端口', save: '保存', invalid: '端口范围为 1024-65535', saved: '端口已更新为 {port}', failed: '端口修改失败',
+      hint: '仅监听 127.0.0.1；修改后已配置的客户端需要更新地址'
+    },
+    endpoint: { label: '服务端点', copied: 'MCP 端点已复制' },
+    token: {
+      label: '访问令牌', show: '显示', hide: '隐藏', copy: '复制', regenerate: '重新生成', notGenerated: '未生成',
+      none: '当前没有可复制的访问令牌',
+      regenerateTitle: '重新生成 MCP 令牌',
+      regenerateConfirm: '重新生成后，所有已接入的 Agent 会立即断开，正在进行的请求和等待中的审批都会被中断。Claude Code、Codex、Cursor 等客户端需要使用新令牌重新配置后才能继续连接。',
+      regenerateButton: '重新生成', regenerated: 'MCP 令牌已重新生成', regenerateFailed: 'MCP 令牌生成失败',
+      rewriteTitle: '更新客户端配置',
+      rewritePrompt: '令牌已更换，已配置的客户端会连接失败。是否前往“客户端配置”一键写入新令牌？',
+      goRewrite: '前往客户端配置', later: '稍后'
+    },
+    protect: {
+      label: '敏感信息保护',
+      hint: '阻止读取密钥类文件（/etc/shadow、~/.ssh、.env、*.pem 等），并在工具输出发送给 AI 模型前遮盖密码和令牌。',
+      offTitle: '关闭敏感信息保护',
+      offConfirm: '关闭后，Agent 可以读取私钥、密码文件和 .env 等敏感文件，输出中的密码和令牌会原样发送给 AI 模型服务商。确认关闭吗？',
+      offButton: '确认关闭', enabled: '已开启敏感信息保护', disabled: '已关闭敏感信息保护', failed: '敏感信息保护设置失败'
+    },
+    client: {
+      label: '客户端配置', generic: '通用 HTTP', command: '推荐命令', envCommand: '环境变量（持久化）', config: '配置片段',
+      path: '配置文件', notes: '说明', copy: '复制', copied: '已复制', copiedSensitive: '已复制，请勿发到聊天或截图',
+      copyFailed: '复制失败，请检查系统剪贴板权限', showToken: '显示令牌', hideToken: '隐藏令牌',
+      write: '一键写入配置', writeTitle: '写入 {client} 配置', writeHint: '将合并写入以下文件，原文件会先备份：',
+      writeConfirm: '确认写入', cancel: '取消', writtenPath: '已写入：{path}', backupPath: '原文件备份：{path}',
+      updatedExisting: '已更新原有 mshell 配置', addedNew: '已新增 mshell 配置', writeFailed: '写入配置失败',
+      loadFailed: '读取客户端配置失败', loading: '正在生成配置…', url: 'URL', header: '请求头',
+      restartHint: '写入后请完全退出并重开客户端，然后新建任务。',
+      tokenChanged: '访问令牌已更换，已配置的客户端需要重新写入配置。'
+    },
+    activity: {
+      title: 'Agent 活动', clients: '最近客户端', noClients: '暂无客户端连接', calls: '最近工具调用', noCalls: '暂无工具调用',
+      lastSeen: '最近活动', requests: '请求数', onlyWrite: '仅写操作', onlyFailed: '仅失败', clear: '清空', refresh: '刷新',
+      clearConfirm: '清空 Agent 活动记录？审计日志不受影响。', clearTitle: '清空活动记录', cleared: '活动记录已清空', clearFailed: '清空失败',
+      viewAudit: '查看审计日志', time: '时间', client: '客户端', tool: '工具', session: '会话', summary: '摘要', status: '状态',
+      duration: '耗时', write: '写', justNow: '刚刚', minutesAgo: '{count} 分钟前', hoursAgo: '{count} 小时前', daysAgo: '{count} 天前',
+      statuses: { success: '成功', error: '失败', denied: '已拒绝', timeout: '超时', cancelled: '已取消' }
+    },
+    safety: {
+      title: '安全边界',
+      localOnly: '只接受本机请求，并且必须携带访问令牌。',
+      connectedOnly: '只能操作 MShell 当前已经连接的 SSH 会话。',
+      limits: '远程文件读取限制为单文件 1 MiB，目录最多返回 2000 项。',
+      whitelist: '查询命令限制为单条白名单命令，禁止管道、重定向和修改类操作。',
+      modes: '“查询”拒绝写操作；“确认”逐次审批；“执行”允许连续写入与修改。',
+      audit: 'Agent 调用始终记录审计，不受审计开关影响。'
+    },
+    approval: {
+      titleExecute: '确认执行远程命令', titleWrite: '确认写入远程文件', client: '客户端', target: '目标', tool: '工具',
+      unnamedSession: '未命名会话', sessionFallback: 'SSH 会话：{id}', unknownClient: '未知客户端',
+      countdown: '{seconds} 秒后自动拒绝', queue: '另有 {count} 个请求等待确认',
+      command: '将执行的命令', diff: '差异', fullContent: '完整写入内容',
+      newFile: '原文件不存在（新建）', truncated: '原文件过大，只读取了前部分内容，差异可能不完整',
+      tooLarge: '内容过大，未逐行比对，按整体替换显示', diffStats: '+{added} 行 / -{removed} 行',
+      skipped: '… 省略 {count} 行相同内容', noChanges: '内容与原文件相同', rowsLimited: '仅显示前 {count} 行',
+      invisible: '内容包含 {count} 个不可见或控制字符，已用 ⟨…⟩ 标出', warnings: '需要注意', dangers: '危险操作',
+      remember: '30 分钟内相同请求不再询问', reasonPlaceholder: '拒绝理由（可选，会返回给 Agent）',
+      deny: '拒绝', allow: '允许本次操作', allowWait: '允许（{seconds}s）'
+    },
+    statusBar: {
+      chip: 'Agent · {mode}', pending: '{count} 个待确认', title: '本机 Agent / MCP', failed: '启动失败',
+      switchToQuery: '切换到查询', stop: '停止服务', openSettings: '打开 Agent 设置',
+      switched: '已切换到查询', stopped: 'MCP 服务已停止', actionFailed: '操作失败'
+    },
+    auditType: 'Agent / MCP',
+    auditActions: {
+      tool_call: 'Agent 工具调用', approval: 'Agent 审批', config_change: 'Agent 配置变更', fallback: 'Agent：{name}'
+    }
+  },
   toolbar: {
     title: '终端工具',
     settings: '工具栏设置',

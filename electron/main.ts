@@ -513,6 +513,11 @@ if (gotSingleInstanceLock && !isInstallerQuitRequest()) {
     await aiManager.initialize()
 
     // 初始化本机 Agent/MCP 服务（默认关闭）
+    // app ready 之后才能可靠使用 safeStorage：解密 / 迁移 MCP 令牌
+    appSettingsManager.resolvePendingSecrets()
+    // 锁屏时取消等待中的 Agent 确认，并清空“30 分钟内记住”的授权
+    sessionLockManager.on('locked', () => mcpServerManager.onAppLocked())
+    // 启动失败（如端口被占用）时 lastError 会通过 mcp:getStatus 显示在设置页，可更换端口或重试
     const mcpResult = await mcpServerManager.initialize()
     if (!mcpResult.success) {
       logger.logError(

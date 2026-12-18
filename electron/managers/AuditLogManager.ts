@@ -48,6 +48,10 @@ export enum AuditAction {
 
   // Agent/MCP 工具调用
   MCP_TOOL_CALL = 'mcp.tool_call',
+  // Agent/MCP 写操作确认结果（approved / denied / timeout / cancelled / auto-approved）
+  MCP_APPROVAL = 'mcp.approval',
+  // Agent/MCP 配置变更（启停、令牌、权限模式、端口、敏感信息保护）
+  MCP_CONFIG_CHANGE = 'mcp.config_change',
   
   // 设置更改
   SETTINGS_UPDATE = 'settings.update',
@@ -137,9 +141,11 @@ export class AuditLogManager extends BaseManager<AuditLog> {
       details?: Record<string, any>
       success?: boolean
       errorMessage?: string
+      /** 忽略“启用审计日志”开关强制记录（用于 Agent/MCP 等安全相关操作） */
+      force?: boolean
     } = {}
   ): AuditLog {
-    if (appSettingsManager.getSettings().general.enableAuditLog === false) {
+    if (!options.force && appSettingsManager.getSettings().general.enableAuditLog === false) {
       return {
         id: '',
         timestamp: new Date().toISOString(),

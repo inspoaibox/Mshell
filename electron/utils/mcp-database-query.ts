@@ -896,10 +896,39 @@ function inspectAst(value: unknown, engine: McpDatabaseEngine): void {
   Object.values(node).forEach((child) => inspectAst(child, engine))
 }
 
-export function validateMcpDatabaseQuery(query: string, engine: McpDatabaseEngine) {
+export interface McpDatabaseQueryOptions {
+  /**
+   * 敏感信息保护（对应设置 agentMcp.protectSecrets），默认 true：拒绝读取会暴露其他会话
+   * 完整 SQL（可能含明文密码）的进程列表，以及数据库账号密码哈希所在的系统表。
+   */
+  protectSecrets?: boolean
+}
+
+// Full statement text of other sessions (may contain IDENTIFIED BY '...') and credential tables.
+// Plain SHOW PROCESSLIST stays allowed: it truncates Info to 100 characters and output is redacted.
+const SENSITIVE_SQL_OBJECTS: Partial<Record<McpDatabaseEngine, RegExp>> = {
+  mysql:
+    /\bshow\s+full\s+processlist\b|(?<!\bshow\s+)\bprocesslist\b|\b(?:processlist_info|events_statements_\w+|authentication_string)\b/i,
+  mariadb:
+    /\bshow\s+full\s+processlist\b|(?<!\bshow\s+)\bprocesslist\b|\b(?:processlist_info|events_statements_\w+|authentication_string)\b/i,
+  postgresql: /\b(?:pg_authid|pg_shadow|rolpassword|pg_user_mappings?|umoptions)\b/i,
+  sqlserver: /\b(?:sql_logins|password_hash|syslogins|linked_logins)\b/i
+}
+
+export function validateMcpDatabaseQuery(
+  query: string,
+  engine: McpDatabaseEngine,
+  options: McpDatabaseQueryOptions = {}
+) {
   const dialect = DIALECTS[engine]
   if (!dialect) throw new Error('此数据库类型使用结构化查询格式，不能按 SQL 解析')
   if (!query.trim() || query.length > 20_000) throw new Error('SQL 不能为空或超过 20000 个字符')
+  const sensitiveObjects = SENSITIVE_SQL_OBJECTS[engine]
+  if ((options.protectSecrets ?? true) && sensitiveObjects?.test(query)) {
+    throw new Error(
+      '已阻止读取可能包含明文密码或密码哈希的数据库对象（如 FULL PROCESSLIST、用户凭据表）。如确需读取，请在 MShell 设置 - Agent 接入中关闭“敏感信息保护”'
+    )
+  }
   // Do not forward client meta-commands, MySQL executable comments, or escape syntax.
   if (
     /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\\]/.test(query) ||
@@ -908,6 +937,15 @@ export function validateMcpDatabaseQuery(query: string, engine: McpDatabaseEngin
     throw new Error('查询不允许客户端转义命令或可执行注释')
   }
   if (engine === 'sqlserver') {
+    // sqlcmd substitutes $(VAR) from scripting and environment variables, including inside
+    // string literals, which would leak MSSQL_SA_PASSWORD in container mode.
+    if (query.includes('$(')) {
+      throw new Error('SQL Server 查询不允许 $( 形式的 sqlcmd 变量引用')
+    }
+    // `:!!`, `:r`, `:out`, `:setvar`, `:connect` and `GO` are client commands at line start.
+    if (/(?:^|[\r\n])\s*(?::|!!|go\b)/i.test(query)) {
+      throw new Error('SQL Server 查询不允许 sqlcmd 客户端命令（行首的 :、!! 或 GO）')
+    }
     // Match keywords outside string literals and quoted identifiers, so values stay queryable.
     const code = query.replace(/N?'(?:[^']|'')*'|\[[^\]]*\]|"[^"]*"/g, ' ')
     if (
@@ -942,18 +980,27 @@ export function validateMcpDatabaseQuery(query: string, engine: McpDatabaseEngin
   }
   inspectAst(ast, engine)
   // Execute the parsed form, never unchecked trailing SQL or parser-ignored comments.
-  return { sql: parser.sqlify(ast, { database: dialect }), metadata }
+  const sql = parser.sqlify(ast, { database: dialect })
+  // sqlcmd splits its input into lines before parsing SQL, so a newline kept inside a string
+  // literal could start a client command (`:!!`, `:r`, `GO`) on the next line.
+  if (engine === 'sqlserver' && /[\r\n]/.test(sql)) {
+    throw new Error('SQL Server 查询的字符串常量不能包含换行')
+  }
+  return { sql, metadata }
 }
 
 function shellQuote(value: string): string {
   return `'${value.replace(/'/g, `'"'"'`)}'`
 }
 
-export function buildMcpDatabaseQuery(input: McpDatabaseQuery) {
+export function buildMcpDatabaseQuery(
+  input: McpDatabaseQuery,
+  options: McpDatabaseQueryOptions = {}
+) {
   if (input.engine === 'mongodb' || input.engine === 'redis' || input.engine === 'oracle')
-    return buildExtendedDatabaseQuery(input as McpExtendedDatabaseQuery)
+    return buildExtendedDatabaseQuery(input as McpExtendedDatabaseQuery, options)
   const { engine, database, host, port, username, systemUser, container } = input
-  const { sql, metadata } = validateMcpDatabaseQuery(input.query, engine)
+  const { sql, metadata } = validateMcpDatabaseQuery(input.query, engine, options)
   const maxRows = input.maxRows ?? 200
   const timeoutMs = input.timeoutMs ?? 20_000
   if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 2000)
@@ -970,9 +1017,10 @@ export function buildMcpDatabaseQuery(input: McpDatabaseQuery) {
     throw new Error('数据库系统账号模式仅支持 PostgreSQL')
   if (container !== undefined && systemUser !== undefined)
     throw new Error('Docker 容器与宿主机系统账号不能同时使用')
-  if (host !== undefined && !/^[a-zA-Z0-9_./:%-]{1,255}$/.test(host))
+  // A leading `-` would let the value be parsed as a client option (for example sqlcmd -S).
+  if (host !== undefined && !/^[a-zA-Z0-9_./:][a-zA-Z0-9_./:%-]{0,254}$/.test(host))
     throw new Error('数据库主机名无效')
-  if (username !== undefined && !/^[a-zA-Z0-9_.@-]{1,128}$/.test(username))
+  if (username !== undefined && !/^[a-zA-Z0-9_][a-zA-Z0-9_.@-]{0,127}$/.test(username))
     throw new Error('数据库用户名无效')
   if (engine === 'sqlite') {
     if (
@@ -1028,7 +1076,10 @@ export function buildMcpDatabaseQuery(input: McpDatabaseQuery) {
     if (username) args.push(`--username=${username}`)
     stdin = `BEGIN READ ONLY;\n${boundedSql};\nROLLBACK;\n`
   } else if (engine === 'sqlserver') {
-    args = ['sqlcmd', '-b', '-W', '-s', '\t', '-d', database]
+    // -x disables $(VAR) substitution. -X is not used: it also stops sqlcmd from reading
+    // environment variables, which container mode needs for SQLCMDPASSWORD. Client commands
+    // are instead impossible because the executed SQL never contains a newline.
+    args = ['sqlcmd', '-b', '-x', '-W', '-s', '\t', '-d', database]
     if (host) args.push('-S', port ? `${host},${port}` : host)
     if (username) args.push('-U', username)
     stdin = `SET NOCOUNT ON;\nSET XACT_ABORT ON;\nSET LOCK_TIMEOUT ${timeoutMs};\nSET ROWCOUNT ${maxRows};\nBEGIN TRANSACTION;\n${boundedSql};\nROLLBACK TRANSACTION;\nSET ROWCOUNT 0;\n`

@@ -1,4 +1,15 @@
+import { normalizeRemotePath, SENSITIVE_PATH_HINT, sensitivePathReason } from './mcp-sensitive'
+
 const MAX_COMMAND_LENGTH = 2000
+
+export interface McpReadOnlyCommandOptions {
+  /**
+   * 敏感信息保护（对应设置 agentMcp.protectSecrets），默认 true：
+   * 阻止读取密钥 / 密码类文件、shadow 数据库、进程环境变量等。
+   * 输出打码（redactSecrets）由调用方负责，本校验只负责拒绝直接读取敏感来源。
+   */
+  protectSecrets?: boolean
+}
 
 const BASIC_READ_ONLY_PROGRAMS = new Set([
   'cat',
@@ -264,11 +275,26 @@ function validateDockerActionArgs(action: string, args: string[], label: string)
       throw new Error('持续跟随日志不适合 MCP 查询，请移除 --follow')
     }
   }
-  if (args.some((arg) => /^(?:-o|--output)(?:=|$)/.test(arg))) {
+  // pflag accepts `-o/tmp/x`, `-o=/tmp/x` and short clusters such as `-qo/tmp/x`.
+  if (args.some((arg) => /^--output(?:=|$)/.test(arg) || /^-o/.test(arg))) {
     throw new Error('Docker 查询不允许把结果写入远程文件')
   }
-  if (action === 'stats' && !args.includes('--no-stream')) {
-    throw new Error(`${label} 必须添加 --no-stream，避免查询持续占用连接`)
+  // `docker compose config` has no short option taking a value other than -o, so any short
+  // cluster containing `o` writes a file. Its stdout contains interpolated secrets, which the
+  // caller redacts before returning output.
+  if (action === 'config' && args.some((arg) => /^-[^-]*o/.test(arg))) {
+    throw new Error('Docker 查询不允许把结果写入远程文件')
+  }
+  if (action === 'stats') {
+    // pflag booleans accept `--no-stream=false`; the last occurrence wins.
+    let noStream = false
+    for (const arg of args) {
+      if (arg === '--no-stream') noStream = true
+      else if (arg.startsWith('--no-stream=')) {
+        noStream = /^(?:1|t|true)$/i.test(arg.slice('--no-stream='.length))
+      }
+    }
+    if (!noStream) throw new Error(`${label} 必须添加 --no-stream，避免查询持续占用连接`)
   }
 }
 
@@ -460,25 +486,154 @@ function validateDate(args: string[]): void {
   )
 }
 
+const JOURNALCTL_OUTPUT_FORMATS = new Set([
+  'cat',
+  'json',
+  'json-pretty',
+  'json-seq',
+  'json-sse',
+  'short',
+  'short-full',
+  'short-iso',
+  'short-iso-precise',
+  'short-monotonic',
+  'short-precise',
+  'short-unix',
+  'verbose',
+  'with-unit'
+])
+
+/** journalctl long options: 'flag' takes no value, 'value' requires one, 'optional' may take one. */
+const JOURNALCTL_LONG_OPTIONS: Record<string, 'flag' | 'value' | 'optional'> = {
+  '--all': 'flag',
+  '--boot': 'optional',
+  '--case-sensitive': 'optional',
+  '--catalog': 'flag',
+  '--dmesg': 'flag',
+  '--disk-usage': 'flag',
+  '--facility': 'value',
+  '--field': 'value',
+  '--fields': 'flag',
+  '--full': 'flag',
+  '--grep': 'value',
+  '--help': 'flag',
+  '--identifier': 'value',
+  '--lines': 'optional',
+  '--list-boots': 'flag',
+  '--merge': 'flag',
+  '--no-full': 'flag',
+  '--no-hostname': 'flag',
+  '--no-pager': 'flag',
+  '--output': 'value',
+  '--output-fields': 'value',
+  '--pager-end': 'flag',
+  '--priority': 'value',
+  '--quiet': 'flag',
+  '--reverse': 'flag',
+  '--show-cursor': 'flag',
+  '--since': 'value',
+  '--system': 'flag',
+  '--unit': 'value',
+  '--until': 'value',
+  '--user': 'flag',
+  '--user-unit': 'value',
+  '--utc': 'flag',
+  '--version': 'flag'
+}
+const JOURNALCTL_SHORT_FLAGS = 'aehklmqrxN'
+const JOURNALCTL_SHORT_VALUES = 'uptoSUgF'
+const JOURNALCTL_SHORT_OPTIONAL = 'nb'
+const JOURNALCTL_FORBIDDEN =
+  'journalctl 仅允许查询日志；持续跟随、清理、轮转、写文件（如 --cursor-file）等操作已被拒绝'
+
+/** journalctl consumes the next word for -n/-b only when it parses as a value. */
+function isJournalctlOptionalValue(flag: string, value: string | undefined): boolean {
+  if (value === undefined) return false
+  if (flag === 'n' || flag === '--lines') return /^(?:\+?\d+|all)$/.test(value)
+  return /^(?:[+-]?\d+|all|[0-9a-f]{32}(?:[+-]\d+)?)$/i.test(value)
+}
+
+function checkJournalctlOutput(value: string): void {
+  if (!JOURNALCTL_OUTPUT_FORMATS.has(value)) {
+    throw new Error(`journalctl 输出格式不受支持：${value}`)
+  }
+}
+
+/**
+ * journalctl is validated against an allowlist: options such as --cursor-file, --vacuum-*,
+ * --rotate or --setup-keys write to disk, and -f/--follow never terminates.
+ */
 function validateJournalctl(args: string[]): void {
-  rejectLongOptions(
-    args,
-    [
-      'flush',
-      'follow',
-      'relinquish-var',
-      'rotate',
-      'setup-keys',
-      'smart-relinquish-var',
-      'sync',
-      'update-catalog',
-      'vacuum-files',
-      'vacuum-size',
-      'vacuum-time'
-    ],
-    'journalctl 修改、清理或持续跟随操作已被拒绝'
-  )
-  rejectShortFlags(args, 'f', 'nupSUtoDMgFcTiI', '持续跟随日志不适合 MCP 查询')
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index]
+    if (arg === '+') continue
+    if (!arg.startsWith('-')) {
+      // Journal matches (FIELD=value) or the path of an executable / device.
+      if (/^[A-Z0-9_]+=/.test(arg) || arg.startsWith('/')) continue
+      throw new Error(`journalctl 不支持参数 ${arg}`)
+    }
+    if (arg === '-' || arg === '--') throw new Error(`journalctl 不支持参数 ${arg}`)
+
+    if (arg.startsWith('--')) {
+      const name = optionName(arg)
+      const kind = JOURNALCTL_LONG_OPTIONS[name]
+      if (!kind) {
+        if (['--follow', '--cursor-file'].some((option) => option.startsWith(name))) {
+          throw new Error(JOURNALCTL_FORBIDDEN)
+        }
+        throw new Error(`journalctl 不支持参数 ${arg}；${JOURNALCTL_FORBIDDEN}`)
+      }
+      const inline = arg.includes('=') ? arg.slice(arg.indexOf('=') + 1) : undefined
+      if (kind === 'flag') {
+        if (inline !== undefined) throw new Error(`journalctl 参数 ${name} 不接受值`)
+        continue
+      }
+      let value = inline
+      if (value === undefined) {
+        if (kind === 'value') {
+          value = args[index + 1]
+          if (value === undefined) throw new Error(`journalctl 参数 ${arg} 缺少值`)
+          index++
+        } else if (
+          name !== '--case-sensitive' &&
+          isJournalctlOptionalValue(name, args[index + 1])
+        ) {
+          value = args[++index]
+        }
+      }
+      if (name === '--output' && value !== undefined) checkJournalctlOutput(value)
+      continue
+    }
+
+    // Short option cluster such as -xeu nginx, -n50, -ocat or -b -1.
+    for (let position = 1; position < arg.length; position++) {
+      const flag = arg[position]
+      if (flag === 'f') throw new Error('持续跟随日志不适合 MCP 查询，请移除 -f/--follow')
+      if (JOURNALCTL_SHORT_FLAGS.includes(flag)) continue
+      const rest = arg.slice(position + 1)
+      if (JOURNALCTL_SHORT_VALUES.includes(flag)) {
+        let value = rest
+        if (!value) {
+          value = args[index + 1]
+          if (value === undefined) throw new Error(`journalctl 参数 -${flag} 缺少值`)
+          index++
+        }
+        if (flag === 'o') checkJournalctlOutput(value)
+        break
+      }
+      if (JOURNALCTL_SHORT_OPTIONAL.includes(flag)) {
+        if (rest) {
+          if (!isJournalctlOptionalValue(flag, rest)) {
+            throw new Error(`journalctl 参数 -${flag} 的值无效：${rest}`)
+          }
+        } else if (isJournalctlOptionalValue(flag, args[index + 1])) {
+          index++
+        }
+        break
+      }
+      throw new Error(`journalctl 不支持参数 -${flag}；${JOURNALCTL_FORBIDDEN}`)
+    }
+  }
 }
 
 function validatePm2(args: string[]): void {
@@ -618,6 +773,154 @@ function validateBasicProgram(program: string, args: string[]): void {
   }
 }
 
+/** Programs whose arguments name files to read or inspect. */
+const PATH_ARGUMENT_PROGRAMS = new Set([
+  'cat',
+  'du',
+  'file',
+  'find',
+  'grep',
+  'head',
+  'ls',
+  'lsattr',
+  'md5sum',
+  'readlink',
+  'realpath',
+  'sha256sum',
+  'stat',
+  'tail',
+  'wc'
+])
+
+function rejectSensitivePath(candidate: string): void {
+  if (!candidate) return
+  const normalized = normalizeRemotePath(candidate)
+  // The remote working directory is unknown, so `../../etc/shadow` is also checked as absolute.
+  const reason =
+    sensitivePathReason(candidate) ||
+    (!normalized.startsWith('/') ? sensitivePathReason(`/${normalized}`) : undefined)
+  if (reason) throw new Error(`${SENSITIVE_PATH_HINT}（${reason}：${candidate}）`)
+}
+
+/** Check a word as a path, including values attached to options (`--file=x`, `-f/x`). */
+function rejectSensitiveWord(word: string): void {
+  if (!word.startsWith('-')) {
+    rejectSensitivePath(word)
+    return
+  }
+  if (word.startsWith('--')) {
+    if (word.includes('=')) rejectSensitivePath(word.slice(word.indexOf('=') + 1))
+    return
+  }
+  const slash = word.indexOf('/')
+  if (slash !== -1) rejectSensitivePath(word.slice(slash))
+  if (word.length > 2) rejectSensitivePath(word.slice(2))
+}
+
+/** True when grep receives its pattern through -e/-f/--regexp/--file (or an abbreviation). */
+function grepHasExplicitPattern(args: string[]): boolean {
+  return args.some((arg) => {
+    if (arg.startsWith('--')) {
+      const name = optionName(arg).slice(2)
+      return Boolean(name) && ['regexp', 'file'].some((option) => option.startsWith(name))
+    }
+    return /^-[^-]*[ef]/.test(arg)
+  })
+}
+
+const PS_DASH_VALUE_FLAGS = 'CGgOopqsTtUu'
+const PS_BSD_VALUE_FLAGS = 'OopTtUk'
+const PS_LONG_VALUE_OPTIONS = new Set([
+  '--cols',
+  '--columns',
+  '--format',
+  '--group',
+  '--Group',
+  '--lines',
+  '--pid',
+  '--ppid',
+  '--quick-pid',
+  '--rows',
+  '--sid',
+  '--sort',
+  '--tty',
+  '--user',
+  '--User',
+  '--width'
+])
+
+/** BSD-style `ps e` (for example `ps auxe`, `ps eww`) prints every process environment. */
+function rejectPsEnvironment(args: string[]): void {
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index]
+    if (arg.startsWith('--')) {
+      if (PS_LONG_VALUE_OPTIONS.has(arg)) index++
+      continue
+    }
+    const dash = arg.startsWith('-')
+    const valueFlags = dash ? PS_DASH_VALUE_FLAGS : PS_BSD_VALUE_FLAGS
+    for (let position = dash ? 1 : 0; position < arg.length; position++) {
+      const flag = arg[position]
+      if (!dash && flag === 'e') {
+        throw new Error(`${SENSITIVE_PATH_HINT}（ps 的 e 选项会输出进程环境变量）`)
+      }
+      if (valueFlags.includes(flag)) {
+        if (position === arg.length - 1) index++
+        break
+      }
+    }
+  }
+}
+
+const SENSITIVE_ENV_NAME = /PASS|SECRET|TOKEN|KEY|CRED|AUTH|COOKIE|SESSION|PRIVATE/i
+
+/**
+ * Reject direct reads of secret sources while protectSecrets is on. Recursive grep/find over a
+ * directory that merely contains secrets cannot be blocked reliably; the caller redacts output.
+ * docker inspect, pm2 jlist/prettylist, systemctl show-environment and crontab -l stay allowed
+ * and rely on that upstream redaction as well.
+ */
+function validateSecretAccess(program: string, args: string[]): void {
+  if (PATH_ARGUMENT_PROGRAMS.has(program)) {
+    if (program === 'find') {
+      // Only the starting points are paths; -name/-path values are patterns, not file reads.
+      for (const arg of args) {
+        if (arg.startsWith('-') || arg === '(' || arg === '!') break
+        rejectSensitivePath(arg)
+      }
+      return
+    }
+    let skipPattern = program === 'grep' && !grepHasExplicitPattern(args)
+    for (const arg of args) {
+      if (skipPattern && !arg.startsWith('-')) {
+        skipPattern = false
+        continue
+      }
+      rejectSensitiveWord(arg)
+    }
+    return
+  }
+  switch (program) {
+    case 'getent':
+      if (args.some((arg) => /^(?:g?shadow)$/.test(arg))) {
+        throw new Error(`${SENSITIVE_PATH_HINT}（密码哈希数据库）`)
+      }
+      return
+    case 'ps':
+      rejectPsEnvironment(args)
+      return
+    case 'printenv':
+      // A full dump often contains credentials with names the redaction rules cannot know.
+      if (!args.some((arg) => !arg.startsWith('-'))) {
+        throw new Error(`${SENSITIVE_PATH_HINT}（请使用 printenv 变量名 查询指定的非敏感变量）`)
+      }
+      if (args.some((arg) => !arg.startsWith('-') && SENSITIVE_ENV_NAME.test(arg))) {
+        throw new Error(`${SENSITIVE_PATH_HINT}（疑似敏感环境变量）`)
+      }
+      return
+  }
+}
+
 export interface McpReadOnlyCommand {
   /** Normalized command text shown to the Agent and written to the audit log. */
   command: string
@@ -625,7 +928,11 @@ export interface McpReadOnlyCommand {
   shellCommand: string
 }
 
-export function parseMcpReadOnlyCommand(value: string): McpReadOnlyCommand {
+export function parseMcpReadOnlyCommand(
+  value: string,
+  options: McpReadOnlyCommandOptions = {}
+): McpReadOnlyCommand {
+  const protectSecrets = options.protectSecrets ?? true
   const command = value.trim()
   if (!command) throw new Error('查询命令不能为空')
   if (command.length > MAX_COMMAND_LENGTH) {
@@ -652,12 +959,16 @@ export function parseMcpReadOnlyCommand(value: string): McpReadOnlyCommand {
   } else {
     validateBasicProgram(program, args)
   }
+  if (protectSecrets) validateSecretAccess(program, args)
 
   // The validator reasons about these exact words; quoting prevents brace, glob and tilde
   // expansion from turning them into different arguments on the remote shell.
   return { command, shellCommand: words.map(shellQuote).join(' ') }
 }
 
-export function validateMcpReadOnlyCommand(value: string): string {
-  return parseMcpReadOnlyCommand(value).command
+export function validateMcpReadOnlyCommand(
+  value: string,
+  options: McpReadOnlyCommandOptions = {}
+): string {
+  return parseMcpReadOnlyCommand(value, options).command
 }

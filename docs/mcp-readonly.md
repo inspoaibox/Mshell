@@ -6,8 +6,26 @@ MShell 可以向本机运行的 Codex、Claude 等支持 MCP 的 Agent 提供当
 
 1. 在 MShell 的“设置 - Agent 接入”中打开“启用 MCP 服务”。
 2. 保持需要读取的 SSH 会话处于已连接状态。
-3. 使用页面中的“复制 Codex 配置”或“复制 Claude 配置”按钮，写入对应客户端配置。
-4. 配置字段、工具清单、写入规则和故障处理可直接点击该页面右上角的“使用详情”查看。
+3. 在“客户端配置”中选择 Claude Code、Codex 或 Cursor：可以复制命令 / 配置片段，也可以点击“写入配置文件”由 MShell 自动合并到用户级配置文件（见下文“一键写入客户端配置”）。
+4. 点击“测试连接”：MShell 会以客户端的方式访问本机端点（initialize + tools/list），显示延迟、服务版本和工具数量。自检请求不会出现在客户端列表中。
+5. 配置字段、工具清单、写入规则和故障处理可直接点击该页面右上角的“使用详情”查看。
+
+默认端口为 `47821`，可在“设置 - Agent 接入”中修改（1024-65535）。新端口被占用时 MShell 会自动回滚到原端口并提示“端口 X 已被占用，请在设置中更换端口”；启动时端口被占用，服务保持“已启用但未运行”，页面显示原因，可更换端口或点击启用重试。修改端口后需要同步更新各客户端配置。
+
+## 一键写入客户端配置
+
+| 客户端      | 配置文件                       | 写入内容                                                                                              |
+| ----------- | ------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Claude Code | `~/.claude.json`               | `mcpServers.mshell`（`type: http`、`url`、`Authorization` 请求头）                                     |
+| Codex       | `~/.codex/config.toml`         | `[mcp_servers.mshell]` 表：`url`、`bearer_token_env_var = "MSHELL_MCP_TOKEN"`、`tool_timeout_sec = 180` |
+| Cursor      | `~/.cursor/mcp.json`           | `mcpServers.mshell`（`url`、`Authorization` 请求头）                                                   |
+
+- 只新增或替换 `mshell` 一项，其它 MCP 服务器和配置保持不变；Codex 会连同 `[mcp_servers.mshell.*]` 子表一起替换。
+- 原文件存在时先备份为 `<文件>.mshell-backup-<时间>`，再以临时文件原子替换。
+- 现有 JSON 无法解析、或 Codex 以内联方式定义了 `mshell` 时停止写入，不会覆盖原文件。
+- 可以先“预览”（dryRun），确认合并结果后再写入。
+- Codex 的令牌不写入 `config.toml`，而是通过环境变量提供：Windows 执行 `setx MSHELL_MCP_TOKEN "<令牌>"`（只对之后新打开的终端和应用生效）；macOS 写入 `~/.zshrc`，Linux 写入 `~/.bashrc`。设置后需要完全重启 Codex。
+- Claude Code 也可直接执行 `claude mcp add --transport http --scope user mshell <端点> --header "Authorization: Bearer <令牌>"`。不要把令牌写进项目目录的 `.mcp.json`，该文件通常会提交到 Git。
 
 Codex 可以使用直接 `Authorization` 标头或 Bearer 令牌环境变量认证。MShell 的“复制 Codex 配置”按钮提供的是 PowerShell 会话变量和 `config.toml` 的环境变量配置；令牌重新生成后，需要更新配置并重启 Agent。
 
@@ -100,7 +118,7 @@ PowerShell 环境变量只对当前窗口及其子进程有效。若 Codex 是�
    请读取 /etc/os-release，只告诉我文件是否存在，不要输出文件内容。
    ```
 
-5. 读取目录时使用 `list_remote_files`；读取文本时使用 `read_remote_file`。当前没有单独的文件存在性工具，判断文件是否存在会通过读取结果完成。
+5. 读取目录时使用 `list_remote_files`；读取文本时使用 `read_remote_file`；只需判断文件是否存在、大小、修改时间或权限时使用 `stat_remote_file`，它不读取文件内容。
 
 ## 执行查询命令
 
@@ -132,6 +150,33 @@ PowerShell 环境变量只对当前窗口及其子进程有效。若 Codex 是�
 - 各程序只接受已确认只读的选项，未知选项一律拒绝。
 - PM2 仅允许 `list`、`ls`、`status`、`jlist`、`prettylist`、`ping`、`version`、`describe` 和 `show` 查询，拒绝 `start`、`stop`、`restart`、`delete` 等修改操作。
 - `systemctl restart`、`docker stop`、`iptables -F`、`find -delete` 等修改操作会被拒绝。
+
+## 结构化只读工具
+
+以下工具在三种权限模式下都可用，只读，复用 MShell 界面中对应面板的检测脚本，返回结构化 JSON。优先使用它们，而不是拼凑等价的 Shell 命令：
+
+| 工具                    | 返回内容                                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------------------- |
+| `get_server_metrics`    | CPU 使用率（约 1 秒两次采样）、负载、核心数、内存、各文件系统磁盘使用、网络累计流量、运行时间 |
+| `list_listening_ports`  | 监听端口、地址、暴露范围、所属进程、连接数、发布该端口的容器                                   |
+| `get_firewall_status`   | ufw / firewalld / iptables / nftables 安装与启用状态、默认策略、区域和解析后的规则（不含原始规则） |
+| `get_fail2ban_status`   | Fail2Ban 安装与服务状态、各 jail 当前封禁 IP 与累计数据、sshd jail 状态                        |
+| `get_security_overview` | 在线会话、最近登录、SSH 认证事件、失败登录来源 IP（列表最多 200 条，超出时带 `*Truncated`）    |
+| `list_containers`       | Docker / Compose 环境和容器列表（镜像、状态、端口、资源占用、Compose 项目），不返回环境变量  |
+| `stat_remote_file`      | 路径是否存在、类型、大小、修改时间、权限、属主；符号链接返回 `resolvedPath`                    |
+
+这些工具同样受每个连接并发上限、取消、审计、活动记录和敏感信息打码约束。非 root 且无免密 sudo 时，端口进程、防火墙规则、认证日志等信息可能不完整，以返回中的 `warnings` / `errors` 为准。
+
+## 敏感信息保护
+
+“设置 - Agent 接入 - 敏感信息保护”默认开启。只读工具的结果会发送给云端模型，开启时：
+
+- `read_remote_file` 拒绝读取 SSH 私钥、`.ssh` 目录中的密钥、证书私钥和密钥库（`.pem`、`.key`、`.p12` 等）、`.env`、`/etc/shadow`、`/etc/sudoers`、`.pgpass`、`.my.cnf`、`.netrc`、`.git-credentials`、云平台和容器凭据、`/proc/*/environ`、Shell / 数据库命令历史等文件。路径会先规范化（合并 `//`、处理 `..`），再通过 SFTP `realpath` 解析符号链接后再次检查；`realpath` 失败时只按原路径判断。
+- `execute_readonly_command` 拒绝直接读取上述敏感来源；`query_database` 拒绝读取可能包含明文密码或密码哈希的对象（如 MySQL `SHOW FULL PROCESSLIST`、PostgreSQL `pg_authid`/`pg_shadow`、SQL Server 登录哈希）。
+- `execute_readonly_command`、`execute_command` 的 stdout/stderr，`read_remote_file` 内容，`query_database` 输出，`discover_database_targets` 和结构化工具的结果中，疑似密码、令牌、API Key、PEM 私钥块、URL 中的密码、`--password=` 参数和 shadow 格式哈希会被替换为 `******`，并在结果后附加一条说明“已对 N 处疑似密码 / 令牌 / 私钥打码”。
+- `write_remote_file` 的内容是用户批准的输入，不做打码。
+
+打码基于规则匹配，不能保证识别所有秘密；关闭保护后 Agent 可以读取原文，请仅在确有需要时临时关闭。开关变更会写入审计日志。
 
 ## 数据库查询
 
@@ -226,6 +271,20 @@ MySQL、MariaDB、PostgreSQL、SQLite 和 SQL Server 支持单条 `SELECT`、查
 
 两个工具都受 MShell 本机的三档权限控制：查询模式直接拒绝；确认模式把具体操作发送到 MShell 界面并等待一次批准；执行模式直接运行，适合已经明确授权的连续任务。
 
+“执行”可以设置时长（5-1440 分钟）：到期后自动切回“查询”，MShell 重启时若已过期也会立即切回；切换到任何模式都会清除原来的到期时间。限时执行的开启与到期都会写入审计日志。
+
+### 确认弹窗
+
+- 显示目标会话名称和 `用户名@主机:端口`、发起请求的客户端名称、完整命令或完整写入内容，以及自动拒绝时间。
+- `write_remote_file` 会同时读取远程原文件（最多 64 KB、5 秒内；文件不存在时不显示），便于对比修改前后内容。
+- **可疑内容提示**：多行（显示行数）、超过 2000 字符、零宽 / 不可见字符、双向文本控制符、ANSI 转义序列、回车符和其它控制字符。这些字符可能让显示内容与实际执行内容不同。
+- **危险操作提示**：`rm -r` 作用于根目录、系统目录、家目录或通配符，`dd of=`，`mkfs`，`fdisk`/`parted`，`chmod -R 777 /`，`chown -R … /`，重定向写入 `/etc` 等系统目录，关机/重启，停止或禁用 `sshd`，清空防火墙规则，`userdel`，`passwd`，`curl|wget … | sh`，Fork 炸弹；写文件到 `/etc`、`/boot`、`/usr`、`authorized_keys`、`sshd_config`。提示不会拦截，最终由用户决定。
+- 拒绝时可以填写理由，理由会原样返回给 Agent。
+- 勾选“30 分钟内记住”后，同一连接上完全相同的命令（或同一路径、相同内容的写入）在 30 分钟内自动批准，仍会写入审计（标记 `auto-approved (remembered)`）。切换权限模式、重新生成令牌、停止服务或 MShell 锁屏时清空。
+- 多个请求排队逐个确认，界面显示“另有 N 个请求等待”。最多同时有 10 个待确认请求，超出时立即返回“待确认请求过多，请稍后重试”；排队超过 5 分钟仍未轮到的请求自动取消。
+- MShell 窗口不在前台时，会发送系统通知（点击后打开窗口）并闪烁任务栏图标。
+- 返回给 Agent 的结果区分三种情况：用户拒绝（附理由）、120 秒内未确认（超时）、已取消（权限模式变化、MShell 锁屏、服务停止或 Agent 断开连接）。
+
 写文件示例：
 
 ```text
@@ -252,12 +311,12 @@ Agent 权限为“确认”或“执行”。
 - 超时或客户端断开不能保证远程进程已经回滚；执行前必须准备备份和恢复路径。
 - 权限模式会保存在本机，重启 MShell 后仍保持上次状态；任务完成后建议切回“查询”。切回“查询”会取消仍在等待或执行中的写请求；已经在远程服务器完成的操作无法自动回滚。
 - “确认”由 MShell 对每次写工具调用弹窗审批；“执行”不是第二个密码，任何持有 MCP Token 的客户端都可以直接调用写入工具。
-- 审批框显示目标会话名称和 `用户名@主机:端口`、完整命令或完整写入内容，以及自动拒绝时间；多个请求排队逐个确认。审批 2 分钟内未处理、MShell 锁屏、权限模式切换或 Agent 断开连接时，请求自动拒绝且审批框关闭。
+- 审批 2 分钟内未处理、MShell 锁屏、权限模式切换或 Agent 断开连接时，请求自动拒绝且审批框关闭（详见上文“确认弹窗”）。
 - Agent 断开连接时，正在执行的命令也会被取消；批准后如果会话已断开或权限已切到“查询”，操作不会执行。
 
 ## 服务端点
 
-- 默认端点：`http://127.0.0.1:47821/mcp`
+- 默认端点：`http://127.0.0.1:47821/mcp`（端口可在设置中修改）
 - 认证方式：`Authorization: Bearer <MCP 令牌>`
 - 令牌：由 MShell 生成，可在“设置 - Agent 接入”中复制或重新生成。
 
@@ -268,10 +327,17 @@ Agent 权限为“确认”或“执行”。
 | `list_ssh_sessions`         | 仅列出当前确实处于已连接状态的 SSH 会话。          |
 | `get_ssh_connection_status` | 读取一个已连接 SSH 会话的安全状态信息。            |
 | `list_remote_files`         | 通过该会话的 SFTP 列出一个远程目录。               |
-| `read_remote_file`          | 通过 SFTP 读取一个 UTF-8 文本文件。                |
+| `read_remote_file`          | 通过 SFTP 读取一个 UTF-8 文本文件（30 秒超时）。   |
+| `stat_remote_file`          | 读取路径是否存在、类型、大小、修改时间和权限。     |
 | `execute_readonly_command`  | 执行单条白名单查询命令并返回命令和输出。           |
 | `discover_database_targets` | 发现数据库与应用候选目标，要求多目标确认。         |
 | `query_database`            | 查询数据库数据、表结构及日志表，支持 Docker 容器。 |
+| `get_server_metrics`        | CPU、负载、内存、磁盘、运行时间快照。              |
+| `list_listening_ports`      | 监听端口、进程与暴露范围。                         |
+| `get_firewall_status`       | 防火墙状态与规则摘要。                             |
+| `get_fail2ban_status`       | Fail2Ban 服务与封禁状态。                          |
+| `get_security_overview`     | 登录记录、认证事件与失败来源。                     |
+| `list_containers`           | Docker 容器列表（不含环境变量）。                  |
 | `write_remote_file`         | 确认模式批准后或执行模式下写入远程文本文件。       |
 | `execute_command`           | 确认模式批准后或执行模式下执行修改命令。           |
 
@@ -281,8 +347,12 @@ Agent 权限为“确认”或“执行”。
 - 默认“查询”只提供读取和白名单查询；写文件或执行修改命令需要“确认”或“执行”。
 - 不返回密码、私钥、代理凭据或 Electron IPC 接口。
 - 单次目录列表最多返回 `2000` 项；单个远程文件最多读取 `1 MiB`。
-- 每次 Agent 工具调用都会写入 MShell 的审计日志；命令输出只记录字节数和退出码，不记录内容。
-- Agent 接入的启用状态、端口、令牌和权限模式只能通过“设置 - Agent 接入”的专用接口修改；保存其它设置不会覆盖这些值。
+- 每次 Agent 工具调用都会写入 MShell 的审计日志，**即使关闭了“启用审计日志”也会记录**（MCP 相关记录强制写入）。记录工具名、会话、客户端名称、权限模式、结果、耗时；命令输出只记录字节数和退出码，不记录内容；已执行的 `execute_command` 记录打码后的完整命令文本及哈希；`write_remote_file` 记录路径、SHA-256 和字节数。
+- 审计操作类型：`mcp.tool_call`（工具调用）、`mcp.approval`（确认结果：approved / denied / timeout / cancelled / auto-approved / rejected-queue-full）、`mcp.config_change`（启用/停用、重新生成令牌、权限模式含限时执行与到期、端口、敏感信息保护）。
+- 设置页的“最近活动”保留最近 200 次调用（仅内存，重启清空），包含摘要（命令 / SQL / 路径，截断并打码）、状态、耗时和客户端名称。客户端名称来自 MCP `initialize` 的 clientInfo；传输层无状态，MShell 按 User-Agent 和最近一次初始化推断，多个客户端同时使用时可能不准确。
+- 同一 SSH 连接上最多同时执行 3 个 Agent 工具调用，其余按顺序排队，避免耗尽 SSH 通道；Agent 断开连接时排队和执行中的调用都会取消（底层不支持取消的结构化检测只停止等待，远程检测脚本会自行超时结束）。
+- Agent 接入的启用状态、端口、令牌和权限模式只能通过“设置 - Agent 接入”的专用接口修改；保存其它设置、恢复备份或云同步都不会覆盖这些值。备份不包含 MCP 令牌。
+- MCP 令牌在 `settings.json` 中通过系统凭据保护（Windows DPAPI / macOS 钥匙串 / Linux Secret Service）加密保存；旧版明文令牌会在启动后自动迁移。
 - 数据库发现和 MongoDB 容器查询从容器环境变量读取凭据并在 `mongosh` 内部认证，密码不会出现在进程参数中。
 - SSH 自动重连后，MShell 会按当前 SSH 客户端重建 SFTP 通道，避免使用旧连接遗留的通道。
 - MCP 服务当前运行在 MShell Windows 桌面端；Android 端不能作为 MCP HTTP 服务端。

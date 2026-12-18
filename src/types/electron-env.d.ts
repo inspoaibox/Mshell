@@ -15,16 +15,7 @@ type ApiResult<T = void> = {
   details?: any
 }
 
-export type McpApprovalRequest = {
-  approvalId: string
-  tool: 'write_remote_file' | 'execute_command'
-  connectionId: string
-  target?: { host: string; port: number; username: string; sessionName: string }
-  summary: string
-  content: string
-  requestedAt: string
-  expiresAt: string
-}
+export type McpApprovalRequest = import('./mcp').McpApprovalRequest
 
 type DeleteBatchResult = {
   success: string[]
@@ -484,45 +475,38 @@ export interface ElectronAPI {
     onChange: (callback: (settings: any) => void) => () => void
   }
   mcp: {
-    getStatus: () => Promise<{
-      success: boolean
-      data?: {
-        enabled: boolean
-        permissionMode: 'query' | 'confirm' | 'execute'
-        allowWriteEnabled: boolean
-        running: boolean
-        host: '127.0.0.1'
-        port: number
-        endpoint: string
-        token: string
-      }
-      error?: string
-    }>
-    getConfig: () => Promise<{
-      success: boolean
-      data?: {
-        enabled: boolean
-        permissionMode: 'query' | 'confirm' | 'execute'
-        allowWriteEnabled: boolean
-        running: boolean
-        host: '127.0.0.1'
-        port: number
-        endpoint: string
-        token: string
-      }
-      error?: string
-    }>
+    getStatus: () => Promise<ApiResult<import('./mcp').McpStatus>>
+    getConfig: () => Promise<ApiResult<import('./mcp').McpStatus>>
     start: () => Promise<{ success: boolean; error?: string }>
     stop: () => Promise<{ success: boolean; error?: string }>
     setWriteEnabled: (enabled: boolean) => Promise<{ success: boolean; error?: string }>
+    /** durationMinutes 仅对 execute 有效：到期自动切回 query */
     setPermissionMode: (
-      mode: 'query' | 'confirm' | 'execute'
+      mode: 'query' | 'confirm' | 'execute',
+      options?: { durationMinutes?: number }
     ) => Promise<{ success: boolean; error?: string }>
     resolveApproval: (
       approvalId: string,
-      approved: boolean
+      approved: boolean,
+      options?: import('./mcp').McpApprovalDecisionOptions
     ) => Promise<{ success: boolean; error?: string }>
-    onApprovalRequest: (callback: (request: McpApprovalRequest) => void) => () => void
+    /** 修改监听端口（1024-65535），失败时保持原端口 */
+    setPort: (port: number) => Promise<{ success: boolean; error?: string }>
+    setProtectSecrets: (enabled: boolean) => Promise<{ success: boolean; error?: string }>
+    /** 用当前令牌在本机调用一次 initialize + tools/list */
+    testConnection: () => Promise<ApiResult<import('./mcp').McpTestResult>>
+    getActivity: () => Promise<ApiResult<import('./mcp').McpActivityEntry[]>>
+    clearActivity: () => Promise<{ success: boolean; error?: string }>
+    getClients: () => Promise<ApiResult<import('./mcp').McpClientInfo[]>>
+    getClientSnippets: () => Promise<ApiResult<import('./mcp').McpClientSnippets>>
+    /** 合并写入客户端配置（先备份原文件）；dryRun 只返回预览 */
+    writeClientConfig: (
+      client: import('./mcp').McpClientKind,
+      options?: { dryRun?: boolean }
+    ) => Promise<ApiResult<import('./mcp').McpWriteClientConfigResult>>
+    onActivity: (callback: (entry: import('./mcp').McpActivityEntry) => void) => () => void
+    onStatusChange: (callback: (status: import('./mcp').McpStatus) => void) => () => void
+    onApprovalRequest: (callback: (request: import('./mcp').McpApprovalRequest) => void) => () => void
     onApprovalClosed: (
       callback: (event: { approvalId: string; reason: 'resolved' | 'timeout' | 'cancelled' }) => void
     ) => () => void

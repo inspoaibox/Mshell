@@ -173,26 +173,27 @@ h5, h6 { font-size: var(--text-sm); }
   color: var(--info-color);
 }
 
-/* 成功按钮 */
-.el-button--success {
+/* 成功 / 警告按钮：只给实心按钮填充底色。
+   plain、text、link 按钮的文字本身就是同一种颜色，填充底色会变成同色文字看不见，
+   这些变体保持 Element Plus 的默认配色。 */
+.el-button--success:not(.is-plain):not(.is-text):not(.is-link) {
   background: var(--success-color);
   border-color: var(--success-color);
 }
 
-.el-button--success:hover,
-.el-button--success:focus {
+.el-button--success:not(.is-plain):not(.is-text):not(.is-link):not(.is-disabled):hover,
+.el-button--success:not(.is-plain):not(.is-text):not(.is-link):not(.is-disabled):focus {
   background: #16a34a;
   border-color: #16a34a;
 }
 
-/* 警告按钮 */
-.el-button--warning {
+.el-button--warning:not(.is-plain):not(.is-text):not(.is-link) {
   background: var(--warning-color);
   border-color: var(--warning-color);
 }
 
-.el-button--warning:hover,
-.el-button--warning:focus {
+.el-button--warning:not(.is-plain):not(.is-text):not(.is-link):not(.is-disabled):hover,
+.el-button--warning:not(.is-plain):not(.is-text):not(.is-link):not(.is-disabled):focus {
   background: #d97706;
   border-color: #d97706;
 }

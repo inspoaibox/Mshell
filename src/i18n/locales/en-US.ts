@@ -426,6 +426,109 @@ export default {
       'app.start': 'Application Started', 'app.stop': 'Application Stopped', 'portforward.create': 'Create Port Forward', 'portforward.start': 'Start Port Forward', 'portforward.stop': 'Stop Port Forward', 'portforward.delete': 'Delete Port Forward'
     }
   },
+  agentMcp: {
+    sectionTitle: 'Local Agent / MCP',
+    guide: 'Usage details',
+    noticeTitle: 'Let agents such as Codex and Claude work with connected SSH sessions',
+    noticeBody: 'Capabilities are read-only by default: session list, connection status, remote directories, remote text files and restricted query commands. “Query” only allows reads; “Confirm” asks for approval before each write; “Execute” allows consecutive changes. The read-only query allowlist applies in all modes, and switching back to “Query” cancels pending or running writes. Passwords, private keys and Electron IPC are never exposed.',
+    enable: 'Enable MCP service',
+    started: 'MCP service started',
+    stopped: 'MCP service stopped',
+    toggleFailed: 'Failed to update MCP service state',
+    status: {
+      label: 'Service status', running: 'Running', stopped: 'Stopped', failed: 'Failed to start', unknownError: 'Unknown error', retry: 'Retry', test: 'Test connection',
+      testOk: 'Connected · {latency} ms', toolCount: '{count} tools', testFailed: 'Test failed: {error}',
+      activeRequests: '{count} requests in progress', pendingApprovals: '{count} pending approvals', stoppedHint: 'Off by default; listens on 127.0.0.1 only'
+    },
+    permission: {
+      label: 'Permission', query: 'Query', confirm: 'Confirm', execute: 'Execute',
+      descQuery: 'Queries only; all writes and changes are rejected by the server',
+      descConfirm: 'Queries run directly; writes and changes must be approved in MShell one by one',
+      descExecute: 'Agents can write and change directly; for explicitly authorized continuous tasks',
+      switched: 'Agent permission switched to “{mode}”', failed: 'Failed to update Agent permission mode',
+      executeTitle: 'Execute mode is on', confirmTitle: 'Confirm mode is on',
+      executeNotice: 'An agent holding the current MCP token can write files and run modifying commands directly. Switching back to “Query” cancels pending or running writes; operations already completed on the remote server cannot be rolled back. Switch back to “Query” when finished.',
+      confirmNotice: 'Agent queries run directly; file writes and modifying commands pause until you approve them in MShell.',
+      remaining: '{time} left, then automatically back to “Query”', unlimited: 'No time limit; switch back to “Query” when finished', backToQuery: 'Back to Query',
+      dialogTitle: 'Switch to Execute mode',
+      dialogRisk1: 'Agents holding the access token can write files and run any modifying command (delete, overwrite, install, restart services) without confirmation.',
+      dialogRisk2: 'Operations sent to remote servers cannot be rolled back automatically; AI mistakes or prompt injection can cause damage.',
+      dialogRisk3: 'Only enable it briefly for explicitly authorized continuous tasks and switch back to “Query” afterwards.',
+      duration: 'Duration', minutes: '{count} minutes', hours: '{count} hours', noLimit: 'No time limit',
+      confirmExecute: 'Enable Execute mode', cancel: 'Cancel'
+    },
+    port: {
+      label: 'Listening port', save: 'Save', invalid: 'Port must be between 1024 and 65535', saved: 'Port updated to {port}', failed: 'Failed to change port',
+      hint: 'Listens on 127.0.0.1 only; configured clients need the new address after a change'
+    },
+    endpoint: { label: 'Endpoint', copied: 'MCP endpoint copied' },
+    token: {
+      label: 'Access token', show: 'Show', hide: 'Hide', copy: 'Copy', regenerate: 'Regenerate', notGenerated: 'Not generated',
+      none: 'No access token to copy',
+      regenerateTitle: 'Regenerate MCP token',
+      regenerateConfirm: 'All connected agents will be disconnected immediately, and in-progress requests and pending approvals will be interrupted. Clients such as Claude Code, Codex and Cursor must be reconfigured with the new token before they can connect again.',
+      regenerateButton: 'Regenerate', regenerated: 'MCP token regenerated', regenerateFailed: 'Failed to regenerate MCP token',
+      rewriteTitle: 'Update client configuration',
+      rewritePrompt: 'The token has changed, so configured clients will fail to connect. Go to “Client configuration” to write the new token now?',
+      goRewrite: 'Go to client configuration', later: 'Later'
+    },
+    protect: {
+      label: 'Sensitive data protection',
+      hint: 'Blocks reading key files (/etc/shadow, ~/.ssh, .env, *.pem, etc.) and masks passwords and tokens in tool output before it reaches the AI model.',
+      offTitle: 'Turn off sensitive data protection',
+      offConfirm: 'When off, agents can read private keys, password files and .env files, and passwords and tokens in output are sent to the AI model provider as-is. Turn it off?',
+      offButton: 'Turn off', enabled: 'Sensitive data protection enabled', disabled: 'Sensitive data protection disabled', failed: 'Failed to update sensitive data protection'
+    },
+    client: {
+      label: 'Client configuration', generic: 'Generic HTTP', command: 'Recommended command', envCommand: 'Environment variable (persistent)', config: 'Config snippet',
+      path: 'Config file', notes: 'Notes', copy: 'Copy', copied: 'Copied', copiedSensitive: 'Copied. Do not paste it into chats or screenshots',
+      copyFailed: 'Copy failed. Check clipboard permissions', showToken: 'Show token', hideToken: 'Hide token',
+      write: 'Write config', writeTitle: 'Write {client} configuration', writeHint: 'The following file will be merged; the original is backed up first:',
+      writeConfirm: 'Write', cancel: 'Cancel', writtenPath: 'Written: {path}', backupPath: 'Backup: {path}',
+      updatedExisting: 'Existing mshell entry updated', addedNew: 'mshell entry added', writeFailed: 'Failed to write configuration',
+      loadFailed: 'Failed to load client configuration', loading: 'Generating configuration…', url: 'URL', header: 'Header',
+      restartHint: 'Fully quit and reopen the client after writing, then start a new task.',
+      tokenChanged: 'The access token has changed. Configured clients need their configuration rewritten.'
+    },
+    activity: {
+      title: 'Agent activity', clients: 'Recent clients', noClients: 'No clients yet', calls: 'Recent tool calls', noCalls: 'No tool calls yet',
+      lastSeen: 'Last seen', requests: 'Requests', onlyWrite: 'Writes only', onlyFailed: 'Failures only', clear: 'Clear', refresh: 'Refresh',
+      clearConfirm: 'Clear agent activity? Audit logs are not affected.', clearTitle: 'Clear activity', cleared: 'Activity cleared', clearFailed: 'Failed to clear',
+      viewAudit: 'View audit log', time: 'Time', client: 'Client', tool: 'Tool', session: 'Session', summary: 'Summary', status: 'Status',
+      duration: 'Duration', write: 'Write', justNow: 'just now', minutesAgo: '{count} min ago', hoursAgo: '{count} h ago', daysAgo: '{count} d ago',
+      statuses: { success: 'Success', error: 'Error', denied: 'Denied', timeout: 'Timeout', cancelled: 'Cancelled' }
+    },
+    safety: {
+      title: 'Security boundary',
+      localOnly: 'Only local requests carrying the access token are accepted.',
+      connectedOnly: 'Only SSH sessions currently connected in MShell can be used.',
+      limits: 'Remote file reads are limited to 1 MiB per file; directory listings return at most 2000 entries.',
+      whitelist: 'Query commands are limited to a single allowlisted command; pipes, redirects and modifying operations are rejected.',
+      modes: '“Query” rejects writes; “Confirm” asks every time; “Execute” allows consecutive writes and changes.',
+      audit: 'Agent calls are always audited, regardless of the audit log switch.'
+    },
+    approval: {
+      titleExecute: 'Confirm remote command', titleWrite: 'Confirm remote file write', client: 'Client', target: 'Target', tool: 'Tool',
+      unnamedSession: 'Unnamed session', sessionFallback: 'SSH session: {id}', unknownClient: 'Unknown client',
+      countdown: 'Auto-deny in {seconds}s', queue: '{count} more requests waiting',
+      command: 'Command to run', diff: 'Diff', fullContent: 'Full content to write',
+      newFile: 'File does not exist (new file)', truncated: 'The original file is large and was only partially read; the diff may be incomplete',
+      tooLarge: 'Content is too large for a line diff; shown as a full replacement', diffStats: '+{added} / -{removed} lines',
+      skipped: '… {count} unchanged lines', noChanges: 'Content is identical to the original file', rowsLimited: 'Showing the first {count} lines',
+      invisible: 'Content contains {count} invisible or control characters, marked as ⟨…⟩', warnings: 'Attention', dangers: 'Dangerous operation',
+      remember: 'Do not ask again for identical requests for 30 minutes', reasonPlaceholder: 'Reason for denial (optional, sent back to the agent)',
+      deny: 'Deny', allow: 'Allow once', allowWait: 'Allow ({seconds}s)'
+    },
+    statusBar: {
+      chip: 'Agent · {mode}', pending: '{count} pending', title: 'Local Agent / MCP', failed: 'Failed to start',
+      switchToQuery: 'Switch to Query', stop: 'Stop service', openSettings: 'Open Agent settings',
+      switched: 'Switched to Query', stopped: 'MCP service stopped', actionFailed: 'Action failed'
+    },
+    auditType: 'Agent / MCP',
+    auditActions: {
+      tool_call: 'Agent tool call', approval: 'Agent approval', config_change: 'Agent config change', fallback: 'Agent: {name}'
+    }
+  },
   toolbar: {
     title: 'Terminal tools',
     settings: 'Toolbar settings',

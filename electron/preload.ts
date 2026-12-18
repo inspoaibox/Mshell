@@ -217,10 +217,31 @@ contextBridge.exposeInMainWorld('electronAPI', {
     start: () => ipcRenderer.invoke('mcp:start'),
     stop: () => ipcRenderer.invoke('mcp:stop'),
     setWriteEnabled: (enabled: boolean) => ipcRenderer.invoke('mcp:setWriteEnabled', enabled),
-    setPermissionMode: (mode: 'query' | 'confirm' | 'execute') =>
-      ipcRenderer.invoke('mcp:setPermissionMode', mode),
-    resolveApproval: (approvalId: string, approved: boolean) =>
-      ipcRenderer.invoke('mcp:resolveApproval', approvalId, approved),
+    setPermissionMode: (
+      mode: 'query' | 'confirm' | 'execute',
+      options?: { durationMinutes?: number }
+    ) => ipcRenderer.invoke('mcp:setPermissionMode', mode, options),
+    resolveApproval: (approvalId: string, approved: boolean, options?: unknown) =>
+      ipcRenderer.invoke('mcp:resolveApproval', approvalId, approved, options),
+    setPort: (port: number) => ipcRenderer.invoke('mcp:setPort', port),
+    setProtectSecrets: (enabled: boolean) => ipcRenderer.invoke('mcp:setProtectSecrets', enabled),
+    testConnection: () => ipcRenderer.invoke('mcp:testConnection'),
+    getActivity: () => ipcRenderer.invoke('mcp:getActivity'),
+    clearActivity: () => ipcRenderer.invoke('mcp:clearActivity'),
+    getClients: () => ipcRenderer.invoke('mcp:getClients'),
+    getClientSnippets: () => ipcRenderer.invoke('mcp:getClientSnippets'),
+    writeClientConfig: (client: 'claude' | 'codex' | 'cursor', options?: { dryRun?: boolean }) =>
+      ipcRenderer.invoke('mcp:writeClientConfig', client, options),
+    onActivity: (callback: (entry: any) => void) => {
+      const listener = (_event: any, entry: any) => callback(entry)
+      ipcRenderer.on('mcp:activity', listener)
+      return () => ipcRenderer.removeListener('mcp:activity', listener)
+    },
+    onStatusChange: (callback: (status: any) => void) => {
+      const listener = (_event: any, status: any) => callback(status)
+      ipcRenderer.on('mcp:status', listener)
+      return () => ipcRenderer.removeListener('mcp:status', listener)
+    },
     onApprovalRequest: (callback: (request: any) => void) => {
       const listener = (_event: any, request: any) => callback(request)
       ipcRenderer.on('mcp:approval-request', listener)

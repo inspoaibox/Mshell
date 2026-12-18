@@ -24,6 +24,7 @@
                 <el-option label="文件删除" value="file.delete" />
                 <el-option label="认证成功" value="auth.success" />
                 <el-option label="认证失败" value="auth.failure" />
+                <el-option label="Agent / MCP" value="mcp" />
               </el-select>
               <el-select v-model="auditFilter.level" placeholder="级别" clearable style="width: 120px" @change="handleAuditFilterChange">
                 <el-option label="全部" value="" />
@@ -220,6 +221,10 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Refresh, Delete, CircleCheck, CircleClose } from '@element-plus/icons-vue'
+import { useI18n } from 'vue-i18n'
+import { getAuditActionLabel, isMcpAuditAction, matchesAuditType } from '@/utils/audit-actions'
+
+const { t, te, tm, rt } = useI18n()
 
 const activeTab = ref('audit')
 
@@ -294,7 +299,9 @@ const loadAuditLogs = async () => {
   auditLoading.value = true
   try {
     const filters: any = {}
-    if (auditFilter.value.type) filters.action = auditFilter.value.type
+    // Agent / MCP 按前缀匹配所有 mcp.* 操作，在本地过滤
+    const typeFilter = auditFilter.value.type
+    if (typeFilter && typeFilter !== 'mcp') filters.action = typeFilter
     if (auditFilter.value.level) filters.level = auditFilter.value.level
     if (auditDateRange.value) {
       filters.startDate = auditDateRange.value[0] + 'T00:00:00.000Z'
@@ -304,7 +311,9 @@ const loadAuditLogs = async () => {
     const result = await window.electronAPI.auditLog?.filter?.(filters)
     if (result?.success) {
       // 按时间倒序排列
-      auditAllData.value = (result.data || []).sort((a: any, b: any) => 
+      auditAllData.value = (result.data || [])
+        .filter((log: any) => typeFilter !== 'mcp' || matchesAuditType(log.action, 'mcp'))
+        .sort((a: any, b: any) =>
         b.timestamp.localeCompare(a.timestamp)
       )
       // 分页
@@ -424,6 +433,7 @@ const getAuditTypeColor = (type: string) => {
     'auth.success': 'success',
     'auth.failure': 'danger'
   }
+  if (isMcpAuditAction(type)) return 'warning'
   return colors[type] || 'info'
 }
 
@@ -454,6 +464,7 @@ const getAuditTypeLabel = (type: string) => {
     'portforward.stop': '停止转发',
     'portforward.delete': '删除转发'
   }
+  if (isMcpAuditAction(type)) return getAuditActionLabel(type, { t, te, tm, rt })
   return labels[type] || type
 }
 

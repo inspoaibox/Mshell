@@ -372,7 +372,9 @@
           :active-connections="appStore.tabs.length"
           :current-session="appStore.currentSession"
           :transfer-count="sftpTransferCount"
+          :mcp-status="mcpStatus"
           class="app-statusbar"
+          @open-mcp-settings="openSettingsPanel('agent-mcp')"
         />
       </div>
     </div>
@@ -404,45 +406,12 @@
       @save="handleSaveTerminalSettings"
     />
 
-    <el-dialog
-      :model-value="!!currentMcpApproval && !isLocked"
-      :title="
-        currentMcpApproval?.tool === 'execute_command' ? '确认执行远程命令' : '确认写入远程文件'
-      "
-      width="640px"
-      append-to-body
-      :close-on-click-modal="false"
-      @update:model-value="(visible: boolean) => !visible && answerMcpApproval(false)"
-    >
-      <div v-if="currentMcpApproval" class="mcp-approval">
-        <div class="mcp-approval-target">
-          <template v-if="currentMcpApproval.target">
-            <strong>{{ currentMcpApproval.target.sessionName || '未命名会话' }}</strong>
-            <span>
-              {{ currentMcpApproval.target.username }}@{{ currentMcpApproval.target.host }}:{{
-                currentMcpApproval.target.port
-              }}
-            </span>
-          </template>
-          <span v-else>SSH 会话：{{ currentMcpApproval.connectionId }}</span>
-        </div>
-        <pre class="mcp-approval-summary">{{ currentMcpApproval.summary }}</pre>
-        <template v-if="currentMcpApproval.tool === 'write_remote_file'">
-          <div class="mcp-approval-label">完整写入内容：</div>
-          <pre class="mcp-approval-content">{{ currentMcpApproval.content }}</pre>
-        </template>
-        <div class="mcp-approval-meta">
-          请求将于 {{ new Date(currentMcpApproval.expiresAt).toLocaleTimeString() }} 自动拒绝
-          <span v-if="mcpApprovalQueue.length > 1">
-            ，另有 {{ mcpApprovalQueue.length - 1 }} 个请求等待确认
-          </span>
-        </div>
-      </div>
-      <template #footer>
-        <el-button @click="answerMcpApproval(false)">拒绝</el-button>
-        <el-button type="warning" @click="answerMcpApproval(true)">允许本次操作</el-button>
-      </template>
-    </el-dialog>
+    <McpApprovalDialog
+      :request="isLocked ? null : currentMcpApproval || null"
+      :local-queue-length="mcpApprovalQueue.length"
+      :pending-approvals="mcpStatus?.pendingApprovals || 0"
+      @decide="answerMcpApproval"
+    />
     </div>
   </el-config-provider>
 </template>
@@ -471,6 +440,7 @@ import en from 'element-plus/es/locale/lang/en'
 // 组件导入
 import Sidebar from './components/Common/Sidebar.vue'
 import StatusBar from './components/Common/StatusBar.vue'
+import McpApprovalDialog from './components/Mcp/McpApprovalDialog.vue'
 import SessionList from './components/Session/SessionList.vue'
 import SessionForm from './components/Session/SessionForm.vue'
 import QuickConnect from './components/Session/QuickConnect.vue'
@@ -498,6 +468,7 @@ import logoImg from '@/assets/logo.png'
 
 import type { SessionConfig } from './types/session'
 import type { McpApprovalRequest } from './types/electron-env'
+import type { McpApprovalDecisionOptions, McpStatus } from './types/mcp'
 
 // 国际化
 const { t, locale } = useLocale()
@@ -517,10 +488,13 @@ const lockStatusReady = ref(false)
 const mcpApprovalQueue = ref<McpApprovalRequest[]>([])
 const currentMcpApproval = computed(() => mcpApprovalQueue.value[0])
 
-const answerMcpApproval = (approved: boolean) => {
+// MCP 服务状态（状态栏指示与审批队列提示）
+const mcpStatus = ref<McpStatus | null>(null)
+
+const answerMcpApproval = (approved: boolean, options?: McpApprovalDecisionOptions) => {
   const request = mcpApprovalQueue.value.shift()
   if (!request) return
-  void window.electronAPI.mcp?.resolveApproval?.(request.approvalId, approved)
+  void window.electronAPI.mcp?.resolveApproval?.(request.approvalId, approved, options)
 }
 
 const rejectAllMcpApprovals = () => {
@@ -868,6 +842,17 @@ onMounted(async () => {
     )
   })
   if (unsubMcpApprovalClosed) ipcCleanups.push(unsubMcpApprovalClosed)
+
+  const unsubMcpStatus = window.electronAPI.mcp?.onStatusChange?.((status) => {
+    mcpStatus.value = status
+  })
+  if (unsubMcpStatus) ipcCleanups.push(unsubMcpStatus)
+  window.electronAPI.mcp
+    ?.getStatus?.()
+    .then((result) => {
+      if (result?.success && result.data) mcpStatus.value = result.data
+    })
+    .catch((error) => console.warn('[App] Failed to load MCP status:', error))
 
   // 注册快捷键
   setupKeyboardShortcuts()
@@ -1411,51 +1396,6 @@ body,
 </style>
 
 <style scoped>
-.mcp-approval {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.mcp-approval-target {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  color: var(--text-primary);
-}
-
-.mcp-approval-target span {
-  color: var(--text-secondary);
-  font-family: monospace;
-}
-
-.mcp-approval-summary,
-.mcp-approval-content {
-  margin: 0;
-  padding: 10px;
-  border-radius: 6px;
-  background: var(--bg-secondary, rgba(127, 127, 127, 0.12));
-  font-family: monospace;
-  font-size: 12px;
-  white-space: pre-wrap;
-  word-break: break-all;
-  overflow: auto;
-}
-
-.mcp-approval-summary {
-  max-height: 200px;
-}
-
-.mcp-approval-content {
-  max-height: 320px;
-}
-
-.mcp-approval-label,
-.mcp-approval-meta {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
 /* 主布局 */
 .app-layout {
   display: flex;

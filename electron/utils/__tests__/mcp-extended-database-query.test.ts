@@ -110,7 +110,8 @@ describe('MCP extended database queries', () => {
       query: 'SELECT COUNT(*) AS total FROM audit_logs',
       maxRows: 50
     })
-    expect(plan.command).toContain("'sqlplus' '-S' '-L' '/nolog'")
+    expect(plan.command).toContain("'sqlplus' '-S' '-L' '-R' '3' '/nolog'")
+    expect(plan.stdin).toContain('SET SQLBLANKLINES ON')
     expect(plan.command).not.toContain('audit_logs')
     expect(plan.command).toContain("'ORACLE_SID=ORCL'")
     expect(plan.stdin).toContain('CONNECT /')

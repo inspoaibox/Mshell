@@ -21,6 +21,7 @@
         <el-option :label="t('audit.types.command')" value="command" />
         <el-option :label="t('audit.types.fileTransfer')" value="file_transfer" />
         <el-option :label="t('audit.types.authentication')" value="authentication" />
+        <el-option :label="t('agentMcp.auditType')" value="mcp" />
       </el-select>
       <el-select
         v-model="filterLevel"
@@ -109,9 +110,12 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Refresh, Delete, CircleCheck, CircleClose } from '@element-plus/icons-vue'
+import { useI18n } from 'vue-i18n'
 import { useLocale } from '@/composables/useLocale'
+import { getAuditActionLabel, isMcpAuditAction, matchesAuditType } from '@/utils/audit-actions'
 
 const { t, locale } = useLocale()
+const { te, tm, rt } = useI18n()
 
 const logs = ref<any[]>([])
 const loading = ref(false)
@@ -141,7 +145,6 @@ const loadLogs = async () => {
   loading.value = true
   try {
     const filters: any = {}
-    if (filterType.value) filters.type = filterType.value
     if (filterLevel.value) filters.level = filterLevel.value
     if (dateRange.value) {
       filters.startDate = dateRange.value[0] + 'T00:00:00.000Z'
@@ -150,7 +153,10 @@ const loadLogs = async () => {
 
     const result = await window.electronAPI.auditLog?.query?.(filters)
     if (result?.success) {
-      let allLogs = result.data || []
+      // 主进程不支持按类型过滤，这里按操作前缀在本地过滤
+      let allLogs = (result.data || []).filter((log: any) =>
+        matchesAuditType(log.action, filterType.value)
+      )
       totalCount.value = allLogs.length
 
       // 排序
@@ -201,11 +207,12 @@ const getActionColor = (action: string) => {
   if (action.startsWith('key.')) return 'danger'
   if (action.startsWith('auth.')) return 'info'
   if (action.startsWith('command.')) return 'success'
+  if (isMcpAuditAction(action)) return 'warning'
   return 'info'
 }
 
 const getActionLabel = (action: string) => {
-  return t(`audit.actions.${action}`, action)
+  return getAuditActionLabel(action, { t, te, tm, rt })
 }
 
 const getLevelColor = (level: string) => {

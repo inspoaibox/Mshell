@@ -13,6 +13,14 @@ export interface McpExtendedDatabaseQuery {
   timeoutMs?: number
 }
 
+export interface McpExtendedDatabaseQueryOptions {
+  /**
+   * 敏感信息保护（对应设置 agentMcp.protectSecrets），默认 true：
+   * Oracle 拒绝读取保存密码哈希 / 数据库链接口令的 SYS.USER$、SYS.LINK$。
+   */
+  protectSecrets?: boolean
+}
+
 export interface McpExtendedDatabasePlan {
   command: string
   stdin: string
@@ -23,11 +31,14 @@ export interface McpExtendedDatabasePlan {
 
 const MONGO_OPERATIONS = new Set(['find', 'aggregate', 'count', 'distinct', 'listCollections'])
 const MONGO_DANGEROUS_OPERATORS = new Set(['$accumulator', '$function', '$merge', '$out', '$where'])
+// LCS (O(N*M) CPU) and SORT_RO (full sort, BY/GET lookups) are excluded because a single call
+// can stall a single-threaded Redis. Set algebra (SUNION/SINTER/SDIFF/ZUNION/ZINTER) stays
+// available for typical sizes; output size is bounded by the caller's output limit.
 const REDIS_READ_ONLY_COMMANDS = new Set(
   `BITCOUNT BITPOS DBSIZE EXISTS GEODIST GEOHASH GEOPOS GEOSEARCH GET GETBIT GETRANGE
    HEXISTS HGET HGETALL HKEYS HLEN HMGET HRANDFIELD HSCAN HSTRLEN HVALS
-   INFO LCS LINDEX LLEN LPOS LRANGE MGET PFCOUNT PTTL RANDOMKEY SCAN SCARD SDIFF
-   SINTER SINTERCARD SISMEMBER SMEMBERS SMISMEMBER SORT_RO SRANDMEMBER SSCAN STRLEN
+   INFO LINDEX LLEN LPOS LRANGE MGET PFCOUNT PTTL RANDOMKEY SCAN SCARD SDIFF
+   SINTER SINTERCARD SISMEMBER SMEMBERS SMISMEMBER SRANDMEMBER SSCAN STRLEN
    SUNION TIME TTL TYPE XINFO XLEN XPENDING XRANGE XREAD XREVRANGE ZCARD ZCOUNT
    ZINTER ZINTERCARD ZLEXCOUNT ZMSCORE ZRANDMEMBER ZRANGE ZRANGEBYLEX ZRANGEBYSCORE
    ZRANK ZREVRANGE ZREVRANGEBYLEX ZREVRANGEBYSCORE ZREVRANK ZSCAN ZSCORE ZUNION`
@@ -66,9 +77,10 @@ function validateCommonInput(input: McpExtendedDatabaseQuery) {
     throw new Error('数据库端口无效')
   if (input.container !== undefined && !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,199}$/.test(input.container))
     throw new Error('Docker 容器名称无效')
-  if (input.host !== undefined && !/^[A-Za-z0-9_./:%-]{1,255}$/.test(input.host))
+  // A leading `-` would let the value be parsed as a client option (for example redis-cli -h).
+  if (input.host !== undefined && !/^[A-Za-z0-9_./:][A-Za-z0-9_./:%-]{0,254}$/.test(input.host))
     throw new Error('数据库主机名无效')
-  if (input.username !== undefined && !/^[A-Za-z0-9_.@-]{1,128}$/.test(input.username))
+  if (input.username !== undefined && !/^[A-Za-z0-9_][A-Za-z0-9_.@-]{0,127}$/.test(input.username))
     throw new Error('数据库用户名无效')
   if (
     input.systemUser !== undefined &&
@@ -242,6 +254,13 @@ function buildRedisPlan(input: McpExtendedDatabaseQuery, maxRows: number, timeou
     if (normalized.length > 4096) throw new Error('Redis 单个参数不能超过 4096 个字符')
     return normalized
   })
+  // XREAD BLOCK would hold the connection (BLOCK 0 waits forever); options precede STREAMS.
+  if (command === 'XREAD') {
+    const streamsIndex = args.findIndex((value) => value.toUpperCase() === 'STREAMS')
+    const optionArgs = streamsIndex === -1 ? args : args.slice(0, streamsIndex)
+    if (optionArgs.some((value) => value.toUpperCase() === 'BLOCK'))
+      throw new Error('Redis XREAD 不允许使用 BLOCK 阻塞读取')
+  }
   if (['SCAN', 'HSCAN', 'SSCAN', 'ZSCAN'].includes(command)) {
     const countIndex = args.findIndex((value) => value.toUpperCase() === 'COUNT')
     if (countIndex === -1) args.push('COUNT', String(maxRows))
@@ -320,7 +339,16 @@ function stripOracleCommentsAndLiterals(query: string): string {
   return output
 }
 
-export function validateOracleQuery(query: string): string {
+export function validateOracleQuery(
+  query: string,
+  options: McpExtendedDatabaseQueryOptions = {}
+): string {
+  // SQL*Plus reads its input line by line: with SQLBLANKLINES OFF a blank line or a lone `.`
+  // ends the SQL buffer, and the next line may be an abbreviated client command such as
+  // `HO touch /tmp/x` or `SPO /tmp/x`. Newlines inside string literals behave the same way.
+  if (/[\r\n\u0085\u2028\u2029]/.test(query))
+    throw new Error('Oracle 查询必须写在一行内，不能包含换行（防止被 SQL*Plus 当作客户端命令执行）')
+  if (/[\u0000-\u001f\u007f]/.test(query)) throw new Error('Oracle 查询不能包含控制字符')
   if (
     /^\s*(?:@|!|host\b|spool\b|start\b|connect\b|set\b|prompt\b|exit\b|column\b|ttitle\b|\/\s*$)/im.test(
       query
@@ -328,6 +356,13 @@ export function validateOracleQuery(query: string): string {
   )
     throw new Error('Oracle 查询不允许 SQL*Plus 客户端命令')
   const inspected = stripOracleCommentsAndLiterals(query)
+  // On a single line a `--` comment would swallow the wrapper's closing parenthesis and `;`.
+  // (stripOracleCommentsAndLiterals turns each `--` comment into a newline.)
+  if (inspected.includes('\n')) throw new Error('Oracle 查询不允许 -- 行注释，请改用 /* */')
+  if ((options.protectSecrets ?? true) && /\b(?:user|link)\$/i.test(inspected))
+    throw new Error(
+      '已阻止读取保存密码哈希或数据库链接口令的 Oracle 系统表。如确需读取，请在 MShell 设置 - Agent 接入中关闭“敏感信息保护”'
+    )
   const semicolons = [...inspected.matchAll(/;/g)]
   if (
     semicolons.length > 1 ||
@@ -337,7 +372,7 @@ export function validateOracleQuery(query: string): string {
   const normalized = inspected.replace(/;\s*$/, '').trim()
   if (!/^(?:select|with)\b/i.test(normalized)) throw new Error('Oracle 只允许 SELECT 或 WITH 查询')
   if (
-    /\b(?:insert|update|delete|merge|create|alter|drop|truncate|grant|revoke|commit|rollback|savepoint|call|execute|begin|declare|function|procedure|pragma|lock|nextval)\b/i.test(
+    /\b(?:insert|update|delete|merge|create|alter|drop|truncate|grant|revoke|commit|rollback|savepoint|call|exec|execute|begin|declare|function|procedure|pragma|lock|nextval)\b/i.test(
       normalized
     )
   )
@@ -354,23 +389,32 @@ export function validateOracleQuery(query: string): string {
   return query.replace(/;\s*$/, '').trim()
 }
 
-function buildOraclePlan(input: McpExtendedDatabaseQuery, maxRows: number, timeoutMs: number) {
+function buildOraclePlan(
+  input: McpExtendedDatabaseQuery,
+  maxRows: number,
+  timeoutMs: number,
+  options: McpExtendedDatabaseQueryOptions
+) {
   if (!/^[A-Za-z0-9_.-]{1,128}$/.test(input.database)) throw new Error('Oracle 服务名无效')
   if (input.systemUser && !/^[A-Za-z0-9_.-]{1,128}$/.test(input.systemUser))
     throw new Error('Oracle 系统账号无效')
-  const sql = validateOracleQuery(input.query)
+  const sql = validateOracleQuery(input.query, options)
+  // Container / systemUser mode connects as SYS through OS authentication: Oracle does not
+  // enforce SET TRANSACTION READ ONLY for SYS, so there the validator is the only write guard.
   const connectTarget =
     input.systemUser || input.container
       ? '/ AS SYSDBA'
       : input.host
         ? `/@//${input.host}:${input.port ?? 1521}/${input.database}`
         : '/'
-  let args = ['sqlplus', '-S', '-L', '/nolog']
+  // -R 3 (restricted mode) disables HOST, SPOOL, @, START, SAVE, EDIT, GET and STORE, and
+  // skips glogin.sql / login.sql, as a second boundary behind the single-line validator.
+  let args = ['sqlplus', '-S', '-L', '-R', '3', '/nolog']
   if (!input.host) args = ['env', `ORACLE_SID=${input.database}`, ...args]
   args = ['timeout', '--signal=TERM', '--kill-after=2s', `${Math.ceil(timeoutMs / 1000)}s`, ...args]
   if (input.container) args = ['docker', 'exec', '-i', input.container, ...args]
   else if (input.systemUser) args = ['runuser', '-u', input.systemUser, '--', ...args]
-  const stdin = `WHENEVER SQLERROR EXIT SQL.SQLCODE\nCONNECT ${connectTarget}\nSET DEFINE OFF\nSET ECHO OFF FEEDBACK OFF HEADING ON PAGESIZE 50000 LINESIZE 32767 TRIMSPOOL ON\nSET MARKUP CSV ON QUOTE ON\nSET TRANSACTION READ ONLY;\nSELECT * FROM (${sql}) mshell_query FETCH FIRST ${maxRows} ROWS ONLY;\nROLLBACK;\nEXIT\n`
+  const stdin = `WHENEVER SQLERROR EXIT SQL.SQLCODE\nCONNECT ${connectTarget}\nSET DEFINE OFF\nSET SQLBLANKLINES ON\nSET ESCAPE OFF\nSET ECHO OFF FEEDBACK OFF HEADING ON PAGESIZE 50000 LINESIZE 32767 TRIMSPOOL ON\nSET MARKUP CSV ON QUOTE ON\nSET TRANSACTION READ ONLY;\nSELECT * FROM (${sql}) mshell_query FETCH FIRST ${maxRows} ROWS ONLY;\nROLLBACK;\nEXIT\n`
   return {
     command: args.map(shellQuote).join(' '),
     stdin,
@@ -381,10 +425,11 @@ function buildOraclePlan(input: McpExtendedDatabaseQuery, maxRows: number, timeo
 }
 
 export function buildExtendedDatabaseQuery(
-  input: McpExtendedDatabaseQuery
+  input: McpExtendedDatabaseQuery,
+  options: McpExtendedDatabaseQueryOptions = {}
 ): McpExtendedDatabasePlan {
   const { maxRows, timeoutMs } = validateCommonInput(input)
   if (input.engine === 'mongodb') return buildMongoPlan(input, maxRows, timeoutMs)
   if (input.engine === 'redis') return buildRedisPlan(input, maxRows, timeoutMs)
-  return buildOraclePlan(input, maxRows, timeoutMs)
+  return buildOraclePlan(input, maxRows, timeoutMs, options)
 }

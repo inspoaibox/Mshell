@@ -8,7 +8,9 @@ const mocks = vi.hoisted(() => {
     allowWriteEnabled: false,
     host: '127.0.0.1' as const,
     port: 47821,
-    token: 'test-mcp-token-that-is-long-enough-for-auth'
+    token: 'test-mcp-token-that-is-long-enough-for-auth',
+    protectSecrets: true,
+    executeUntil: undefined as string | undefined
   }
 
   return {
@@ -22,17 +24,31 @@ const mocks = vi.hoisted(() => {
     executeCommandDetailed: vi.fn(),
     hasSFTP: vi.fn(),
     initSFTP: vi.fn(),
-    writeFile: vi.fn()
+    writeFile: vi.fn(),
+    getFileSize: vi.fn(),
+    readFileLimited: vi.fn(),
+    readFilePreview: vi.fn(),
+    realpath: vi.fn(),
+    portInspect: vi.fn(),
+    firewallInspect: vi.fn(),
+    fail2banOverview: vi.fn(),
+    securityDetails: vi.fn(),
+    dockerOverview: vi.fn()
   }
 })
 
 vi.mock('electron', () => ({
   app: { getVersion: () => '0.2.16' },
-  BrowserWindow: { getAllWindows: () => [], getFocusedWindow: mocks.getFocusedWindow }
+  BrowserWindow: { getAllWindows: () => [], getFocusedWindow: mocks.getFocusedWindow },
+  Notification: { isSupported: () => false }
 }))
 
 vi.mock('../AuditLogManager', () => ({
-  AuditAction: { MCP_TOOL_CALL: 'mcp-tool-call' },
+  AuditAction: {
+    MCP_TOOL_CALL: 'mcp-tool-call',
+    MCP_APPROVAL: 'mcp-approval',
+    MCP_CONFIG_CHANGE: 'mcp-config-change'
+  },
   auditLogManager: { log: mocks.auditLog }
 }))
 
@@ -49,9 +65,23 @@ vi.mock('../SFTPManager', () => ({
   sftpManager: {
     hasSFTP: mocks.hasSFTP,
     initSFTP: mocks.initSFTP,
-    writeFile: mocks.writeFile
+    writeFile: mocks.writeFile,
+    getFileSize: mocks.getFileSize,
+    readFileLimited: mocks.readFileLimited,
+    readFilePreview: mocks.readFilePreview,
+    realpath: mocks.realpath
   }
 }))
+
+vi.mock('../PortManager', () => ({ portManager: { inspect: mocks.portInspect } }))
+vi.mock('../FirewallManager', () => ({ firewallManager: { inspect: mocks.firewallInspect } }))
+vi.mock('../Fail2BanManager', () => ({
+  fail2banManager: { getOverview: mocks.fail2banOverview }
+}))
+vi.mock('../ServerSecurityManager', () => ({
+  serverSecurityManager: { getDetails: mocks.securityDetails }
+}))
+vi.mock('../DockerManager', () => ({ dockerManager: { getOverview: mocks.dockerOverview } }))
 
 vi.mock('../../utils/app-settings', () => ({
   appSettingsManager: {
@@ -93,6 +123,23 @@ async function postMcp(port: number, body: Record<string, unknown>, authorized =
   })
 }
 
+/** discover / query_database 使用 executeCommandDetailed（可中止）；测试仍按 executeCommand 断言 */
+function delegateDetailedToExecuteCommand() {
+  mocks.executeCommandDetailed.mockImplementation(
+    async (id: string, command: string, timeout: number, capture: number, stdin?: string) => ({
+      stdout: await mocks.executeCommand(
+        id,
+        command,
+        timeout,
+        capture,
+        ...(stdin !== undefined ? [stdin] : [])
+      ),
+      stderr: '',
+      exitCode: 0
+    })
+  )
+}
+
 async function readMcpPayload(response: Response): Promise<any> {
   const text = await response.text()
   if (response.headers.get('content-type')?.includes('application/json')) {
@@ -111,6 +158,9 @@ describe('MCPServerManager', () => {
     await mcpServerManager.stop()
     mocks.settings.permissionMode = 'query'
     mocks.settings.allowWriteEnabled = false
+    mocks.settings.protectSecrets = true
+    mocks.settings.executeUntil = undefined
+    mcpServerManager.clearActivity()
     vi.clearAllMocks()
   })
 
@@ -340,6 +390,7 @@ describe('MCPServerManager', () => {
     const port = await getAvailablePort()
     mocks.settings.port = port
     mocks.getConnection.mockReturnValue({ id: 'db-session', status: 'connected' })
+    delegateDetailedToExecuteCommand()
     mocks.executeCommand.mockResolvedValue(`
 HOST_CLIENT|postgresql
 TARGET|postgresql|postgres|postgres:15|5432/tcp|root|orders|verified:no
@@ -388,6 +439,7 @@ APPLICATION|worker|example/worker:latest|
     const port = await getAvailablePort()
     mocks.settings.port = port
     mocks.getConnection.mockReturnValue({ id: 'db-session', status: 'connected' })
+    delegateDetailedToExecuteCommand()
     mocks.executeCommand.mockResolvedValue('id,name\n1,Alice\n')
     await mcpServerManager.applySettings({ ...mocks.settings })
     const call = async (query: string, extra = {}) =>
@@ -475,6 +527,7 @@ APPLICATION|worker|example/worker:latest|
     const port = await getAvailablePort()
     mocks.settings.port = port
     mocks.getConnection.mockReturnValue({ id: 'db-session', status: 'connected' })
+    delegateDetailedToExecuteCommand()
     mocks.executeCommand.mockResolvedValue('["value"]\n')
     await mcpServerManager.applySettings({ ...mocks.settings })
     const response = await postMcp(port, {
@@ -589,9 +642,16 @@ APPLICATION|worker|example/worker:latest|
       'get_ssh_connection_status',
       'list_remote_files',
       'read_remote_file',
+      'stat_remote_file',
       'execute_readonly_command',
       'discover_database_targets',
       'query_database',
+      'get_server_metrics',
+      'list_listening_ports',
+      'get_firewall_status',
+      'get_fail2ban_status',
+      'get_security_overview',
+      'list_containers',
       'write_remote_file',
       'execute_command'
     ])
@@ -808,7 +868,9 @@ APPLICATION|worker|example/worker:latest|
         permissionMode: 'execute'
       })
     )
-    expect(commandAudit?.[1].details).not.toHaveProperty('command')
+    // 已执行的写命令记录完整文本（经过打码）
+    expect(commandAudit?.[1].details).toHaveProperty('command', 'touch /tmp/mshell-command')
+    expect(commandAudit?.[1].force).toBe(true)
     expect(mocks.auditLog).toHaveBeenCalled()
   })
 
