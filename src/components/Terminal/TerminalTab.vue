@@ -6,7 +6,7 @@
       </div>
       <div class="connection-info">
         <span class="host-name">{{ displayName }}</span>
-        <span class="status-text">{{ connectionStatus }}</span>
+        <span class="status-text">{{ t(statusKeys[connectionStatus]) }}</span>
         <div v-if="connectionHost" class="connection-host-chip" :title="connectionHost">
           <span class="connection-host-text">{{ connectionHost }}</span>
           <el-tooltip content="复制主机地址" placement="bottom">
@@ -564,6 +564,8 @@ import DockerPanel from '../Docker/DockerPanel.vue'
 import FirewallPanel from '../Firewall/FirewallPanel.vue'
 import Fail2BanPanel from '../Fail2Ban/Fail2BanPanel.vue'
 import PortPanel from '../Ports/PortPanel.vue'
+import { statusKeys } from '../Session/workspace'
+import { currentAppearance } from '@/utils/app-appearance'
 import TerminalToolbarSettings from './TerminalToolbarSettings.vue'
 import {
   TOOLBAR_TOOLS,
@@ -1222,27 +1224,22 @@ const currentFont = computed(
 )
 
 const getActiveAppShellGeneralSettings = (savedSettings: any) => {
-  const root = document.documentElement
-  const appearance = root.classList.contains('app-appearance-aurora')
-    ? 'aurora'
-    : root.classList.contains('app-appearance-minimal')
-      ? 'minimal'
-      : root.classList.contains('app-appearance-terminal')
-        ? 'terminal'
-        : 'modern'
-
   return {
     ...(savedSettings?.general || {}),
-    appearance
+    appearance: currentAppearance.value
   }
 }
 const appStore = useAppStore()
+watch(connectionStatus, status => {
+  const tab = appStore.tabs?.find(item => item.id === props.connectionId)
+  if (tab) tab.status = status
+}, { immediate: true })
 const isActiveTab = computed(() => appStore.activeTab === props.connectionId)
 
 watch(
-  [isActiveTab, hasExternalToolPanels],
-  ([active, hasPanels]) => {
-    emit('tool-dock-visibility-change', props.connectionId, active && hasPanels)
+  [isActiveTab, hasExternalToolPanels, () => appStore.activeView],
+  ([active, hasPanels, view]) => {
+    emit('tool-dock-visibility-change', props.connectionId, active && hasPanels && view === 'sessions')
   },
   { immediate: true }
 )
@@ -2321,6 +2318,8 @@ const handleSSHOutput = (_output: string) => {
 }
 
 defineExpose({
+  activateTool,
+  connectionId: props.connectionId,
   focus: () => {
     if (terminalRef.value) {
       terminalRef.value.focus()

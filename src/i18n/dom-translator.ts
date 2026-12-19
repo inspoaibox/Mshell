@@ -1,7 +1,7 @@
 import { translateLegacy } from './legacy'
 
 const SKIP_SELECTOR =
-  'input, textarea, [contenteditable="true"], pre, code, .xterm, .terminal-view, .terminal-panel'
+  '[translate="no"], input, textarea, [contenteditable="true"], pre, code, .xterm, .terminal-view, .terminal-panel'
 
 const TRANSLATED_ATTRIBUTES = [
   'title',
@@ -33,6 +33,7 @@ const writtenText = new WeakMap<Text, string>()
 const writtenAttributes = new WeakMap<Element, Map<string, string>>()
 
 function translateElementAttributes(el: Element, names: readonly string[] = TRANSLATED_ATTRIBUTES) {
+  if (el.closest('[translate="no"]')) return
   for (const name of names) {
     const value = el.getAttribute(name)
     if (!value || writtenAttributes.get(el)?.get(name) === value) continue

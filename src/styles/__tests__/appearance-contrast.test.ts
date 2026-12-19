@@ -2,11 +2,12 @@
 /**
  * 外观语义变量的完整性与对比度校验（docs/appearance-refactor-plan.md 第 2 阶段）。
  *
- * 1. 8 个"外观 × 模式"组合各自的变量块都必须显式声明全部语义变量，不依赖其它块的层叠碰巧正确。
+ * 1. 12 个"外观 × 模式"组合各自的变量块都必须显式声明全部语义变量，不依赖其它块的层叠碰巧正确。
  * 2. 按 <html> 类名层叠、解析 var() / color-mix() 后检查 WCAG 对比度。
  */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { appearances as APPEARANCES } from '../../utils/app-appearance'
 import { describe, expect, it } from 'vitest'
 import { cascadeRootProps, contrast, findBlock, over, parseBlocks, parseColor, resolveVars, toHex, type Rgba } from './css-tokens'
 
@@ -15,11 +16,14 @@ const readCss = (name: string) => readFileSync(fileURLToPath(new URL(`../${name}
 const css = readCss('variables.css') + '\n' + readCss('element-theme.css')
 const blocks = parseBlocks(css)
 
-const APPEARANCES = ['modern', 'terminal', 'minimal', 'aurora'] as const
 const MODES = ['dark', 'light'] as const
 
 /** 每个组合"自己的"变量块：现代外观就是基础 :root 与 :root.light-theme */
 const OWN_BLOCK: Record<string, string> = {
+  'orbit-dark': ':root.app-appearance-orbit',
+  'orbit-light': ':root.light-theme.app-appearance-orbit',
+  'zen-dark': ':root.app-appearance-zen',
+  'zen-light': ':root.light-theme.app-appearance-zen',
   'modern-dark': ':root',
   'modern-light': ':root.light-theme',
   'terminal-dark': ':root.app-appearance-terminal',

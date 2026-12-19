@@ -3,7 +3,7 @@
     <div class="status-left">
       <span class="status-item status-item--connections">
         <el-icon><Connection /></el-icon>
-        {{ activeConnections }} Active
+        {{ t('workspace.sessions', { count: activeConnections }) }}
       </span>
       <span class="status-item status-item--session" v-if="currentSession">
         {{ currentSession.username }}@{{ currentSession.host }}:{{ currentSession.port }}
@@ -13,7 +13,7 @@
     <div class="status-right">
       <span class="status-item status-item--transfer" v-if="transferring">
         <el-icon class="is-loading"><Loading /></el-icon>
-        {{ transferCount }} transfers
+        {{ t('workspace.transfer', { count: transferCount }) }}
       </span>
       <el-popover
         v-if="mcpVisible"

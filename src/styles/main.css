@@ -14,28 +14,10 @@
 @import './appearances/terminal.css';
 @import './appearances/minimal.css';
 @import './appearances/aurora.css';
-@import './appearances/collapsible-nav.css';
+@import './appearances/shell-frame.css';
+@import './appearances/workspace.css';
 
 /* 以下规则必须排在所有外观覆盖之后 */
-
-/* Keep all navigation actions within reach in short desktop windows. */
-@media (max-height: 780px) {
-  #app .app-layout > .sidebar .sidebar-nav {
-    gap: 2px !important;
-    padding-block: 5px !important;
-  }
-
-  #app .app-layout > .sidebar .nav-item {
-    height: clamp(31px, calc((100vh - 208px) / 12), 38px) !important;
-  }
-
-  #app .app-layout > .sidebar .nav-section-title {
-    display: none !important;
-  }
-
-  #app .app-layout > .sidebar .sidebar-footer { padding-block: 5px !important; }
-  #app .app-layout > .sidebar .spacer { min-height: 4px; }
-}
 
 /* Keep danger variants after appearance overrides. Setting only the background
    turns plain buttons into red-on-red controls; foreground and surface must match.

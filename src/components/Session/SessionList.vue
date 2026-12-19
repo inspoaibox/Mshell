@@ -1,5 +1,12 @@
 <template>
   <div class="session-list">
+    <AuroraHome v-if="library && currentAppearance === 'aurora'" v-show="appStore.activeView === 'hosts'"
+      @create-group="showGroupDialog = true" @menu="handleContextMenu"
+      @group-menu="handleGroupContextMenu" @connect="handleSessionClick" />
+    <HostLibrary v-else-if="library" v-show="appStore.activeView === 'hosts'"
+      @create-group="showGroupDialog = true" @menu="handleContextMenu"
+      @group-menu="handleGroupContextMenu" @connect="handleSessionClick" />
+    <template v-else>
     <!-- 头部区域 -->
     <div class="session-list-header">
       <div class="header-top">
@@ -17,7 +24,7 @@
       <div class="search-wrapper">
         <el-input
           v-model="searchQuery"
-          placeholder="搜索会话..."
+          :placeholder="t('session.searchPlaceholder')"
           :prefix-icon="Search"
           clearable
           size="large"
@@ -42,7 +49,7 @@
             >
               <div class="group-info">
                 <el-icon class="group-icon"><Folder /></el-icon>
-                <span class="group-name">{{ group.name }}</span>
+                <span class="group-name" translate="no">{{ group.name }}</span>
                 <el-icon v-if="group.isPinned" class="group-pin" title="已置顶" aria-label="已置顶"><Top /></el-icon>
               </div>
               <el-tag size="small" round>{{ getGroupSessions(group.id).length }}</el-tag>
@@ -90,7 +97,7 @@
                           v-html="getRegionFlag(session.region)"
                           :title="session.region"
                         ></span>
-                        <el-icon v-else :size="20"><Connection /></el-icon>
+                        <ShellIcon v-else name="sessions" />
                       </div>
                       
                       <div class="session-content">
@@ -116,7 +123,7 @@
                             effect="plain"
                             class="session-type-tag"
                           >IPMI</el-tag>
-                          <span class="session-name">{{ session.name }}</span>
+                          <span class="session-name" translate="no">{{ session.name }}</span>
                           <el-icon v-if="session.isPinned" class="session-pin" title="已置顶" aria-label="会话已置顶"><Top /></el-icon>
                         </div>
                         <div class="session-details">
@@ -204,7 +211,7 @@
                         v-html="getRegionFlag(session.region)"
                         :title="session.region"
                       ></span>
-                      <el-icon v-else :size="20"><Connection /></el-icon>
+                      <ShellIcon v-else name="sessions" />
                     </div>
                     
                     <div class="session-content">
@@ -230,7 +237,7 @@
                           effect="plain"
                           class="session-type-tag"
                         >IPMI</el-tag>
-                        <span class="session-name">{{ session.name }}</span>
+                        <span class="session-name" translate="no">{{ session.name }}</span>
                         <el-icon v-if="session.isPinned" class="session-pin" title="已置顶" aria-label="会话已置顶"><Top /></el-icon>
                       </div>
                       <div class="session-details">
@@ -274,6 +281,7 @@
       </div>
     </div>
     
+    </template>
     <!-- 新建分组对话框 -->
     <el-dialog 
       v-model="showGroupDialog" 
@@ -361,13 +369,17 @@ import { useAppStore } from '@/stores/app'
 import i18n from '@/i18n'
 import type { SessionConfig, SessionGroup } from '@/types/session'
 import * as FlagIcons from 'country-flag-icons/string/3x2'
+import ShellIcon from '../Common/ShellIcon.vue'
+import AuroraHome from './AuroraHome.vue'
+import { currentAppearance } from '@/utils/app-appearance'
+import HostLibrary from './HostLibrary.vue'
 import VirtualList from '../Common/VirtualList.vue'
 import DraggableSessionItem from './DraggableSessionItem.vue'
 import DroppableGroup from './DroppableGroup.vue'
 import { sortSessionGroups } from '@/utils/session-groups'
 import { sortSessions } from '@/utils/session-order'
 
-// 使用 store - 不需要 props!
+defineProps<{ library?: boolean }>()
 const appStore = useAppStore()
 const t = (key: string) => i18n.global.t(key as never)
 
@@ -576,7 +588,7 @@ const handleContextMenu = async (session: SessionConfig, event: MouseEvent) => {
         isUpdatingSessionOrder.value = false
       }
     }
-    if (action === 'connect') emit('connect', session)
+    if (action === 'connect') handleSessionClick(session)
     if (action === 'edit') emit('edit', session)
     if (action === 'copy') await handleCopy(session)
     if (action === 'move') handleMove(session)
@@ -834,6 +846,7 @@ const handleSessionDropToGroup = async (sessionId: string, groupId: string) => {
     ElMessage.error(`移动失败: ${error.message}`)
   }
 }
+defineExpose({ handleSessionClick, handleContextMenu })
 </script>
 
 

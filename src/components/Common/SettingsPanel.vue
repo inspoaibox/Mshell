@@ -10,29 +10,32 @@
 
     <!-- 设置内容 -->
     <div class="settings-content">
-      <el-tabs v-model="activeTab" class="settings-tabs">
+      <el-tabs v-model="activeTab" class="settings-tabs" :tab-position="settingsPosition">
         <!-- 通用设置 -->
         <el-tab-pane :label="t('settings.general')" name="general">
           <div class="general-settings">
             <AppearancePicker
               v-model:theme="settings.general.theme"
               v-model:appearance="settings.general.appearance"
+              v-model:navigation="settings.general.navigationMode"
             />
-            <h3>{{ t('preferences.app') }}</h3>
-            <div class="preference-row">
-              <span>{{ t('settings.language') }}</span>
-              <LanguageSwitcher />
-            </div>
-            <div v-for="row in generalSwitches" :key="row.key" class="preference-row">
-              <div>
-                <span>{{ t(row.label) }}</span>
-                <p v-if="row.hint">{{ t(row.hint) }}</p>
+            <div class="application-preferences">
+              <h3>{{ t('preferences.app') }}</h3>
+              <div class="preference-row">
+                <span>{{ t('settings.language') }}</span>
+                <LanguageSwitcher />
               </div>
-              <el-switch
-                v-model="settings.general[row.key]"
-                :aria-label="t(row.label)"
-                @change="row.saveImmediately && saveSettings()"
-              />
+              <div v-for="row in generalSwitches" :key="row.key" class="preference-row">
+                <div>
+                  <span>{{ t(row.label) }}</span>
+                  <p v-if="row.hint">{{ t(row.hint) }}</p>
+                </div>
+                <el-switch
+                  v-model="settings.general[row.key]"
+                  :aria-label="t(row.label)"
+                  @change="row.saveImmediately && saveSettings()"
+                />
+              </div>
             </div>
           </div>
         </el-tab-pane>
@@ -1378,7 +1381,7 @@ import {
 } from '@element-plus/icons-vue'
 import { themes } from '@/utils/terminal-themes'
 import AppearancePicker from './AppearancePicker.vue'
-import { applyAppShellTheme, normalizeAppearance, type AppAppearance, type AppColorTheme } from '@/utils/app-appearance'
+import { currentAppearance, applyAppShellTheme, normalizeAppearance, normalizeNavigation, type AppAppearance, type AppColorTheme } from '@/utils/app-appearance'
 import { keyboardShortcutManager, type ShortcutConfig } from '@/utils/keyboard-shortcuts'
 import {
   normalizeTerminalBackground,
@@ -1411,6 +1414,14 @@ const props = withDefaults(
 )
 
 const activeTab = ref(props.initialTab)
+const settingsPosition = computed(() => {
+  switch (currentAppearance.value) {
+    case 'aurora': case 'zen': return 'left'
+    case 'orbit': return 'right'
+    case 'minimal': return 'bottom'
+    default: return 'top'
+  }
+})
 
 // 主题相关状态
 const availableThemes = themes
@@ -1431,6 +1442,7 @@ const settings = ref({
     language: 'en-US',
     theme: 'dark' as AppColorTheme,
     appearance: 'modern' as AppAppearance,
+    navigationMode: normalizeNavigation(),
     enableAuditLog: true,
     enableSystemLog: true
   },
@@ -1677,8 +1689,12 @@ const defaultShortcuts: Record<string, Omit<ShortcutConfig, 'action'>> = {
 }
 
 watch(
-  [() => settings.value.general.theme, () => settings.value.general.appearance],
-  ([theme, appearance]) => applyAppShellTheme({ theme, appearance })
+  [
+    () => settings.value.general.theme,
+    () => settings.value.general.appearance,
+    () => settings.value.general.navigationMode
+  ],
+  ([theme, appearance, navigationMode]) => applyAppShellTheme({ theme, appearance, navigationMode })
 )
 
 watch(
@@ -1722,7 +1738,8 @@ const loadSettings = async () => {
         general: {
           ...settings.value.general,
           ...saved.general,
-          appearance: normalizeAppearance(saved.general?.appearance)
+          appearance: normalizeAppearance(saved.general?.appearance),
+          navigationMode: normalizeNavigation(saved.general?.navigationMode)
         },
         terminal: {
           ...settings.value.terminal,

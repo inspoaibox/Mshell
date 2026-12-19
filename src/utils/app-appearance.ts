@@ -1,14 +1,20 @@
+import { shallowRef } from 'vue'
+
 export type AppColorTheme = 'light' | 'dark' | 'auto'
-export type AppAppearance = 'modern' | 'terminal' | 'minimal' | 'aurora'
+export const appearances = ['modern', 'terminal', 'minimal', 'aurora', 'orbit', 'zen'] as const
+export type AppAppearance = typeof appearances[number]
+export const navigationModes = ['auto', 'icons', 'text', 'both'] as const
+export type NavigationMode = typeof navigationModes[number]
+export const navigationMode = shallowRef<NavigationMode>('auto')
+
+export function normalizeNavigation(value?: string): NavigationMode {
+  return navigationModes.find(mode => mode === value) ?? 'auto'
+}
+
+export const currentAppearance = shallowRef<AppAppearance>('modern')
 
 const COLOR_THEME_CLASSES = ['dark', 'light-theme']
-const APPEARANCE_CLASSES = [
-  'app-appearance-modern',
-  'app-appearance-terminal',
-  'app-appearance-minimal',
-  'app-appearance-aurora'
-]
-
+const APPEARANCE_CLASSES = appearances.map(name => 'app-appearance-' + name)
 const DARK_MODE_QUERY = '(prefers-color-scheme: dark)'
 let systemTheme: MediaQueryList | undefined
 
@@ -44,9 +50,7 @@ export function applyColorTheme(theme: AppColorTheme): 'light' | 'dark' {
 }
 
 export function normalizeAppearance(appearance?: string): AppAppearance {
-  if (appearance === 'aurora') return 'aurora'
-  if (appearance === 'minimal') return 'minimal'
-  return appearance === 'terminal' ? 'terminal' : 'modern'
+  return appearances.find(name => name === appearance) ?? 'modern'
 }
 
 export function applyAppearance(appearance?: string): AppAppearance {
@@ -56,13 +60,16 @@ export function applyAppearance(appearance?: string): AppAppearance {
   root.classList.remove(...APPEARANCE_CLASSES)
   root.classList.add(`app-appearance-${normalizedAppearance}`)
 
+  currentAppearance.value = normalizedAppearance
   return normalizedAppearance
 }
 
 export function applyAppShellTheme(options?: {
   theme?: AppColorTheme
   appearance?: string
+  navigationMode?: string
 }): { resolvedTheme: 'light' | 'dark'; appearance: AppAppearance } {
+  navigationMode.value = normalizeNavigation(options?.navigationMode)
   return {
     resolvedTheme: applyColorTheme(options?.theme || 'dark'),
     appearance: applyAppearance(options?.appearance)

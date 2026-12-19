@@ -4,8 +4,8 @@
     <!-- 锁定屏幕 -->
     <LockScreen v-if="isLocked" @unlock="handleUnlock" />
 
-    <div class="app-layout" v-show="lockStatusReady && !isLocked">
-      <Sidebar @menu-select="handleMenuSelect" @about-select="handleAboutSelect" />
+    <div class="app-layout" :class="{ 'zen-tools': zenTools, 'zen-focus': focused }" v-show="lockStatusReady && !isLocked">
+      <Sidebar :compact="currentAppearance === 'orbit' && inTerminal" v-show="!zen || (navigationMode !== 'auto' && !focused)" @menu-select="handleMenuSelect" @about-select="handleAboutSelect" />
 
       <aside
         class="app-tool-dock"
@@ -29,44 +29,28 @@
         :class="{ 'is-width-locked': appMainLockedWidth !== null }"
         :style="appMainLockedStyle"
       >
-        <div class="app-header">
-          <div class="app-title-drag"></div>
-          <div class="header-actions">
-            <el-tooltip content="分屏视图" placement="bottom">
-              <el-button
-                size="small"
-                :icon="Grid"
-                @click="toggleSplitView"
-                :disabled="appStore.tabs.length < 2"
-                :type="showSplitView ? 'primary' : ''"
-                circle
-              />
-            </el-tooltip>
-            <el-tooltip content="AI 助手" placement="bottom">
-              <el-button
-                size="small"
-                :icon="ChatDotRound"
-                @click="appStore.showAIChat = !appStore.showAIChat"
-                :type="appStore.showAIChat ? 'primary' : ''"
-                circle
-              />
-            </el-tooltip>
-            <el-button
-              type="primary"
-              size="small"
-              :icon="Plus"
-              @click="appStore.openSessionForm()"
-              circle
-            />
-            <el-tooltip content="批量导入" placement="bottom">
-              <el-button size="small" :icon="Upload" @click="showBatchImport = true" circle />
-            </el-tooltip>
-            <el-button
-              size="small"
-              :icon="Lightning"
-              @click="appStore.showQuickConnect = true"
-              circle
-            />
+        <WorkspaceHeader v-if="workspace && !isLocked" v-show="!focused" ref="workspaceHeader"
+          :zen="zen" :toolbar="zenTools" :can-tools="canTools"
+          @navigate="handleMenuSelect" @tab="selectTab" @close="handleCloseTab" @reorder="handleTabReorder"
+          @split="openSplit" @import="showBatchImport = true" @focus="toggleFocus" @toolbar="toggleTools"
+          @connect="sessionList?.handleSessionClick($event)" @tool="openTool" />
+        <button v-if="focused" class="exit-focus" @click="toggleFocus">{{ t('workspace.leaveFocus') }} · Shift+Esc</button>
+        <div v-if="!workspace" class="app-header">
+          <div class="app-title-drag">
+            <span v-if="currentAppearance === 'terminal'" class="shell-prefix">~/</span>
+            <span v-else-if="currentAppearance === 'minimal'" class="shell-prefix">MSHELL</span>
+            <ShellIcon v-else :name="appStore.activeView === 'hosts' ? 'sessions' : appStore.activeView" />
+            <span class="shell-context">{{ appStore.activeView === 'sessions' ? t('navigation.sessions') : t('navigation.workspace') }}</span>
+            <span v-if="appStore.activeView === 'sessions' && appStore.currentSession" class="shell-host" translate="no">{{ appStore.currentSession.name }}</span>
+          </div>
+          <div class="shell-actions">
+            <button :title="t('workspace.split')" :disabled="sshTerminals.length < 2" :aria-pressed="showSplitView" @click="openSplit"><ShellIcon name="split" /><span v-if="currentAppearance === 'minimal'">{{ t('workspace.split') }}</span></button>
+            <button :title="t('preferences.ai')" :aria-pressed="appStore.showAIChat" @click="appStore.showAIChat = !appStore.showAIChat"><ShellIcon name="ai" /><span v-if="currentAppearance === 'minimal'">AI</span></button>
+            <button :title="t('workspace.import')" @click="showBatchImport = true"><ShellIcon name="import" /></button>
+            <button :title="t('session.quickConnect')" @click="appStore.showQuickConnect = true"><ShellIcon name="quick" /><span v-if="currentAppearance === 'minimal'">{{ t('session.quickConnect') }}</span></button>
+            <button class="shell-create" :title="t('session.newSession')" @click="appStore.openSessionForm()">
+              <ShellIcon name="new" /><span>{{ t('session.newSession') }}</span>
+            </button>
           </div>
         </div>
 
@@ -76,10 +60,11 @@
         </transition>
 
         <div class="app-content">
-          <div v-show="appStore.activeView === 'sessions'" class="content-panel">
+          <div v-show="appStore.activeView === 'sessions' || atHosts" class="content-panel session-workspace">
             <!-- 会话列表折叠按钮 -->
             <button
               type="button"
+              v-if="!workspace"
               class="session-panel-toggle"
               :class="{ collapsed: !showSessionList }"
               :aria-label="t(showSessionList ? 'navigation.hideSessions' : 'navigation.showSessions')"
@@ -93,15 +78,16 @@
             </button>
 
             <!-- 会话列表面板 -->
-            <div v-show="showSessionList" class="sessions-panel glass-panel">
-              <SessionList @connect="handleConnect" @edit="handleEditSession" />
+            <div v-show="workspace ? atHosts : showSessionList" class="sessions-panel glass-panel" :class="{ 'hosts-page': workspace }">
+              <SessionList ref="sessionList" :library="workspace" @connect="handleConnect" @edit="handleEditSession" />
             </div>
 
             <div
+              v-show="!atHosts"
               class="terminal-panel"
               :class="{
                 'split-mode': showSplitView && sshTerminals.length >= 2,
-                expanded: !showSessionList
+                expanded: !workspace && !showSessionList
               }"
             >
               <!-- 分屏工具栏 -->
@@ -213,8 +199,7 @@
                         </div>
                       </div>
                       <div class="pane-content">
-                        <TerminalTab
-                          :connection-id="tab.id"
+                        <TerminalTab ref="terminals" :connection-id="tab.id"
                           :session="tab.session"
                           :terminal-options="appStore.terminalOptions"
                           :hide-close-button="true"
@@ -233,7 +218,9 @@
                     type="card"
                     closable
                     class="premium-tabs"
-                    @tab-remove="appStore.removeTab"
+                    :class="{ 'no-sessions': !appStore.tabs.length }"
+                    :tab-position="currentAppearance === 'minimal' ? 'bottom' : 'top'"
+                    @tab-remove="handleCloseTab"
                   >
                     <el-tab-pane v-for="(tab, index) in appStore.tabs" :key="tab.id" :name="tab.id">
                       <template #label>
@@ -268,6 +255,7 @@
                       />
                       <TerminalTab
                         v-else
+                        ref="terminals"
                         :connection-id="tab.id"
                         :session="tab.session"
                         :terminal-options="appStore.terminalOptions"
@@ -275,29 +263,10 @@
                       />
                     </el-tab-pane>
 
-                    <template v-if="appStore.tabs.length === 0">
-                      <div class="empty-state">
-                        <div class="empty-state-content">
-                          <div class="empty-icon-wrapper">
-                            <el-icon :size="48"><Connection /></el-icon>
-                          </div>
-                          <h3>{{ t('home.readyToConnect') }}</h3>
-                          <p>{{ t('home.selectSessionHint') }}</p>
-                          <div class="empty-actions">
-                            <el-button
-                              type="primary"
-                              @click="appStore.showSessionForm = true"
-                              size="large"
-                            >
-                              {{ t('home.createNewSession') }}
-                            </el-button>
-                            <el-button @click="appStore.showQuickConnect = true" size="large">
-                              {{ t('home.quickConnect') }}
-                            </el-button>
-                          </div>
-                        </div>
-                      </div>
-                    </template>
+                    <SessionStart v-if="!workspace && !appStore.tabs.length"
+                      @connect="sessionList?.handleSessionClick($event)"
+                      @menu="(host,event) => sessionList?.handleContextMenu(host,event)"
+                      @import="showBatchImport = true" />
                   </el-tabs>
                 </div>
               </div>
@@ -370,8 +339,9 @@
         </div>
 
         <StatusBar
+          v-show="!focused"
           :active-connections="appStore.tabs.length"
-          :current-session="appStore.currentSession"
+          :current-session="atHosts ? null : appStore.currentSession"
           :transfer-count="sftpTransferCount"
           :mcp-status="mcpStatus"
           class="app-statusbar"
@@ -418,15 +388,10 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, computed, watch } from 'vue'
+import { onMounted, onUnmounted, ref, computed, watch, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import {
   Connection,
-  Plus,
-  Lightning,
-  Grid,
-  ChatDotRound,
-  Upload,
   ArrowLeft,
   ArrowRight
 } from '@element-plus/icons-vue'
@@ -439,9 +404,15 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import en from 'element-plus/es/locale/lang/en'
 
 // 组件导入
+import WorkspaceHeader from './components/Common/WorkspaceHeader.vue'
+import { currentAppearance, navigationMode } from '@/utils/app-appearance'
+import type { ToolbarToolId } from '@/utils/terminal-toolbar'
+import { terminalShortcutsManager } from '@/utils/terminal-shortcuts'
+import ShellIcon from './components/Common/ShellIcon.vue'
 import Sidebar from './components/Common/Sidebar.vue'
 import StatusBar from './components/Common/StatusBar.vue'
 import McpApprovalDialog from './components/Mcp/McpApprovalDialog.vue'
+import SessionStart from './components/Session/SessionStart.vue'
 import SessionList from './components/Session/SessionList.vue'
 import SessionForm from './components/Session/SessionForm.vue'
 import QuickConnect from './components/Session/QuickConnect.vue'
@@ -592,6 +563,94 @@ const sshTerminals = computed(() => {
     }))
 })
 
+const zen = computed(() => currentAppearance.value === 'zen')
+const workspace = computed(() => zen.value || currentAppearance.value === 'orbit' || currentAppearance.value === 'aurora')
+const atHosts = computed(() => appStore.activeView === 'hosts')
+const inTerminal = computed(() => appStore.activeView === 'sessions' && !!appStore.activeTab)
+const zenTools = ref(false)
+const focused = ref(false)
+const workspaceHeader = ref<InstanceType<typeof WorkspaceHeader>>()
+const sessionList = ref<InstanceType<typeof SessionList>>()
+const terminals = ref<InstanceType<typeof TerminalTab>[]>([])
+const activeTerminal = () => terminals.value.find(tab => tab.connectionId === appStore.activeTab)
+const canTools = computed(() => sshTerminals.value.some(tab => tab.id === appStore.activeTab))
+
+// The library is a separate view. Keep terminal instances mounted while browsing hosts.
+watch([workspace, () => appStore.activeView, () => appStore.tabs.length], ([enabled, view, count]) => {
+  if (enabled && !count && view === 'sessions') appStore.activeView = 'hosts'
+  if (!enabled && view === 'hosts') appStore.activeView = 'sessions'
+}, { immediate: true })
+watch([zen, inTerminal, isLocked], () => {
+  if (!zen.value || !inTerminal.value || isLocked.value) {
+    focused.value = false
+    zenTools.value = false
+  }
+})
+watch(() => appStore.tabs.length, (count, previous) => {
+  if (workspace.value && count > previous) selectTab(appStore.activeTab)
+  if (sshTerminals.value.length < 2) {
+    showSplitView.value = false
+    broadcastMode.value = false
+    maximizedPaneId.value = null
+  }
+})
+function selectTab(id: string) {
+  if (!id) return
+  if (showSplitView.value && !sshTerminals.value.some(tab => tab.id === id)) {
+    showSplitView.value = false
+    broadcastMode.value = false
+  }
+  if (maximizedPaneId.value && maximizedPaneId.value !== id) maximizedPaneId.value = null
+  appStore.activeView = 'sessions'
+  appStore.activeTab = id
+  nextTick(() => activeTerminal()?.focus())
+}
+function openSplit() {
+  // 从主机页等其它视图点击时只回到已开启的分屏，不把它关掉
+  const elsewhere = appStore.activeView !== 'sessions'
+  if (sshTerminals.value.length >= 2) selectTab(canTools.value ? appStore.activeTab : sshTerminals.value[0].id)
+  if (elsewhere && showSplitView.value) return
+  toggleSplitView()
+}
+function openTool(id: ToolbarToolId) {
+  selectTab(appStore.activeTab)
+  nextTick(() => activeTerminal()?.activateTool(id))
+}
+function toggleTools() {
+  selectTab(appStore.activeTab)
+  zenTools.value = !zenTools.value
+}
+function toggleFocus() {
+  if (!zen.value || !appStore.activeTab) return
+  selectTab(appStore.activeTab)
+  focused.value = !focused.value
+}
+function workspaceKeys(event: KeyboardEvent) {
+  if (!workspace.value || isLocked.value || !lockStatusReady.value || event.isComposing || event.defaultPrevented) return
+  const target = event.target as HTMLElement
+  const typing = !!target.closest?.('.xterm, input, textarea, [contenteditable="true"]')
+  // Esc belongs to the shell (vim, less, readline) while the terminal has focus; Shift+Esc always leaves focus mode.
+  const exit = event.key === 'Escape' && focused.value && (event.shiftKey || !typing)
+  if (!exit && (!event.ctrlKey || event.shiftKey || event.metaKey || event.key.toLowerCase() !== 'k')) return
+  if (Array.from(document.querySelectorAll('.el-overlay')).some(el => el.getClientRects().length)) return
+  if (exit) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    toggleFocus()
+    return
+  }
+  // Ctrl+K in a shell remains readline's kill-line. Respect configured shortcuts too.
+  if (!event.altKey && typing) return
+  if ([...keyboardShortcutManager.getAll().values(), ...Object.values(terminalShortcutsManager.getAll())]
+    .some(shortcut => shortcut.ctrl && !shortcut.shift && !!shortcut.alt === event.altKey && shortcut.key.toLowerCase() === 'k')) return
+  event.preventDefault()
+  event.stopImmediatePropagation()
+  focused.value = false
+  workspaceHeader.value?.open()
+}
+onMounted(() => window.addEventListener('keydown', workspaceKeys, true))
+onUnmounted(() => window.removeEventListener('keydown', workspaceKeys, true))
+
 // 切换分屏视图
 const toggleSplitView = () => {
   if (sshTerminals.value.length < 2) {
@@ -609,6 +668,7 @@ const toggleSplitView = () => {
 
 // 切换会话列表显示
 const toggleSessionList = () => {
+  if (workspace.value) return workspaceHeader.value?.open('drawer')
   showSessionList.value = !showSessionList.value
 }
 
@@ -775,18 +835,12 @@ const focusPaneByDirection = (direction: 'up' | 'down' | 'left' | 'right') => {
 }
 
 // 在分屏模式下关闭标签
-const handleCloseTab = (tabId: string) => {
-  appStore.removeTab(tabId)
+const handleCloseTab = async (tabId: string) => {
+  await appStore.removeTab(tabId)
 
   // 如果关闭的是最大化的面板，取消最大化
   if (maximizedPaneId.value === tabId) {
     maximizedPaneId.value = null
-  }
-
-  // 如果关闭后标签数量少于2个，退出分屏模式
-  if (sshTerminals.value.length < 2) {
-    showSplitView.value = false
-    broadcastMode.value = false
   }
 }
 
@@ -918,6 +972,8 @@ function setupMainProcessShortcuts() {
   // Ctrl+F: 搜索
   const u3 = window.electronAPI.onShortcut('search', () => {
     console.log('[Shortcut IPC] Search triggered')
+    if (workspace.value) return workspaceHeader.value?.open('drawer')
+    showSessionList.value = true
     appStore.activeView = 'sessions'
     setTimeout(() => {
       const searchInput = document.querySelector(
@@ -950,6 +1006,7 @@ function setupMainProcessShortcuts() {
   const u6 = window.electronAPI.onShortcut('next-tab', () => {
     console.log('[Shortcut IPC] Next tab triggered')
     appStore.nextTab()
+    if (workspace.value) selectTab(appStore.activeTab)
   })
   if (u6) ipcCleanups.push(u6)
 
@@ -957,6 +1014,7 @@ function setupMainProcessShortcuts() {
   const u7 = window.electronAPI.onShortcut('prev-tab', () => {
     console.log('[Shortcut IPC] Previous tab triggered')
     appStore.prevTab()
+    if (workspace.value) selectTab(appStore.activeTab)
   })
   if (u7) ipcCleanups.push(u7)
 
@@ -982,6 +1040,7 @@ function setupMainProcessShortcuts() {
     const index = parseInt(tabNum) - 1
     if (appStore.tabs.length > index) {
       appStore.activeTab = appStore.tabs[index].id
+      if (workspace.value) selectTab(appStore.activeTab)
     }
   })
   if (u9) ipcCleanups.push(u9)
@@ -1079,6 +1138,7 @@ async function setupKeyboardShortcuts() {
     action: () => {
       console.log('[Shortcut] Next tab triggered')
       appStore.nextTab()
+      if (workspace.value) selectTab(appStore.activeTab)
     }
   })
 
@@ -1091,6 +1151,7 @@ async function setupKeyboardShortcuts() {
     action: () => {
       console.log('[Shortcut] Previous tab triggered')
       appStore.prevTab()
+      if (workspace.value) selectTab(appStore.activeTab)
     }
   })
 
@@ -1101,6 +1162,8 @@ async function setupKeyboardShortcuts() {
     description: '搜索会话',
     action: () => {
       console.log('[Shortcut] Search sessions triggered')
+      if (workspace.value) return workspaceHeader.value?.open('drawer')
+      showSessionList.value = true
       appStore.activeView = 'sessions'
       // 聚焦到搜索框
       setTimeout(() => {
@@ -1156,6 +1219,7 @@ async function setupKeyboardShortcuts() {
         console.log(`[Shortcut] Switch to tab ${i} triggered`)
         if (appStore.tabs.length >= i) {
           appStore.activeTab = appStore.tabs[i - 1].id
+          if (workspace.value) selectTab(appStore.activeTab)
         }
       }
     })
@@ -1280,6 +1344,7 @@ const handleMenuSelect = (index: string) => {
     openSettingsPanel()
     return
   }
+  if (index === 'sessions' && workspace.value) index = 'hosts'
   appStore.activeView = index as any
 }
 
@@ -1296,8 +1361,10 @@ const handleConnect = async (session: SessionConfig) => {
     isSplit: false
   }
 
+  if (workspace.value) appStore.activeView = 'sessions'
   appStore.addTab(tab)
 
+  if (!appStore.sessions.some(item => item.id === session.id)) return
   // 更新使用统计
   try {
     const usageCount = (session.usageCount || 0) + 1
@@ -1458,21 +1525,6 @@ body,
 .app-title-drag {
   flex: 1;
   height: 100%;
-}
-
-.header-actions {
-  display: flex;
-  gap: var(--spacing-sm);
-  -webkit-app-region: no-drag;
-}
-
-.header-actions .el-button {
-  box-shadow: var(--shadow-sm);
-}
-
-.header-actions .el-button:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
 }
 
 /* 内容区域 */
@@ -1905,16 +1957,6 @@ body,
   box-shadow: none;
 }
 
-:global(:root.app-appearance-terminal .app-header .header-actions) {
-  gap: 5px;
-}
-
-:global(:root.app-appearance-terminal .app-header .header-actions .el-button) {
-  width: 28px;
-  height: 28px;
-  min-height: 28px;
-}
-
 :global(:root.app-appearance-terminal .sessions-panel) {
   background: var(--bg-secondary);
   box-shadow: none;
@@ -2039,45 +2081,6 @@ body,
   display: flex;
   align-items: center;
   min-width: 0;
-}
-
-:global(:root.app-appearance-minimal .app-header .header-actions) {
-  gap: 6px;
-  align-items: center;
-}
-
-:global(:root.app-appearance-minimal .app-header .header-actions .el-button) {
-  width: 30px;
-  height: 28px;
-  min-height: 28px;
-  border-radius: 0;
-  /* 默认按钮由 styles/base.css 基础规则（!important）读取这些变量 */
-  --app-button-bg:
-    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.075), transparent),
-    var(--minimal-shell-panel-alt);
-  --app-button-border: var(--border-color);
-  --app-button-color: var(--text-secondary);
-  --app-button-hover-bg: var(--bg-tertiary);
-  --app-button-hover-border: var(--primary-color);
-  --app-button-hover-color: var(--primary-color);
-  background:
-    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.075), transparent),
-    var(--minimal-shell-panel-alt);
-  border: 1px solid var(--border-color);
-  color: var(--text-secondary);
-}
-
-:global(:root.app-appearance-minimal .app-header .header-actions .el-button:hover) {
-  background: var(--bg-tertiary);
-  border-color: var(--primary-color);
-  color: var(--primary-color);
-  transform: none;
-}
-
-:global(:root.app-appearance-minimal .app-header .header-actions .el-button--primary) {
-  background: linear-gradient(180deg, var(--primary-hover), var(--primary-color));
-  border-color: var(--primary-color);
-  color: var(--on-primary);
 }
 
 :global(:root.app-appearance-minimal .sessions-panel) {

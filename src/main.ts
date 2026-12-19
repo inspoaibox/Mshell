@@ -21,7 +21,8 @@ async function initializeTheme() {
     if (settings?.general?.theme) {
       applyAppShellTheme({
         theme: settings.general.theme,
-        appearance: settings.general.appearance
+        appearance: settings.general.appearance,
+        navigationMode: settings.general.navigationMode
       })
     }
   } catch (error) {

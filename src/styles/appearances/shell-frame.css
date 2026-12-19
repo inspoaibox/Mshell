@@ -1,0 +1,444 @@
+/* Desktop chrome. Sidebar owns its layout and responsive breakpoints. */
+.app-header .app-title-drag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.app-title-drag .shell-icon {
+  font-size: 19px;
+  color: var(--primary-color);
+}
+.shell-host {
+  border-left: 1px solid var(--line-strong);
+  padding-left: 12px;
+  color: var(--text-secondary);
+  font: 12px var(--font-mono);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.shell-context {
+  white-space: nowrap;
+}
+.shell-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  -webkit-app-region: no-drag;
+}
+.shell-actions button {
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  font-size: 17px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+.shell-actions button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.shell-actions button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.shell-actions button:not(:disabled):hover,
+.shell-actions button[aria-pressed='true'] {
+  color: var(--primary-color);
+  background: rgba(var(--primary-color-rgb), 0.12);
+}
+.shell-actions button.shell-create {
+  width: auto;
+  padding-inline: 12px;
+  background: var(--primary-color);
+  color: var(--on-primary);
+}
+.shell-actions button.shell-create:hover {
+  color: var(--on-primary);
+  background: var(--primary-hover);
+}
+.shell-create span {
+  font: 600 12px var(--font-sans);
+}
+
+:root.app-appearance-modern .shell-create {
+  background: #0369a1;
+  color: white;
+}
+:root.app-appearance-modern .shell-create:hover {
+  background: #075985;
+  color: white;
+}
+:root.app-appearance-modern .app-main .sessions-panel {
+  border-right: 1px solid var(--line-default);
+  box-shadow: none;
+}
+:root.app-appearance-modern .premium-tabs > .el-tabs__header .el-tabs__item.is-active {
+  border-radius: 10px 10px 0 0;
+  box-shadow: inset 0 3px var(--primary-color);
+}
+:root.app-appearance-modern .settings-panel .settings-heading {
+  background: var(--surface-app);
+  border: none;
+  padding-bottom: 8px;
+}
+/* Compact: path bar, connected tool cells and an edge-to-edge tab rail. */
+:root.app-appearance-terminal .app-title-drag {
+  font: 13px var(--font-mono);
+  gap: 3px;
+}
+:root.app-appearance-terminal .shell-prefix {
+  color: var(--primary-color);
+}
+:root.app-appearance-terminal .shell-actions {
+  gap: 0;
+  border: 1px solid var(--line-strong);
+}
+:root.app-appearance-terminal .shell-actions button {
+  border-radius: 0;
+  width: 33px;
+  height: 26px;
+  font-size: 16px;
+  padding: 0;
+  border-right-color: var(--line-default);
+}
+:root.app-appearance-terminal .shell-create span {
+  display: none;
+}
+:root.app-appearance-terminal .shell-host {
+  margin-left: 8px;
+}
+:root.app-appearance-terminal .app-main .premium-tabs > .el-tabs__header .el-tabs__item {
+  border-radius: 0;
+  border-right: 1px solid var(--line-default);
+}
+:root.app-appearance-terminal .settings-panel .settings-tabs > .el-tabs__header {
+  padding-inline: 6px;
+  font-family: var(--font-mono);
+}
+/* Retro: double rules and typewriter keys. */
+:root.app-appearance-minimal .shell-prefix {
+  color: var(--on-primary);
+  background: var(--primary-color);
+  padding: 3px 6px;
+  font: 600 12px var(--font-mono);
+}
+:root.app-appearance-minimal .shell-actions button {
+  font-size: 16px;
+  width: 32px;
+  height: 29px;
+  border: 1px solid var(--line-strong);
+  box-shadow:
+    inset 1px 1px var(--line-strong),
+    inset -1px -1px var(--line-subtle);
+  border-radius: 0;
+  background: var(--minimal-shell-panel-alt);
+}
+:root.app-appearance-minimal .shell-actions .shell-create {
+  width: auto;
+  background: var(--primary-color);
+}
+:root.app-appearance-minimal .shell-create span {
+  font-family: var(--font-mono);
+}
+:root.app-appearance-minimal .shell-actions button:active {
+  box-shadow: inset 2px 2px rgba(0, 0, 0, 0.25);
+}
+:root.app-appearance-minimal .app-main .app-statusbar,
+:root.app-appearance-minimal .settings-tabs > .el-tabs__content {
+  border-top: 3px double var(--line-strong);
+  font-family: var(--font-mono);
+}
+:root.app-appearance-minimal .settings-tabs > .el-tabs__header .el-tabs__item.is-active {
+  background: var(--minimal-shell-active);
+  box-shadow: inset 0 2px var(--primary-color);
+}
+/* Orbit workspaces and Zen terminals share tool behavior, but not framing. */
+:root.app-appearance-orbit .app-main .workspace-header .tab.selected {
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--line-default);
+}
+:root.app-appearance-orbit .app-main .settings-panel > .settings-heading {
+  border-bottom: 0;
+}
+:root.app-appearance-zen .app-main .settings-panel .settings-heading {
+  padding-block: 8px;
+  background: var(--surface-app);
+  font-family: var(--font-mono);
+}
+:root.app-appearance-zen .settings-tabs > .el-tabs__header .el-tabs__item {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  height: 34px;
+}
+:root.app-appearance-zen .app-main .workspace-header {
+  background: var(--surface-app);
+  border-color: var(--line-subtle);
+}
+@media (max-width: 980px) {
+  .shell-actions button.shell-create {
+    padding-inline: 7px;
+  }
+  .shell-create span {
+    display: none;
+  }
+  .app-header .shell-host {
+    display: none;
+  }
+}
+
+/* Each frame places persistent actions and settings where they belong for that workspace. */
+:root .premium-tabs.no-sessions > .el-tabs__header {
+  display: none;
+}
+:root.app-appearance-modern .terminal-workspace-main .terminal-tab > .terminal-header {
+  padding: 0 12px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+:root.app-appearance-modern .session-workspace .terminal-panel {
+  padding: 8px;
+  background: var(--surface-sunken);
+}
+:root.app-appearance-modern .session-workspace .premium-tabs {
+  border: 1px solid var(--line-default);
+  border-radius: 14px;
+  overflow: hidden;
+}
+:root.app-appearance-terminal .app-main > .app-header {
+  order: 3;
+  border-block: 1px solid var(--line-strong);
+  height: 36px;
+}
+:root.app-appearance-terminal .app-main > .app-statusbar {
+  order: 4;
+  height: 22px;
+  font: 11px var(--font-mono);
+}
+:root.app-appearance-terminal .app-main .terminal-tab > .terminal-header {
+  height: 30px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+:root.app-appearance-terminal .session-workspace .session-list-header {
+  min-height: 0;
+  padding: 7px 8px;
+}
+:root.app-appearance-terminal .session-workspace .session-list-header .header-top {
+  margin-bottom: 4px;
+}
+:root.app-appearance-minimal .session-workspace .sessions-panel {
+  order: 3;
+  border-left: 3px double var(--line-strong);
+  border-right: 0 !important;
+}
+:root.app-appearance-minimal .session-workspace .session-panel-toggle {
+  left: auto;
+  right: var(--session-width);
+  transform: translateY(-50%) rotate(180deg);
+}
+:root.app-appearance-minimal .session-workspace .session-panel-toggle.collapsed {
+  right: 0;
+}
+:root.app-appearance-minimal .app-main .shell-actions button:has(span) {
+  width: auto;
+  padding-inline: 10px;
+  gap: 7px;
+}
+:root.app-appearance-minimal .shell-actions span {
+  font: 12px var(--font-mono);
+}
+:root.app-appearance-minimal .app-main .app-header {
+  border-bottom: 3px double var(--line-strong) !important;
+}
+:root.app-appearance-minimal .app-main .premium-tabs > .el-tabs__header {
+  margin: 0;
+  border-top: 3px double var(--line-strong);
+}
+:root.app-appearance-minimal .terminal-tab > .terminal-header {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+:root .settings-tabs:is(.el-tabs--left, .el-tabs--right) > .el-tabs__header {
+  padding: 10px 8px;
+  margin: 0;
+  float: none;
+  max-height: 100%;
+  border-bottom: 0;
+  flex: none;
+}
+:root .settings-tabs:is(.el-tabs--left, .el-tabs--right) > .el-tabs__content {
+  width: 0;
+  min-width: 0;
+  height: 100%;
+}
+:root .settings-tabs:is(.el-tabs--left, .el-tabs--right) > .el-tabs__header .el-tabs__item {
+  justify-content: start;
+  height: 36px;
+  padding: 0 14px;
+  line-height: 36px;
+}
+:root .settings-tabs.el-tabs--left > .el-tabs__header {
+  border-right: 1px solid var(--line-default);
+}
+:root .settings-tabs.el-tabs--right > .el-tabs__header {
+  border-left: 1px solid var(--line-default);
+}
+:root.app-appearance-aurora .settings-panel > .settings-heading {
+  border: 0;
+  padding: 18px 24px;
+}
+:root.app-appearance-aurora .settings-tabs > .el-tabs__header .el-tabs__item.is-active {
+  border-radius: 12px;
+  background: rgba(var(--primary-color-rgb), 0.12);
+}
+:root.app-appearance-aurora .settings-tabs > .el-tabs__header .el-tabs__active-bar {
+  display: none;
+}
+:root.app-appearance-aurora .settings-panel .settings-tabs > .el-tabs__content {
+  background: var(--surface-app);
+  border-top-left-radius: 22px;
+  padding: 18px;
+}
+:root.app-appearance-aurora .general-settings > * {
+  background: var(--surface-panel);
+  padding: 20px;
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+}
+:root.app-appearance-aurora .application-preferences {
+  margin-top: 14px;
+}
+:root.app-appearance-aurora .application-preferences h3 {
+  margin-top: 0;
+}
+:root.app-appearance-aurora .appearance-picker .style-choice {
+  background: var(--surface-sunken);
+  border-color: transparent;
+}
+:root.app-appearance-aurora .appearance-picker .style-choice:has(:checked) {
+  background: rgba(var(--primary-color-rgb), 0.08);
+  border-color: var(--primary-color);
+}
+:root.app-appearance-orbit .settings-panel .settings-tabs > .el-tabs__header {
+  background: var(--surface-panel);
+}
+:root.app-appearance-orbit .settings-tabs > .el-tabs__header .el-tabs__item.is-active {
+  background: rgba(var(--primary-color-rgb), 0.12);
+  border-radius: 6px;
+}
+:root.app-appearance-minimal .settings-panel .settings-heading {
+  order: 2;
+  border-block: 3px double var(--line-strong) !important;
+}
+:root.app-appearance-minimal .settings-panel .settings-tabs > .el-tabs__header {
+  background: var(--minimal-shell-panel-alt);
+  padding-inline: 8px;
+}
+:root.app-appearance-minimal .settings-panel .settings-tabs > .el-tabs__header .el-tabs__item {
+  border: 1px solid var(--line-strong);
+  font: 12px var(--font-mono);
+  height: 32px;
+}
+:root.app-appearance-minimal .general-settings > * {
+  border: 3px double var(--line-strong);
+  padding: 14px;
+  margin-bottom: 16px;
+}
+:root.app-appearance-minimal .general-settings .application-preferences h3 {
+  margin-top: 0;
+}
+:root.app-appearance-terminal .general-settings {
+  max-width: none;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  font-family: var(--font-mono);
+}
+:root.app-appearance-terminal .general-settings .application-preferences h3 {
+  margin: 0 0 12px;
+}
+:root.app-appearance-terminal .general-settings .preference-row {
+  padding-block: 6px;
+}
+:root.app-appearance-zen .general-settings {
+  max-width: 760px;
+  font-family: var(--font-mono);
+}
+:root.app-appearance-zen .settings-tabs > .el-tabs__header .el-tabs__item.is-active:before {
+  content: '›';
+  margin-right: 6px;
+}
+:root:is(.app-appearance-zen, .app-appearance-terminal) .appearance-picker .styles {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+:root:is(.app-appearance-zen, .app-appearance-terminal) .appearance-picker .style-choice {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  border: 0;
+  border-bottom: 1px solid var(--line-default);
+  background: none;
+  padding: 9px 10px;
+  gap: 12px;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root:is(.app-appearance-zen, .app-appearance-terminal)
+  .appearance-picker
+  .style-choice:has(:checked) {
+  background: rgba(var(--primary-color-rgb), 0.08);
+  box-shadow: inset 2px 0 var(--primary-color);
+}
+:root:is(.app-appearance-zen, .app-appearance-terminal) .appearance-picker .style-name {
+  margin: 0;
+  min-width: 106px;
+  font: 13px var(--font-mono);
+}
+:root.app-appearance-zen .appearance-picker .sample {
+  display: none;
+}
+:root.app-appearance-terminal .appearance-picker .sample {
+  width: 64px;
+}
+:root.app-appearance-terminal .appearance-picker .style-choice {
+  padding: 6px 8px;
+}
+:root.app-appearance-terminal .appearance-picker .style-detail {
+  flex: 1 1 110px;
+}
+@media (max-width: 1180px) {
+  :root.app-appearance-terminal .general-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root.app-appearance-minimal .shell-actions button:not(.shell-create) span {
+    display: none;
+  }
+}
+@media (max-width: 980px) {
+  :root .settings-tabs:is(.el-tabs--left, .el-tabs--right) > .el-tabs__header .el-tabs__item {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  :root .settings-tabs:is(.el-tabs--left, .el-tabs--right) > .el-tabs__content {
+    padding: 12px;
+  }
+  :root .settings-panel .general-settings .preference-row {
+    flex-wrap: wrap;
+  }
+}

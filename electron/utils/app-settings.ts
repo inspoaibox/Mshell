@@ -1,3 +1,4 @@
+import type { AppAppearance, NavigationMode } from '../../src/utils/app-appearance'
 import * as fs from 'fs'
 import * as path from 'path'
 import { app, safeStorage } from 'electron'
@@ -52,7 +53,8 @@ export interface AppSettings {
   general: {
     language: 'zh-CN' | 'en-US'
     theme: 'light' | 'dark' | 'auto'
-    appearance: 'modern' | 'terminal' | 'minimal' | 'aurora'
+    appearance: AppAppearance
+    navigationMode?: NavigationMode
     startWithSystem: boolean
     minimizeToTray: boolean
     closeToTray: boolean
@@ -122,6 +124,7 @@ class AppSettingsManager {
         language: 'en-US',
         theme: 'dark',
         appearance: 'modern',
+        navigationMode: 'auto',
         startWithSystem: false,
         minimizeToTray: false,
         closeToTray: false,

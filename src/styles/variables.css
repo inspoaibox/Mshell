@@ -1,5 +1,4 @@
 :root {
-  --nav-width: 54px;
   --shell-header-height: 50px;
   --session-width: clamp(224px, 26%, 300px);
   /* 专业级品牌色 - 参考Termius/Xshell */
@@ -116,7 +115,7 @@
   --accent-color-rgb: 99, 102, 241;
 
   /* ===== 语义变量 =====
-     8 个"外观 × 模式"组合（本块 = 现代 · 深色）都在各自的块里完整赋值，不依赖其它块的层叠。
+     12 个"外观 × 模式"组合（本块 = 现代 · 深色）都在各自的块里完整赋值，不依赖其它块的层叠。
      外观规则和组件优先使用这些名字；旧名字（--bg-*、--border-*、--glass-*）继续可用，
      语义变量是它们的别名。完整性和对比度由 src/styles/__tests__/appearance-contrast.test.ts 校验。
        --surface-app            应用底色（主内容区）
@@ -241,7 +240,6 @@
 
 /* 终端简洁外观：更高信息密度、更少装饰、更明确的边界 */
 :root.app-appearance-terminal {
-  --nav-width: 46px;
   --shell-header-height: 40px;
   --session-width: clamp(224px, 23%, 268px);
   --primary-color: #48e6b1;
@@ -407,7 +405,6 @@
 
 /* 复古外观：老式终端控制台，低饱和底色、琥珀/荧光绿状态、高对比单像素边框 */
 :root.app-appearance-minimal {
-  --nav-width: 192px;
   --shell-header-height: 46px;
   --session-width: clamp(224px, 25%, 288px);
   --primary-color: #b98a52;
@@ -553,200 +550,119 @@
   --shadow-glow: none;
 }
 
-/* 极光外观：深色玻璃面板、靛青/薄荷渐变和柔和的环境光，偏现代 SaaS 工作台 */
+/* Aurora: polar night / coastal mist. */
 :root.app-appearance-aurora {
-  --nav-width: 200px;
-  --shell-header-height: 54px;
-  --session-width: clamp(224px, 27%, 312px);
-  --primary-color: #8b8cff;
-  --primary-color-rgb: 139, 140, 255;
-  --primary-hover: #a7a8ff;
-  --primary-light: #c5c6ff;
-  --accent-color: #42e8c1;
-  --accent-hover: #6cf3d2;
-  --accent-color-rgb: 66, 232, 193;
-  --on-primary: #0b1020;
-  --aurora-pink: #ff72c8;
-  --aurora-blue: #57c7ff;
-  --aurora-surface: #101326;
-  --aurora-surface-strong: #171c37;
-  --aurora-terminal: #080b16;
-  --aurora-line: rgba(139, 140, 255, 0.18);
-  /* 分屏外框（工具栏、窗格、窗格标题）的玻璃底色 */
-  --aurora-split-toolbar-bg: rgba(14, 17, 32, 0.6);
-  --aurora-pane-bg: rgba(14, 17, 32, 0.66);
-  --aurora-pane-header-bg: rgba(27, 33, 64, 0.56);
-  --aurora-toolbar-hover-color: #ffffff;
-  /* 玻璃面板底色：深色/浅色各一个值，appearances/aurora.css 不再为浅色单独写覆盖规则 */
-  --aurora-sidebar-bg: rgba(10, 13, 27, 0.88);
-  --aurora-sidebar-glow:
-    linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.16), transparent 170px),
-    linear-gradient(160deg, rgba(var(--accent-color-rgb), 0.04), transparent 42%);
-  --aurora-sidebar-shadow: 14px 0 44px rgba(3, 5, 15, 0.2), inset -1px 0 0 rgba(255, 255, 255, 0.035);
-  --aurora-header-bg: rgba(8, 10, 20, 0.68);
-  --aurora-sessions-bg: rgba(14, 17, 32, 0.72);
-  --aurora-sessions-tint: 0.075;
-  --aurora-panel-header-bg: rgba(14, 17, 32, 0.52);
-  --aurora-panel-header-tint: 0.1;
-  --aurora-card-bg: rgba(20, 25, 42, 0.56);
-  --aurora-card-shadow: 0 8px 22px rgba(3, 5, 15, 0.1);
-  --aurora-input-bg: rgba(20, 25, 42, 0.64);
-  /* 终端工具栏按钮 */
-  --aurora-tool-border: rgba(var(--primary-color-rgb), 0.28);
-  --aurora-tool-tint: 0.2;
-  --aurora-tool-accent-tint: 0.09;
-  --aurora-tool-color: var(--text-primary);
-  --aurora-tool-shadow: 0 3px 10px rgba(3, 5, 15, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  /* 以下几项两种模式相同（现状如此）：激活按钮文字、高光、深色阴影、背景里的粉色环境光 */
-  --aurora-tool-active-color: #0b1020;
-  --aurora-highlight-rgb: 255, 255, 255;
-  --aurora-deep-shadow-rgb: 3, 5, 15;
-  --aurora-ambient-pink-rgb: 255, 114, 200;
-  --input-border: var(--glass-border);
-
-  /* 语义变量（极光 · 深色），含义见 :root */
+  --shell-header-height: 58px;
+  --primary-color: #71e3d3;
+  --primary-color-rgb: 113, 227, 211;
+  --primary-light: #9acafa;
+  --primary-hover: #9cefe0;
+  --accent-color: #9acafa;
+  --accent-color-rgb: 154, 202, 250;
+  --accent-glow-rgb: var(--primary-color-rgb);
+  --accent-hover: var(--primary-hover);
+  --on-primary: #07242b;
+  --text-inverse: var(--on-primary);
+  --text-primary: #e9f5f9;
+  --text-secondary: #b1cbd7;
+  --text-tertiary: #8cabbc;
+  --text-disabled: #718997;
+  --bg-main: #0b1926;
+  --bg-primary: var(--bg-main);
+  --bg-secondary: #102434;
+  --bg-tertiary: #203d50;
+  --bg-elevated: #172f42;
+  --bg-hover: #203d50;
   --surface-app: var(--bg-main);
-  --surface-panel: var(--glass-bg);
+  --surface-panel: var(--bg-secondary);
   --surface-raised: var(--bg-elevated);
-  --surface-sunken: var(--aurora-input-bg);
-  --surface-overlay: rgba(14, 17, 32, 0.92);
-  --surface-terminal-frame: var(--bg-main);
+  --surface-overlay: var(--bg-elevated);
+  --surface-sunken: var(--bg-main);
+  --surface-terminal-frame: var(--bg-secondary);
+  --border-light: rgba(168, 207, 225,0.10);
+  --border-color: rgba(168, 207, 225,0.16);
+  --border-medium: rgba(168, 207, 225,0.24);
+  --border-strong: rgba(168, 207, 225,0.38);
   --line-subtle: var(--border-light);
   --line-default: var(--border-color);
   --line-strong: var(--border-strong);
   --focus-ring: var(--primary-color);
-  --accent-glow-rgb: var(--primary-color-rgb);
-
-  --bg-main: #080a14;
-  --bg-primary: var(--bg-main);
-  --bg-secondary: #0e1120;
-  --bg-tertiary: #14192a;
-  --bg-elevated: #1b2140;
-  --bg-hover: #22294a;
-
-  --glass-bg: rgba(14, 17, 32, 0.84);
-  --glass-bg-light: rgba(27, 33, 64, 0.62);
-  --glass-border: rgba(165, 170, 255, 0.14);
-  --glass-border-hover: rgba(165, 170, 255, 0.28);
-  --glass-blur: 22px;
-
-  --text-primary: #f5f6ff;
-  --text-secondary: #adb5d8;
-  --text-tertiary: #737d9f;
-  --text-disabled: #4b5578;
-  --text-inverse: #0c1022;
-
-  --border-color: #222a45;
-  --border-light: rgba(165, 170, 255, 0.09);
-  --border-medium: rgba(165, 170, 255, 0.18);
-  --border-strong: rgba(165, 170, 255, 0.3);
-
-  --shadow-sm: 0 2px 8px rgba(3, 5, 15, 0.24);
-  --shadow-md: 0 10px 26px rgba(3, 5, 15, 0.3);
-  --shadow-lg: 0 18px 46px rgba(3, 5, 15, 0.42);
-  --shadow-xl: 0 28px 72px rgba(3, 5, 15, 0.54);
-  --shadow-glow: 0 0 28px rgba(var(--accent-glow-rgb), 0.24);
-
+  --input-border: var(--border-medium);
+  --glass-bg: var(--surface-panel);
+  --glass-bg-light: var(--surface-raised);
+  --glass-border: var(--line-default);
+  --glass-border-hover: var(--line-strong);
+  --shadow-sm: 0 3px 12px rgba(9, 35, 53, .045);
+  --shadow-md: 0 8px 22px rgba(9, 35, 53, .085);
+  --shadow-lg: 0 14px 30px rgba(6, 25, 40, .12);
+  --shadow-xl: 0 22px 50px rgba(6, 25, 40, .18);
+  --shadow-glow: none;
   --radius-xs: 6px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
-  --radius-xl: 22px;
+  --radius-xl: 20px;
 }
 
 :root.light-theme.app-appearance-aurora {
-  --primary-color: #6258e8;
-  --primary-color-rgb: 98, 88, 232;
-  --primary-hover: #5046d5;
-  --primary-light: #8b84ff;
-  --accent-color: #0b9e80;
-  --accent-hover: #07846b;
-  --accent-color-rgb: 11, 158, 128;
+  --shell-header-height: 58px;
+  --primary-color: #006b72;
+  --primary-color-rgb: 0, 107, 114;
+  --primary-light: #246589;
+  --primary-hover: #005862;
+  --accent-color: #246589;
+  --accent-color-rgb: 36, 101, 137;
+  --accent-glow-rgb: var(--primary-color-rgb);
+  --accent-hover: var(--primary-hover);
   --on-primary: #ffffff;
-  --aurora-pink: #d64c9f;
-  --aurora-blue: #1687c4;
-  --aurora-surface: #f8f9ff;
-  --aurora-surface-strong: #eef0ff;
-  --aurora-terminal: #101328;
-  --aurora-line: rgba(98, 88, 232, 0.16);
-  --aurora-split-toolbar-bg: rgba(251, 251, 255, 0.72);
-  --aurora-pane-bg: rgba(255, 255, 255, 0.74);
-  --aurora-pane-header-bg: rgba(238, 240, 255, 0.86);
-  --aurora-toolbar-hover-color: #1b1f4a;
-  --aurora-sidebar-bg: rgba(251, 251, 255, 0.86);
-  --aurora-sidebar-glow: linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.12), transparent 180px);
-  --aurora-sidebar-shadow: 10px 0 32px rgba(54, 63, 125, 0.08);
-  --aurora-header-bg: rgba(251, 251, 255, 0.72);
-  --aurora-sessions-bg: rgba(251, 251, 255, 0.76);
-  --aurora-sessions-tint: 0.07;
-  --aurora-panel-header-bg: rgba(251, 251, 255, 0.7);
-  --aurora-panel-header-tint: 0.09;
-  --aurora-card-bg: rgba(255, 255, 255, 0.7);
-  --aurora-card-shadow: 0 8px 22px rgba(54, 63, 125, 0.07);
-  --aurora-input-bg: rgba(255, 255, 255, 0.78);
-  --aurora-tool-border: rgba(var(--primary-color-rgb), 0.24);
-  --aurora-tool-tint: 0.12;
-  --aurora-tool-accent-tint: 0.08;
-  --aurora-tool-color: #363b68;
-  --aurora-tool-shadow: 0 3px 10px rgba(54, 63, 125, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  --aurora-tool-active-color: #0b1020;
-  --aurora-highlight-rgb: 255, 255, 255;
-  --aurora-deep-shadow-rgb: 3, 5, 15;
-  --aurora-ambient-pink-rgb: 255, 114, 200;
-
-  /* 语义变量（极光 · 浅色），含义见 :root */
+  --text-inverse: var(--on-primary);
+  --text-primary: #102f41;
+  --text-secondary: #345569;
+  --text-tertiary: #4e6879;
+  --text-disabled: #708592;
+  --bg-main: #e9f2f6;
+  --bg-primary: var(--bg-main);
+  --bg-secondary: #f9fcfe;
+  --bg-tertiary: #e4eff4;
+  --bg-elevated: #ffffff;
+  --bg-hover: #e4eff4;
   --surface-app: var(--bg-main);
-  --surface-panel: var(--glass-bg);
+  --surface-panel: var(--bg-secondary);
   --surface-raised: var(--bg-elevated);
-  --surface-sunken: var(--aurora-input-bg);
-  --surface-overlay: rgba(255, 255, 255, 0.94);
-  --surface-terminal-frame: var(--bg-main);
+  --surface-overlay: var(--bg-elevated);
+  --surface-sunken: var(--bg-main);
+  --surface-terminal-frame: var(--bg-secondary);
+  --border-light: rgba(27, 67, 90,0.10);
+  --border-color: rgba(27, 67, 90,0.16);
+  --border-medium: rgba(27, 67, 90,0.24);
+  --border-strong: rgba(27, 67, 90,0.38);
   --line-subtle: var(--border-light);
   --line-default: var(--border-color);
-  /* --border-strong（24%）对底色约 1.48:1，强调边框取 30%（与深色块的比例一致），
-     暂未被现有规则使用，第 3 阶段迁移时生效 */
-  --line-strong: rgba(62, 69, 143, 0.3);
+  --line-strong: var(--border-strong);
   --focus-ring: var(--primary-color);
-  --accent-glow-rgb: var(--primary-color-rgb);
-
-  --bg-main: #f3f5ff;
-  --bg-primary: var(--bg-main);
-  --bg-secondary: #fbfbff;
-  --bg-tertiary: #eef0fa;
-  --bg-elevated: #ffffff;
-  --bg-hover: #e4e7f7;
-
-  --glass-bg: rgba(251, 251, 255, 0.86);
-  --glass-bg-light: rgba(238, 240, 255, 0.72);
-  --glass-border: rgba(62, 69, 143, 0.12);
-  --glass-border-hover: rgba(62, 69, 143, 0.24);
-  --glass-blur: 18px;
-
-  --text-primary: #171a36;
-  --text-secondary: #545b7d;
-  --text-tertiary: #5f6787;
-  --text-disabled: #b4b9cd;
-  --text-inverse: #ffffff;
-
-  --border-color: #dfe3f3;
-  --border-light: rgba(62, 69, 143, 0.08);
-  --border-medium: rgba(62, 69, 143, 0.15);
-  --border-strong: rgba(62, 69, 143, 0.24);
-  --input-border: var(--border-strong);
-
-  --shadow-sm: 0 2px 8px rgba(54, 63, 125, 0.08);
-  --shadow-md: 0 10px 24px rgba(54, 63, 125, 0.12);
-  --shadow-lg: 0 18px 42px rgba(54, 63, 125, 0.16);
-  --shadow-xl: 0 26px 62px rgba(54, 63, 125, 0.2);
-  --shadow-glow: 0 0 28px rgba(var(--accent-glow-rgb), 0.18);
+  --input-border: var(--border-medium);
+  --glass-bg: var(--surface-panel);
+  --glass-bg-light: var(--surface-raised);
+  --glass-border: var(--line-default);
+  --glass-border-hover: var(--line-strong);
+  --shadow-sm: 0 3px 12px rgba(9, 35, 53, .045);
+  --shadow-md: 0 8px 22px rgba(9, 35, 53, .085);
+  --shadow-lg: 0 14px 30px rgba(6, 25, 40, .12);
+  --shadow-xl: 0 22px 50px rgba(6, 25, 40, .18);
+  --shadow-glow: none;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
 }
 
 /* 外观选择器预览色板（AppearancePicker.vue）
-   选择器同时展示 4 种外观的缩略图，不能读取 <html> 上"当前外观"的变量，
+   选择器同时展示 6 种外观的缩略图，不能读取 <html> 上"当前外观"的变量，
    所以每种外观的预览色在这里按"外观 × 模式"单独定义，和上面各外观的变量块放在同一个文件里维护：
    调整某个外观的主色或底色时，同时更新这里对应的预览色。
    --preview-accent 取自各外观的品牌色（如简洁深色 #48e6b1 = --primary-color，
-   浅色 #0369a1 / #047857 / #765735 / #6258e8 与各浅色块的主色一致或相近）。
+   浅色 #0369a1 / #047857 / #765735 / #006b72 与各浅色块的主色一致或相近）。
    对比度由 src/styles/__tests__/appearance-contrast.test.ts 校验。 */
 .appearance-preview {
   --preview-ink: #b9c4d4;
@@ -775,9 +691,9 @@
 }
 
 .appearance-preview-aurora {
-  --preview-surface: #303457;
-  --preview-rail: #222442;
-  --preview-accent: #aaaaff;
+  --preview-surface: #193447;
+  --preview-rail: #102434;
+  --preview-accent: #71e3d3;
 }
 
 :root.light-theme .appearance-preview {
@@ -803,7 +719,221 @@
 }
 
 :root.light-theme .appearance-preview-aurora {
-  --preview-surface: #ececff;
-  --preview-rail: #d6d8ff;
-  --preview-accent: #6258e8;
+  --preview-surface: #e5f0f5;
+  --preview-rail: #c8dfe9;
+  --preview-accent: #006b72;
+}
+
+/* Orbit & Zen */
+
+:root.app-appearance-orbit {
+  --shell-header-height: 54px;
+  --primary-color: #62dfba;
+  --primary-color-rgb: 98, 223, 186;
+  --primary-hover: #90ead1;
+  --primary-light: #62dfba;
+  --accent-color: #90ead1;
+  --accent-hover: #90ead1;
+  --accent-color-rgb: 144, 234, 209;
+  --accent-glow-rgb: var(--primary-color-rgb);
+  --bg-main: #101318;
+  --bg-primary: var(--bg-main);
+  --bg-secondary: #15191f;
+  --bg-tertiary: #242b35;
+  --bg-elevated: #1b2028;
+  --bg-hover: #242b35;
+  --glass-bg: var(--bg-secondary);
+  --glass-bg-light: var(--bg-tertiary);
+  --glass-border: var(--border-light);
+  --glass-border-hover: var(--border-medium);
+  --text-primary: #ecf0f6;
+  --text-secondary: #a5afbf;
+  --text-tertiary: #8e99aa;
+  --text-disabled: #8e99aa;
+  --text-inverse: #10261e;
+  --on-primary: var(--text-inverse);
+  --border-light: rgba(255, 255, 255, 0.08);
+  --border-color: rgba(255, 255, 255, 0.12);
+  --border-medium: rgba(255, 255, 255, 0.19);
+  --border-strong: rgba(255, 255, 255, 0.32);
+  --surface-app: var(--bg-main);
+  --surface-panel: var(--bg-secondary);
+  --surface-raised: var(--bg-elevated);
+  --surface-sunken: var(--bg-main);
+  --surface-overlay: var(--bg-elevated);
+  --surface-terminal-frame: var(--bg-main);
+  --line-subtle: var(--border-light);
+  --line-default: var(--border-color);
+  --line-strong: var(--border-strong);
+  --focus-ring: var(--primary-color);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.14);
+  --shadow-xl: 0 16px 44px rgba(0, 0, 0, 0.2);
+  --shadow-glow: none;
+}
+
+.appearance-preview-orbit {
+  --preview-rail: #101318;
+  --preview-surface: #242b35;
+  --preview-accent: #62dfba;
+}
+
+:root.light-theme.app-appearance-orbit {
+  --shell-header-height: 54px;
+  --primary-color: #08775e;
+  --primary-color-rgb: 8, 119, 94;
+  --primary-hover: #065943;
+  --primary-light: #08775e;
+  --accent-color: #065943;
+  --accent-hover: #065943;
+  --accent-color-rgb: 6, 89, 67;
+  --accent-glow-rgb: var(--primary-color-rgb);
+  --bg-main: #f5f7fa;
+  --bg-primary: var(--bg-main);
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #e9eef5;
+  --bg-elevated: #ffffff;
+  --bg-hover: #e9eef5;
+  --glass-bg: var(--bg-secondary);
+  --glass-bg-light: var(--bg-tertiary);
+  --glass-border: var(--border-light);
+  --glass-border-hover: var(--border-medium);
+  --text-primary: #18202d;
+  --text-secondary: #465567;
+  --text-tertiary: #56667a;
+  --text-disabled: #56667a;
+  --text-inverse: #ffffff;
+  --on-primary: var(--text-inverse);
+  --border-light: rgba(0, 0, 0, 0.08);
+  --border-color: rgba(0, 0, 0, 0.12);
+  --border-medium: rgba(0, 0, 0, 0.19);
+  --border-strong: rgba(0, 0, 0, 0.32);
+  --surface-app: var(--bg-main);
+  --surface-panel: var(--bg-secondary);
+  --surface-raised: var(--bg-elevated);
+  --surface-sunken: var(--bg-main);
+  --surface-overlay: var(--bg-elevated);
+  --surface-terminal-frame: var(--bg-main);
+  --line-subtle: var(--border-light);
+  --line-default: var(--border-color);
+  --line-strong: var(--border-strong);
+  --focus-ring: var(--primary-color);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.14);
+  --shadow-xl: 0 16px 44px rgba(0, 0, 0, 0.2);
+  --shadow-glow: none;
+}
+
+:root.light-theme .appearance-preview-orbit {
+  --preview-rail: #d4dce5;
+  --preview-surface: #edf2f6;
+  --preview-accent: #08775e;
+}
+
+:root.app-appearance-zen {
+  --shell-header-height: 40px;
+  --primary-color: #d5d9df;
+  --primary-color-rgb: 213, 217, 223;
+  --primary-hover: #f3f5f8;
+  --primary-light: #d5d9df;
+  --accent-color: #f3f5f8;
+  --accent-hover: #f3f5f8;
+  --accent-color-rgb: 243, 245, 248;
+  --accent-glow-rgb: var(--primary-color-rgb);
+  --bg-main: #101114;
+  --bg-primary: var(--bg-main);
+  --bg-secondary: #141518;
+  --bg-tertiary: #25262b;
+  --bg-elevated: #1b1c20;
+  --bg-hover: #25262b;
+  --glass-bg: var(--bg-secondary);
+  --glass-bg-light: var(--bg-tertiary);
+  --glass-border: var(--border-light);
+  --glass-border-hover: var(--border-medium);
+  --text-primary: #ededee;
+  --text-secondary: #b3b6bf;
+  --text-tertiary: #9297a1;
+  --text-disabled: #9297a1;
+  --text-inverse: #121316;
+  --on-primary: var(--text-inverse);
+  --border-light: rgba(255, 255, 255, 0.08);
+  --border-color: rgba(255, 255, 255, 0.12);
+  --border-medium: rgba(255, 255, 255, 0.19);
+  --border-strong: rgba(255, 255, 255, 0.32);
+  --surface-app: var(--bg-main);
+  --surface-panel: var(--bg-secondary);
+  --surface-raised: var(--bg-elevated);
+  --surface-sunken: var(--bg-main);
+  --surface-overlay: var(--bg-elevated);
+  --surface-terminal-frame: var(--bg-main);
+  --line-subtle: var(--border-light);
+  --line-default: var(--border-color);
+  --line-strong: var(--border-strong);
+  --focus-ring: var(--primary-color);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.14);
+  --shadow-xl: 0 16px 44px rgba(0, 0, 0, 0.2);
+  --shadow-glow: none;
+}
+
+.appearance-preview-zen {
+  --preview-rail: #101114;
+  --preview-surface: #25262b;
+  --preview-accent: #d5d9df;
+}
+
+:root.light-theme.app-appearance-zen {
+  --shell-header-height: 40px;
+  --primary-color: #32353b;
+  --primary-color-rgb: 50, 53, 59;
+  --primary-hover: #17191c;
+  --primary-light: #32353b;
+  --accent-color: #17191c;
+  --accent-hover: #17191c;
+  --accent-color-rgb: 23, 25, 28;
+  --accent-glow-rgb: var(--primary-color-rgb);
+  --bg-main: #fafafa;
+  --bg-primary: var(--bg-main);
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #eeeef0;
+  --bg-elevated: #ffffff;
+  --bg-hover: #eeeef0;
+  --glass-bg: var(--bg-secondary);
+  --glass-bg-light: var(--bg-tertiary);
+  --glass-border: var(--border-light);
+  --glass-border-hover: var(--border-medium);
+  --text-primary: #18191d;
+  --text-secondary: #49505a;
+  --text-tertiary: #626873;
+  --text-disabled: #626873;
+  --text-inverse: #ffffff;
+  --on-primary: var(--text-inverse);
+  --border-light: rgba(0, 0, 0, 0.08);
+  --border-color: rgba(0, 0, 0, 0.12);
+  --border-medium: rgba(0, 0, 0, 0.19);
+  --border-strong: rgba(0, 0, 0, 0.32);
+  --surface-app: var(--bg-main);
+  --surface-panel: var(--bg-secondary);
+  --surface-raised: var(--bg-elevated);
+  --surface-sunken: var(--bg-main);
+  --surface-overlay: var(--bg-elevated);
+  --surface-terminal-frame: var(--bg-main);
+  --line-subtle: var(--border-light);
+  --line-default: var(--border-color);
+  --line-strong: var(--border-strong);
+  --focus-ring: var(--primary-color);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.14);
+  --shadow-xl: 0 16px 44px rgba(0, 0, 0, 0.2);
+  --shadow-glow: none;
+}
+
+:root.light-theme .appearance-preview-zen {
+  --preview-rail: #d4dce5;
+  --preview-surface: #edf2f6;
+  --preview-accent: #32353b;
 }

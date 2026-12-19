@@ -6,6 +6,7 @@ import { terminalShortcutsManager } from '@/utils/terminal-shortcuts'
 import { applyAppShellTheme, type AppColorTheme } from '@/utils/app-appearance'
 
 export type ActiveView =
+  | 'hosts'
   | 'sessions'
   | 'templates'
   | 'sftp'
@@ -23,6 +24,7 @@ export interface Tab {
   id: string
   name: string
   session: SessionConfig
+  status?: 'connecting' | 'connected' | 'disconnected' | 'reconnecting' | 'error'
   isSplit?: boolean
 }
 
@@ -89,13 +91,15 @@ export const useAppStore = defineStore('app', () => {
         console.error(`[Store] Error disconnecting ${tabId}:`, error)
       }
 
-      // 移除标签
-      tabs.value.splice(index, 1)
+      // A tab may move or close while its disconnect request is pending.
+      const position = tabs.value.findIndex(tab => tab.id === tabId)
+      if (position < 0) return
+      tabs.value.splice(position, 1)
 
       // 如果关闭的是当前标签，切换到相邻标签
       if (activeTab.value === tabId) {
         if (tabs.value.length > 0) {
-          activeTab.value = tabs.value[Math.max(0, index - 1)].id
+          activeTab.value = tabs.value[Math.max(0, position - 1)].id
         } else {
           activeTab.value = ''
         }
@@ -285,14 +289,15 @@ export const useAppStore = defineStore('app', () => {
 
   // Language and other settings updates broadcast the entire saved configuration.
   // Preserve an active appearance preview until the saved shell preferences change.
-  let lastShell: { theme: AppColorTheme; appearance?: string } | undefined
+  let lastShell: { theme: AppColorTheme; appearance?: string; navigationMode?: string } | undefined
 
   function applySettings(settings: any) {
     // 应用主题
     if (settings.general) {
-      const { theme = 'dark', appearance } = settings.general
-      if (!lastShell || theme !== lastShell.theme || appearance !== lastShell.appearance) {
-        lastShell = { theme, appearance }
+      const { theme = 'dark', appearance, navigationMode = 'auto' } = settings.general
+      if (!lastShell || theme !== lastShell.theme || appearance !== lastShell.appearance ||
+          navigationMode !== lastShell.navigationMode) {
+        lastShell = { theme, appearance, navigationMode }
         applyAppShellTheme(lastShell)
       }
     }

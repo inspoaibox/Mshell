@@ -1,3 +1,4 @@
+import type { AppAppearance, NavigationMode } from '../utils/app-appearance'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { TerminalBackgroundConfig } from '@/types/terminal-background'
@@ -6,7 +7,8 @@ export interface AppSettings {
   general: {
     language: 'zh-CN' | 'en-US'
     theme: 'light' | 'dark' | 'auto'
-    appearance: 'modern' | 'terminal' | 'minimal' | 'aurora'
+    appearance: AppAppearance
+    navigationMode?: NavigationMode
     startWithSystem: boolean
     minimizeToTray: boolean
     closeToTray: boolean
@@ -42,6 +44,7 @@ export const useSettingsStore = defineStore('settings', () => {
       language: 'en-US',
       theme: 'auto',
       appearance: 'modern',
+      navigationMode: 'auto',
       startWithSystem: false,
       minimizeToTray: false,
       closeToTray: false,

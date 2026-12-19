@@ -894,10 +894,32 @@ class TerminalManager {
         instance.selectionDisposable.dispose()
       }
 
-      instance.searchAddon?.dispose()
-      instance.fitAddon?.dispose()
-      instance.webglAddon?.dispose()
-      instance.terminal?.dispose()
+      // xterm 5 can enqueue a viewport refresh on the frame after a resize.
+      // Detach IPC immediately, but let that refresh finish before releasing the renderer.
+      const disposeRenderer = () => {
+        try {
+          instance.searchAddon?.dispose()
+          instance.fitAddon?.dispose()
+          instance.webglAddon?.dispose()
+          instance.terminal?.dispose()
+        } catch (error) {
+          console.error('Error disposing terminal renderer:', error)
+        }
+      }
+      if (typeof requestAnimationFrame === 'function' && instance.terminal?.element) {
+        // 窗口最小化或被遮挡时 rAF 会暂停，用定时器兜底，保证渲染器（含 WebGL 上下文）及时释放
+        let disposed = false
+        const disposeOnce = () => {
+          if (disposed) return
+          disposed = true
+          clearTimeout(fallback)
+          disposeRenderer()
+        }
+        const fallback = setTimeout(disposeOnce, 250)
+        requestAnimationFrame(() => requestAnimationFrame(disposeOnce))
+      } else {
+        disposeRenderer()
+      }
     } catch (error) {
       console.error('Error disposing terminal:', error)
     }
