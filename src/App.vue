@@ -567,7 +567,9 @@ const zen = computed(() => currentAppearance.value === 'zen')
 const workspace = computed(() => zen.value || currentAppearance.value === 'orbit' || currentAppearance.value === 'aurora')
 const atHosts = computed(() => appStore.activeView === 'hosts')
 const inTerminal = computed(() => appStore.activeView === 'sessions' && !!appStore.activeTab)
-const zenTools = ref(false)
+// 纯粹外观下终端工具栏默认显示，可在右上角切换隐藏，选择会被记住（专注模式仍会隐藏）
+const ZEN_TOOLBAR_KEY = 'mshell.zenToolbar'
+const zenTools = ref(localStorage.getItem(ZEN_TOOLBAR_KEY) !== 'hidden')
 const focused = ref(false)
 const workspaceHeader = ref<InstanceType<typeof WorkspaceHeader>>()
 const sessionList = ref<InstanceType<typeof SessionList>>()
@@ -583,7 +585,6 @@ watch([workspace, () => appStore.activeView, () => appStore.tabs.length], ([enab
 watch([zen, inTerminal, isLocked], () => {
   if (!zen.value || !inTerminal.value || isLocked.value) {
     focused.value = false
-    zenTools.value = false
   }
 })
 watch(() => appStore.tabs.length, (count, previous) => {
@@ -619,6 +620,7 @@ function openTool(id: ToolbarToolId) {
 function toggleTools() {
   selectTab(appStore.activeTab)
   zenTools.value = !zenTools.value
+  localStorage.setItem(ZEN_TOOLBAR_KEY, zenTools.value ? 'shown' : 'hidden')
 }
 function toggleFocus() {
   if (!zen.value || !appStore.activeTab) return
